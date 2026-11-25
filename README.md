@@ -148,12 +148,12 @@ All entries below still need to be checked against the publisher's page. [VERIFY
 
 1. P. Wiesner, I. Behnke, D. Scheinert, K. Gontarska, L. Thamsen. "Let's Wait Awhile: How Temporal Workload Shifting Can Reduce Carbon Emissions in the Cloud." ACM/IFIP Middleware 2021. Temporal shifting of delay-tolerant jobs using grid-intensity forecasts. [VERIFY]
 2. T. Sukprasert, A. Souza, N. Bashir, D. Irwin, P. Shenoy. "On the Limitations of Carbon-Aware Temporal and Spatial Workload Shifting in the Cloud." EuroSys 2024. Bounds on what shifting can achieve. [VERIFY]
-3. T. Sukprasert, A. Souza, N. Bashir, D. Irwin, P. Shenoy. "On the Implications of Choosing Average versus Marginal Carbon Intensity Signals on Carbon-aware Optimizations." ACM e-Energy 2024. Why the average-vs-marginal limitation above matters. [VERIFY]
+3. T. Sukprasert, N. Bashir, A. Souza, D. Irwin, P. Shenoy. "On the Implications of Choosing Average versus Marginal Carbon Intensity Signals on Carbon-aware Optimizations." ACM e-Energy 2024. Why the average-vs-marginal limitation above matters. [VERIFY]
 4. W. A. Hanafy, Q. Liang, N. Bashir, D. Irwin, P. Shenoy. "CarbonScaler: Leveraging Cloud Workload Elasticity for Optimizing Carbon-Efficiency." Proc. ACM on Measurement and Analysis of Computing Systems (SIGMETRICS), 2023. Elastic scaling instead of fixed-size jobs. [VERIFY]
 5. A. Radovanovic et al. "Carbon-Aware Computing for Datacenters." IEEE Transactions on Power Systems, 2023. Production-scale temporal shifting with capacity curves. [VERIFY]
 6. R. Bostandoost et al. Work on selecting among carbon-aware scheduling algorithms, ACM SIGEnergy Energy Informatics Review. Title, author list and year to be confirmed; closest in spirit to this study's question. [VERIFY]
-7. L. Perron, F. Didier. CP-SAT solver, Google OR-Tools (version 9.15 used here). [VERIFY]
-8. A. Bruce, L. Ruff, J. Kelloway, F. MacMillan, A. Rogers. "Carbon Intensity Forecast Methodology." National Grid ESO (now NESO). Source of the forecast and actual series used here. [VERIFY]
+7. Google OR-Tools, Google LLC, v9.15. Software; CP-SAT solver, https://developers.google.com/optimization/cp/cp_solver. [VERIFY]
+8. A. Bruce, L. Ruff, J. Kelloway, F. MacMillan, A. Rogers. "Carbon Intensity Forecast Methodology." National Grid ESO (now NESO), January 2021. Source of the forecast and actual series used here. [VERIFY]
 
 ## 8. Citation
 

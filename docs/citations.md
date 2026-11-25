@@ -82,12 +82,14 @@ How each source was checked:
 - URLs checked:
   - https://developers.google.com/optimization/cp/cp_solver (page title "CP-SAT Solver | OR-Tools | Google for Developers", "Last updated 2026-11-21 UTC").
   - https://developers.google.com/optimization (home page).
+  - https://developers.google.com/optimization/introduction ("About OR-Tools").
+  - https://developers.google.com/optimization/support ("Join the discussion", "Last updated 2024-08-28 UTC").
   - https://pypi.org/pypi/ortools/9.15.6755/json (package metadata).
   - https://github.com/google/or-tools (README on branch `stable`; no CITATION file on `main` or `stable`).
 - Name: OR-Tools, CP-SAT solver. Version used here: 9.15.6755 (PyPI).
 - Author as published: PyPI gives author "Google LLC", licence "Apache 2.0", homepage https://developers.google.com/optimization/.
 - DOI: none found.
-- Compared with README: **the attribution "L. Perron, F. Didier" was not found on any page checked.** No official page checked gives a recommended citation or author names. The only match for these names in the repository is a 2024 solver-description file for a competition entry (`ortools/flatzinc/challenge/cp-sat-ls-description.txt`, "Davies, T.O., Didier, F., Perron, L. (2024)"), which describes a different component. A citation backed by the checked pages would be: Google LLC, *OR-Tools* (CP-SAT solver), version 9.15.6755, https://developers.google.com/optimization/cp/cp_solver.
+- Compared with README: **the attribution "L. Perron, F. Didier" was not found on any page checked.** No official page checked gives a recommended citation or author names. The only match for these names in the repository is a 2024 solver-description file for a competition entry (`ortools/flatzinc/challenge/cp-sat-ls-description.txt`, "Davies, T.O., Didier, F., Perron, L. (2024)"), which describes a different component. None of the official pages checked specifies a citation, so the README now cites the software as "Google OR-Tools, Google LLC, v9.15" (the exact version used is 9.15.6755).
 
 ## 8. NESO (National Grid ESO), Carbon Intensity Forecast Methodology
 
@@ -105,9 +107,9 @@ How each source was checked:
 |---|---|---|
 | 1 | DOI 10.1145/3464298.3493399 | none |
 | 2 | DOI 10.1145/3627703.3650079 | none |
-| 3 | DOI 10.1145/3632775.3661953 | author order (Bashir before Souza) |
+| 3 | DOI 10.1145/3632775.3661953 | author order (Bashir before Souza); README corrected |
 | 4 | DOI 10.1145/3626788 | none |
 | 5 | DOI 10.1109/TPWRS.2022.3173250 | none |
-| 6 | DOI 10.1145/3727200.3727222 | title, authors and year were missing; all now found |
-| 7 | no DOI | "Perron, Didier" attribution not confirmed; published author is Google LLC |
-| 8 | no DOI | year missing in README: January 2021 |
+| 6 | DOI 10.1145/3727200.3727222 | title, authors and year were missing; all now found (README entry not yet updated) |
+| 7 | no DOI | "Perron, Didier" attribution not confirmed; README now cites "Google OR-Tools, Google LLC, v9.15" |
+| 8 | no DOI | year was missing; README now has January 2021 |
