@@ -41,3 +41,25 @@ def test_empty_results_give_pending_block():
     block = S.readme_block(None, None, None)
     assert block[0] == S.BEGIN and block[-1] == S.END
     assert any("PENDING" in line for line in block)
+
+
+def test_tests_marker_replaced_and_results_block_kept(tmp_path, monkeypatch):
+    readme = tmp_path / "README.md"
+    readme.write_text(
+        f"a {S.TESTS_BEGIN}1 test functions, 1 parametrized cases{S.TESTS_END}.\n{S.BEGIN}\nold\n{S.END}\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(S, "README", readme)
+    assert S.update_readme([S.BEGIN, "new", S.END], {"test_functions": 46, "collected_cases": 887})
+    text = readme.read_text(encoding="utf-8")
+    assert f"a {S.TESTS_BEGIN}46 test functions, 887 parametrized cases{S.TESTS_END}." in text
+    assert f"{S.BEGIN}\nnew\n{S.END}" in text and "old" not in text
+
+
+def test_collected_count_parsed_from_pytest_output():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import count_tests as C
+
+    assert C.parse_collected("tests/test_a.py::test_x\n\n887 tests collected in 5.2s\n") == 887
+    assert C.parse_collected("1 test collected in 0.1s\n") == 1
+    assert C.count_functions() >= 1

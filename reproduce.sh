@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Reproduce every number and figure in this repository:
 #   fetch GB data (only windows that are missing) -> Experiment B -> A -> C
-#   -> figures -> results/SUMMARY.md and the README results block.
+#   -> figures -> test counts -> results/SUMMARY.md and the README results block.
 #
 # Usage:  bash reproduce.sh
 # Env:    PYTHON   interpreter command (default: "uv run --locked python" if uv is
@@ -26,12 +26,13 @@ $PYTHON scripts/fetch_gb.py
 $PYTHON experiments/exp_crossover.py --workers "$WORKERS" --fresh
 $PYTHON experiments/exp_slack.py --workers "$WORKERS"
 $PYTHON experiments/exp_baseline.py --workers "$WORKERS"
+$PYTHON scripts/count_tests.py
 $PYTHON scripts/make_summary.py
 
 echo
 echo "Results written to:"
 for f in results/exp_b_crossover.json results/exp_a_slack.json results/exp_c_baseline.json \
          results/fig_b_gap_heatmap.pdf results/fig_b_runtime.pdf results/fig_a_savings.pdf \
-         results/fig_c_baselines.pdf results/SUMMARY.md README.md; do
+         results/fig_c_baselines.pdf results/test_counts.json results/SUMMARY.md README.md; do
   echo "  $f"
 done

@@ -95,8 +95,11 @@ Data: `winter` 2025-12-01T00:00Z to 2026-03-01T00:00Z (end exclusive, 90 of 90 d
 
 Requires Python >= 3.11 and [uv](https://docs.astral.sh/uv/). The GB data is
 downloaded by the first step (about 15 requests, one per second); the
-experiments then take roughly an hour on 14 cores, almost all of it
-Experiment B.
+experiments then take most of the run time, almost all of it Experiment B
+(per-solve wall times and the worker count are recorded in
+`results/exp_b_crossover.json`).
+
+Test suite: <!-- TESTS:BEGIN (generated from results/test_counts.json) -->48 test functions, 889 parametrized cases<!-- TESTS:END -->.
 
 bash:
 
@@ -119,7 +122,7 @@ pwsh -File scripts/banned_terms.ps1
 ```
 
 `reproduce.sh` runs: fetch (only missing windows) -> Experiment B -> A -> C ->
-figures -> `results/SUMMARY.md` and the results block above. Results do not
+figures -> test counts -> `results/SUMMARY.md` and the generated blocks of this README. Results do not
 depend on the number of worker processes; only wall-clock times do. The API
 can revise historical values, so a fresh download may differ from the files
 used here: compare its SHA-256 with `DATASETS.md`.
@@ -129,15 +132,15 @@ used here: compare its SHA-256 with `DATASETS.md`.
 - **Average, not marginal, intensity.** The API reports the average intensity of the GB generation mix. Shifting load changes which plant runs at the margin, which this study does not model.
 - **Synthetic workloads.** Durations, releases, power and GPU demand are drawn from round-number distributions (`docs/workloads.md`), not from a real trace.
 - **Fixed-duration, non-preemptive, independent jobs** with constant power; no precedence, no pausing, no speed scaling.
-- **Single region (GB)** and **one 90-day window per season** (winter 2025-26, summer 2026). One summer day was dropped because its actual intensity was recorded as 0.
+- **Single region (GB)** and **one 90-day window per season** (winter 2025-26, summer 2026). A day with any missing or zero actual intensity is dropped whole; the days used per window are stated with the results above.
 - **No live execution.** Jobs are never run; carbon is computed from the data.
 - **Oracle mode is an upper bound.** Experiment B and the oracle rows of A and C schedule with perfect knowledge of the actual CI.
 - **The baseline is a modelling assumption.** Savings depend on which carbon-unaware counterfactual is assumed (Experiment C); there is no single "true" baseline.
 - **Forecast-mode results** use the forecast exactly as returned by the API and a 24-hour persistence forecast; no other forecaster was tried.
-- **Null and weak findings.** With tight slack, or when capacity does not bind, CP-SAT and greedy give the same or practically the same carbon (Experiment B). Persistence forecasts in winter give the weakest savings, with confidence intervals that reach zero at the largest slack and individual instances that emit more than ASAP (Experiment A). Two Experiment B cells clear the crossover rule with gaps far below any practical significance.
-- **Time-limited solves.** At 100 jobs and more under high contention, many CP-SAT solves stop at the deterministic time limit with a feasible, not proven optimal, schedule; where CP-SAT hit its time limit (FEASIBLE), the reported gap is a lower bound. The OPTIMAL and FEASIBLE counts behind every crossover cell are listed in the results above.
+- **Null and weak findings.** With tight slack, or when capacity does not bind, CP-SAT and greedy give the same or practically the same carbon (Experiment B). Persistence forecasts in winter give the weakest savings, with confidence intervals that reach zero at the largest slack and individual instances that emit more than ASAP (Experiment A). Some tight-slack Experiment B cells clear the crossover rule with mean gaps far below any practical significance (see the crossover table above).
+- **Time-limited solves.** In the larger cells under medium or high contention, many CP-SAT solves stop at the deterministic time limit with a feasible, not proven optimal, schedule. Where CP-SAT hit its time limit (FEASIBLE), the reported gap is a lower bound. The OPTIMAL and FEASIBLE counts behind every crossover cell are listed in the results above.
 - **Selection in some cells.** Where greedy fails to place every job, those instances have no gap value; the gap in those cells uses the remaining instances only and is shown with its smaller n.
-- **Runtime** is single-thread CP-SAT only; wall times were measured with 14 solves running at once and depend on the machine.
+- **Runtime** is single-thread CP-SAT only; wall times were measured with several solves running at once (the worker count is recorded in each results file) and depend on the machine.
 
 ## 7. Related work
 
@@ -174,7 +177,7 @@ repository" button), or:
 | `src/` | model, schedulers (`scheduler/cpsat.py`, `greedy.py`, `asap.py`, `params.py`), baselines, metrics, generator, seeds, data loader; standard library + OR-Tools only |
 | `experiments/` | `exp_crossover.py` (B), `exp_slack.py` (A), `exp_baseline.py` (C), `config.yaml`, plots |
 | `scripts/` | `fetch_gb.py`, `make_summary.py`, `banned_terms.sh` / `.ps1` |
-| `tests/` | pytest suite: 46 test functions, 887 parametrized cases (deadline, capacity, CP-SAT <= greedy, determinism, baselines, metrics, data loader, experiment summaries) |
+| `tests/` | pytest suite (deadline, capacity, CP-SAT <= greedy, determinism, baselines, metrics, data loader, experiment summaries); counts in section 5 |
 | `results/` | JSON results, figures, `SUMMARY.md` |
 | `data/sample/` | 7-day sample of the GB data used by the tests |
 | `docs/` | `extraction_audit.md`, `workloads.md`, `citations.md` |
