@@ -110,6 +110,6 @@ How each source was checked:
 | 3 | DOI 10.1145/3632775.3661953 | author order (Bashir before Souza); README corrected |
 | 4 | DOI 10.1145/3626788 | none |
 | 5 | DOI 10.1109/TPWRS.2022.3173250 | none |
-| 6 | DOI 10.1145/3727200.3727222 | title, authors and year were missing; all now found (README entry not yet updated) |
+| 6 | DOI 10.1145/3727200.3727222 | title, authors and year were missing; README now has them (year = issue date, December 2024) |
 | 7 | no DOI | "Perron, Didier" attribution not confirmed; README now cites "Google OR-Tools, Google LLC, v9.15" |
 | 8 | no DOI | year was missing; README now has January 2021 |

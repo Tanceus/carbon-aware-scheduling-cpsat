@@ -151,7 +151,7 @@ All entries below still need to be checked against the publisher's page. [VERIFY
 3. T. Sukprasert, N. Bashir, A. Souza, D. Irwin, P. Shenoy. "On the Implications of Choosing Average versus Marginal Carbon Intensity Signals on Carbon-aware Optimizations." ACM e-Energy 2024. Why the average-vs-marginal limitation above matters. [VERIFY]
 4. W. A. Hanafy, Q. Liang, N. Bashir, D. Irwin, P. Shenoy. "CarbonScaler: Leveraging Cloud Workload Elasticity for Optimizing Carbon-Efficiency." Proc. ACM on Measurement and Analysis of Computing Systems (SIGMETRICS), 2023. Elastic scaling instead of fixed-size jobs. [VERIFY]
 5. A. Radovanovic et al. "Carbon-Aware Computing for Datacenters." IEEE Transactions on Power Systems, 2023. Production-scale temporal shifting with capacity curves. [VERIFY]
-6. R. Bostandoost et al. Work on selecting among carbon-aware scheduling algorithms, ACM SIGEnergy Energy Informatics Review. Title, author list and year to be confirmed; closest in spirit to this study's question. [VERIFY]
+6. R. Bostandoost, W. A. Hanafy, A. Lechowicz, N. Bashir, P. Shenoy, M. Hajiesmaili. "Data-driven Algorithm Selection for Carbon-Aware Scheduling." ACM SIGEnergy Energy Informatics Review, 2024. Closest in spirit to this study's question. [VERIFY]
 7. Google OR-Tools, Google LLC, v9.15. Software; CP-SAT solver, https://developers.google.com/optimization/cp/cp_solver. [VERIFY]
 8. A. Bruce, L. Ruff, J. Kelloway, F. MacMillan, A. Rogers. "Carbon Intensity Forecast Methodology." National Grid ESO (now NESO), January 2021. Source of the forecast and actual series used here. [VERIFY]
 
