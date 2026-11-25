@@ -1,0 +1,159 @@
+"""Shared helpers for the experiment scripts: config, data, provenance, bootstrap."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+import sys
+from datetime import UTC, datetime
+from importlib import metadata
+from pathlib import Path
+
+import numpy as np
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src import data  # noqa: E402
+
+RESULTS = ROOT / "results"
+RAW = ROOT / "data" / "raw"
+PACKAGES = ("ortools", "numpy", "pandas", "matplotlib", "pyyaml", "requests")
+
+
+def load_config(path: Path | None = None) -> dict:
+    return yaml.safe_load((path or ROOT / "experiments" / "config.yaml").read_text(encoding="utf-8"))
+
+
+def window_file(cfg: dict, name: str) -> Path:
+    w = cfg["data"]["windows"][name]
+    start, end = data.parse_ts(w["start"]), data.parse_ts(w["end"])
+    return RAW / f"gb_{start:%Y%m%d}_{end:%Y%m%d}.csv"
+
+
+def load_window(cfg: dict, name: str) -> data.Series:
+    w = cfg["data"]["windows"][name]
+    path = window_file(cfg, name)
+    if not path.exists():
+        raise SystemExit(f"missing {path}; run: python scripts/fetch_gb.py --window {name}")
+    return data.load(path, w["start"], w["end"], cfg["data"]["slot_minutes"])
+
+
+def sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def code_fingerprint() -> str:
+    """SHA-256 over every source file that can change a result (plots.py only draws)."""
+    h = hashlib.sha256()
+    files = sorted(
+        [*ROOT.glob("src/**/*.py"), *ROOT.glob("experiments/*.py"), ROOT / "experiments" / "config.yaml"]
+    )
+    files = [f for f in files if f.name != "plots.py"]
+    for f in files:
+        h.update(f.relative_to(ROOT).as_posix().encode())
+        h.update(f.read_bytes().replace(b"\r\n", b"\n"))
+    return h.hexdigest()
+
+
+def git_info() -> dict:
+    def run(*args: str) -> str | None:
+        try:
+            out = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True)
+            return out.stdout.strip()
+        except (subprocess.CalledProcessError, FileNotFoundError):
+            return None
+
+    commit = run("rev-parse", "HEAD")
+    dirty = run("status", "--porcelain")
+    return {
+        "commit": commit,
+        "dirty": None if dirty is None else bool(dirty),
+        "note": None if commit else "no commit yet; see code_sha256",
+        "code_sha256": code_fingerprint(),
+    }
+
+
+def dataset_info(cfg: dict, window: str) -> dict:
+    path = window_file(cfg, window)
+    manifest_path = RAW / "MANIFEST.json"
+    manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
+    series = load_window(cfg, window)
+    per_day = series.slots_per_day
+    return {
+        "name": "NESO GB Carbon Intensity API, national half-hourly",
+        "window": window,
+        "start": cfg["data"]["windows"][window]["start"],
+        "end_exclusive": cfg["data"]["windows"][window]["end"],
+        "file": path.name,
+        "sha256": sha256_file(path),
+        "fetched_at_utc": manifest.get(path.name, {}).get("fetched_at_utc"),
+        "days_used": sum(series.valid[d] for d in range(0, series.n_slots, per_day)),
+        "days_total": series.n_slots // per_day,
+    }
+
+
+def _env() -> dict:
+    return {
+        "python": sys.version.split()[0],
+        "libraries": {p: metadata.version(p) for p in PACKAGES},
+        "git": git_info(),
+    }
+
+
+def provenance(cfg: dict, window: str) -> dict:
+    return {
+        "created_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "dataset": dataset_info(cfg, window),
+        **_env(),
+    }
+
+
+def provenance_multi(cfg: dict, windows: list[str]) -> dict:
+    return {
+        "created_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "datasets": [dataset_info(cfg, w) for w in windows],
+        **_env(),
+    }
+
+
+def seeds_bootstrap(cfg: dict, *keys: object) -> int:
+    """Bootstrap seed for one cell, derived from the configured bootstrap seed."""
+    from src import seeds
+
+    return seeds.derive_seed(cfg["seeds"]["bootstrap"], *keys)
+
+
+def bootstrap_mean_ci(values, seed: int, resamples: int = 10_000, level: float = 0.95) -> dict:
+    """Percentile bootstrap CI of the mean. ``None`` bounds when n < 2."""
+    x = np.asarray(values, dtype=float)
+    n = x.size
+    out = {"n": int(n), "mean": float(x.mean()) if n else None, "lo": None, "hi": None}
+    if n < 2:
+        return out
+    rng = np.random.Generator(np.random.PCG64(seed))
+    idx = rng.integers(0, n, size=(resamples, n))
+    means = x[idx].mean(axis=1)
+    alpha = (1 - level) / 2
+    out["lo"] = float(np.quantile(means, alpha))
+    out["hi"] = float(np.quantile(means, 1 - alpha))
+    return out
+
+
+def quantiles(values) -> dict:
+    x = np.asarray(values, dtype=float)
+    if x.size == 0:
+        return {"median": None, "p95": None, "max": None}
+    return {
+        "median": float(np.quantile(x, 0.5)),
+        "p95": float(np.quantile(x, 0.95)),
+        "max": float(x.max()),
+    }
+
+
+def write_json(path: Path, obj: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, indent=1, sort_keys=False) + "\n", encoding="utf-8")

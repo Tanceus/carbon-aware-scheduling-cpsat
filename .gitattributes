@@ -1,0 +1,6 @@
+# Keep LF line endings in the repository and in every checkout, so that
+# `bash reproduce.sh` works on Windows clones and generated files such as
+# results/SUMMARY.md stay byte-identical across machines.
+* text=auto eol=lf
+*.pdf binary
+*.png binary

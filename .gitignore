@@ -1,0 +1,15 @@
+# data and scratch output
+data/raw/
+results/tmp/
+
+# environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# secrets and local notes
+.env*
+*.env
+REPORT.md

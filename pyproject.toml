@@ -1,0 +1,40 @@
+[project]
+name = "carbon-aware-scheduling-cpsat"
+version = "0.1.0"
+description = "CP-SAT vs greedy carbon-aware scheduling of deadline-constrained jobs on GB grid data"
+readme = "README.md"
+license = "Apache-2.0"
+authors = [{ name = "Tanishq Nalawade" }]
+requires-python = ">=3.11"
+# Direct dependencies are pinned exactly; uv.lock pins every transitive one
+# with hashes. numpy is held at one version for every supported Python so that
+# bootstrap results cannot differ between interpreters.
+dependencies = [
+    "ortools==9.15.6755",
+    "numpy==2.4.6",
+    "pandas==3.1.1",
+    "matplotlib==3.11.2",
+    "requests==2.34.2",
+    "pyyaml==6.0.4",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]

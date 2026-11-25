@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "carbon-aware-scheduling-cpsat: CP-SAT vs greedy carbon-aware scheduling on GB grid data"
+authors:
+  - family-names: Nalawade
+    given-names: Tanishq
+version: 0.1.0
+license: Apache-2.0
+abstract: >-
+  Code, data handling and experiments that compare an exact CP-SAT scheduler
+  with a greedy heuristic and carbon-unaware baselines for deadline-constrained,
+  capacity-limited compute jobs, using half-hourly carbon intensity of the GB
+  grid from the NESO Carbon Intensity API. Paper in preparation, not submitted.
+keywords:
+  - carbon-aware scheduling
+  - constraint programming
+  - CP-SAT
+  - OR-Tools
+  - grid carbon intensity
