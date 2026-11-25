@@ -1,0 +1,3215 @@
+{
+ "experiment": "C_baseline",
+ "description": "savings % = (baseline - CP-SAT) / baseline * 100 on actual CI, for three capacity-aware counterfactual baselines; same instances as exp_a at exp_c.slack",
+ "created_utc": "2026-11-25T14:39:56Z",
+ "datasets": [
+  {
+   "name": "NESO GB Carbon Intensity API, national half-hourly",
+   "window": "winter",
+   "start": "2025-12-01T00:00Z",
+   "end_exclusive": "2026-03-01T00:00Z",
+   "file": "gb_20251201_20260301.csv",
+   "sha256": "519883800db8ddee268737b4c0f8e59db59b0f87c2766b8644d34c119c7e0fae",
+   "fetched_at_utc": "2026-11-25T03:48:20Z",
+   "days_used": 90,
+   "days_total": 90
+  },
+  {
+   "name": "NESO GB Carbon Intensity API, national half-hourly",
+   "window": "summer",
+   "start": "2026-06-01T00:00Z",
+   "end_exclusive": "2026-08-30T00:00Z",
+   "file": "gb_20260601_20260830.csv",
+   "sha256": "556744bb1cb4616e7be09c720e253016f2d9929037c1affbeea5ca14c4b1604a",
+   "fetched_at_utc": "2026-11-25T03:48:43Z",
+   "days_used": 89,
+   "days_total": 90
+  }
+ ],
+ "python": "3.13.0",
+ "libraries": {
+  "ortools": "9.15.6755",
+  "numpy": "2.4.6",
+  "pandas": "3.1.1",
+  "matplotlib": "3.11.2",
+  "pyyaml": "6.0.4",
+  "requests": "2.34.2"
+ },
+ "git": {
+  "commit": null,
+  "dirty": true,
+  "note": "no commit yet; see code_sha256",
+  "code_sha256": "a40a821d1f770a1d7d0bf46fbbcc6b3c0ae1c3d320cf3a472cf30c18074f15c0"
+ },
+ "finished_utc": "2026-11-25T14:40:06Z",
+ "config": {
+  "exp_a": {
+   "windows": [
+    "winter",
+    "summer"
+   ],
+   "modes": [
+    "oracle",
+    "forecast",
+    "persistence"
+   ],
+   "methods": [
+    "cpsat",
+    "greedy"
+   ],
+   "n_instances": 30,
+   "n_jobs": 25,
+   "contention": 0.9,
+   "slack": [
+    0,
+    0.25,
+    0.5,
+    1,
+    2,
+    3,
+    5
+   ],
+   "tail_slots": 48,
+   "bootstrap_resamples": 10000
+  },
+  "exp_c": {
+   "slack": 1.0,
+   "random_draws": 100,
+   "bootstrap_resamples": 10000
+  },
+  "solver": {
+   "num_workers": 1,
+   "random_seed": 0,
+   "max_deterministic_time": 30.0,
+   "time_indexed_capacity_rows": true
+  },
+  "seeds": {
+   "base": 20260101,
+   "bootstrap": 20260102
+  }
+ },
+ "solver_params": {
+  "num_workers": 1,
+  "random_seed": 0,
+  "max_deterministic_time": 30.0,
+  "log_search_progress": false,
+  "time_indexed_capacity_rows": true,
+  "cost_scale": 1000
+ },
+ "run": {
+  "workers": 14,
+  "smoke": false,
+  "os": "win32"
+ },
+ "consistency_with_exp_a": {
+  "checked": true,
+  "compared": 180,
+  "mismatched": 0
+ },
+ "cells": [
+  {
+   "window": "winter",
+   "mode": "oracle",
+   "n_instances": 30,
+   "savings_pct": {
+    "asap": {
+     "n": 30,
+     "mean": 9.693554748789248,
+     "lo": 8.046867537700672,
+     "hi": 11.503842930138928,
+     "negative_instances": 0
+    },
+    "latest_start": {
+     "n": 30,
+     "mean": 12.405125249896233,
+     "lo": 9.85875756819663,
+     "hi": 15.071080228678396,
+     "negative_instances": 0
+    },
+    "random_start": {
+     "n": 30,
+     "mean": 11.218649868642908,
+     "lo": 9.730764137845911,
+     "hi": 12.78114109683266,
+     "negative_instances": 0
+    }
+   },
+   "range_of_means": [
+    9.693554748789248,
+    12.405125249896233
+   ],
+   "lowest_baseline": "asap",
+   "highest_baseline": "latest_start",
+   "asap_instances_with_late": 0,
+   "latest_start_instances_incomplete": 0,
+   "random_complete_draws_min": 88
+  },
+  {
+   "window": "winter",
+   "mode": "forecast",
+   "n_instances": 30,
+   "savings_pct": {
+    "asap": {
+     "n": 30,
+     "mean": 8.944515872547179,
+     "lo": 7.2647107679253144,
+     "hi": 10.760527029244958,
+     "negative_instances": 0
+    },
+    "latest_start": {
+     "n": 30,
+     "mean": 11.689782973883355,
+     "lo": 9.15837331998388,
+     "hi": 14.409909563526945,
+     "negative_instances": 0
+    },
+    "random_start": {
+     "n": 30,
+     "mean": 10.48697063287873,
+     "lo": 9.006867852071146,
+     "hi": 12.059622139773012,
+     "negative_instances": 0
+    }
+   },
+   "range_of_means": [
+    8.944515872547179,
+    11.689782973883355
+   ],
+   "lowest_baseline": "asap",
+   "highest_baseline": "latest_start",
+   "asap_instances_with_late": 0,
+   "latest_start_instances_incomplete": 0,
+   "random_complete_draws_min": 88
+  },
+  {
+   "window": "winter",
+   "mode": "persistence",
+   "n_instances": 30,
+   "savings_pct": {
+    "asap": {
+     "n": 30,
+     "mean": 5.164171269781361,
+     "lo": 3.0312454148670582,
+     "hi": 7.221129425764088,
+     "negative_instances": 5
+    },
+    "latest_start": {
+     "n": 30,
+     "mean": 8.038998709688975,
+     "lo": 5.255500823232907,
+     "hi": 10.988118698520251,
+     "negative_instances": 6
+    },
+    "random_start": {
+     "n": 30,
+     "mean": 6.773920676327777,
+     "lo": 4.931104740403411,
+     "hi": 8.608445090099108,
+     "negative_instances": 3
+    }
+   },
+   "range_of_means": [
+    5.164171269781361,
+    8.038998709688975
+   ],
+   "lowest_baseline": "asap",
+   "highest_baseline": "latest_start",
+   "asap_instances_with_late": 0,
+   "latest_start_instances_incomplete": 0,
+   "random_complete_draws_min": 88
+  },
+  {
+   "window": "summer",
+   "mode": "oracle",
+   "n_instances": 30,
+   "savings_pct": {
+    "asap": {
+     "n": 30,
+     "mean": 14.457634064104667,
+     "lo": 12.059328225324302,
+     "hi": 17.095010632585502,
+     "negative_instances": 0
+    },
+    "latest_start": {
+     "n": 30,
+     "mean": 12.895882993054482,
+     "lo": 11.272892974716994,
+     "hi": 14.543307262473268,
+     "negative_instances": 0
+    },
+    "random_start": {
+     "n": 30,
+     "mean": 13.862630187531876,
+     "lo": 12.60367739851553,
+     "hi": 15.130047527186822,
+     "negative_instances": 0
+    }
+   },
+   "range_of_means": [
+    12.895882993054482,
+    14.457634064104667
+   ],
+   "lowest_baseline": "latest_start",
+   "highest_baseline": "asap",
+   "asap_instances_with_late": 0,
+   "latest_start_instances_incomplete": 0,
+   "random_complete_draws_min": 89
+  },
+  {
+   "window": "summer",
+   "mode": "forecast",
+   "n_instances": 30,
+   "savings_pct": {
+    "asap": {
+     "n": 30,
+     "mean": 13.523099613614361,
+     "lo": 11.1124989531975,
+     "hi": 16.178163346083174,
+     "negative_instances": 0
+    },
+    "latest_start": {
+     "n": 30,
+     "mean": 11.945100328731561,
+     "lo": 10.28157308842008,
+     "hi": 13.606755688278318,
+     "negative_instances": 0
+    },
+    "random_start": {
+     "n": 30,
+     "mean": 12.91934802025762,
+     "lo": 11.617631762499121,
+     "hi": 14.235305821332972,
+     "negative_instances": 0
+    }
+   },
+   "range_of_means": [
+    11.945100328731561,
+    13.523099613614361
+   ],
+   "lowest_baseline": "latest_start",
+   "highest_baseline": "asap",
+   "asap_instances_with_late": 0,
+   "latest_start_instances_incomplete": 0,
+   "random_complete_draws_min": 89
+  },
+  {
+   "window": "summer",
+   "mode": "persistence",
+   "n_instances": 30,
+   "savings_pct": {
+    "asap": {
+     "n": 30,
+     "mean": 12.755137778483197,
+     "lo": 10.291360223634085,
+     "hi": 15.540023855465353,
+     "negative_instances": 1
+    },
+    "latest_start": {
+     "n": 30,
+     "mean": 11.16353407507317,
+     "lo": 9.520134725736508,
+     "hi": 12.766448444011408,
+     "negative_instances": 0
+    },
+    "random_start": {
+     "n": 30,
+     "mean": 12.153758893540328,
+     "lo": 10.93625320984829,
+     "hi": 13.407230357415479,
+     "negative_instances": 0
+    }
+   },
+   "range_of_means": [
+    11.16353407507317,
+    12.755137778483197
+   ],
+   "lowest_baseline": "latest_start",
+   "highest_baseline": "asap",
+   "asap_instances_with_late": 0,
+   "latest_start_instances_incomplete": 0,
+   "random_complete_draws_min": 89
+  }
+ ],
+ "instances": [
+  {
+   "key": "winter|1.0|0",
+   "window": "winter",
+   "i": 0,
+   "jobs_seed": 7319048831779228244,
+   "offset_slot": 196,
+   "start_utc": "2025-12-05T02:00Z",
+   "horizon": 121,
+   "capacity": 23,
+   "realised_contention": 0.8695652173913043,
+   "baseline_carbon_g": {
+    "asap": 17318.68,
+    "latest_start": 13926.75,
+    "random_start": 15309.906684782609
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 92,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 12962.12,
+     "savings_pct": {
+      "asap": 25.155265874766435,
+      "latest_start": 6.926454485073684,
+      "random_start": 15.335081611674402
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 13028.355,
+     "savings_pct": {
+      "asap": 24.77281755884398,
+      "latest_start": 6.450858958479189,
+      "random_start": 14.902453239968954
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 14354.16,
+     "savings_pct": {
+      "asap": 17.117470846507935,
+      "latest_start": -3.068985944315794,
+      "random_start": 6.2426682569697185
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|1",
+   "window": "winter",
+   "i": 1,
+   "jobs_seed": 1319809332672906285,
+   "offset_slot": 76,
+   "start_utc": "2025-12-02T14:00Z",
+   "horizon": 119,
+   "capacity": 20,
+   "realised_contention": 0.9,
+   "baseline_carbon_g": {
+    "asap": 23145.71,
+    "latest_start": 21898.555,
+    "random_start": 22999.345397727273
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 88,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 20947.675,
+     "savings_pct": {
+      "asap": 9.496511448557854,
+      "latest_start": 4.342204314394265,
+      "random_start": 8.920559964850188
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 20970.015,
+     "savings_pct": {
+      "asap": 9.399992482408186,
+      "latest_start": 4.240188450790479,
+      "random_start": 8.823426765562667
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 22603.02,
+     "savings_pct": {
+      "asap": 2.344667759165732,
+      "latest_start": -3.2169474195900145,
+      "random_start": 1.7232029471866455
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|2",
+   "window": "winter",
+   "i": 2,
+   "jobs_seed": 8494361647082896039,
+   "offset_slot": 3310,
+   "start_utc": "2026-02-07T23:00Z",
+   "horizon": 118,
+   "capacity": 27,
+   "realised_contention": 0.8888888888888888,
+   "baseline_carbon_g": {
+    "asap": 25439.45,
+    "latest_start": 26719.285,
+    "random_start": 26028.87070707071
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 99,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 24090.515,
+     "savings_pct": {
+      "asap": 5.302532090906058,
+      "latest_start": 9.838474345402583,
+      "random_start": 7.446945082193514
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 24161.005,
+     "savings_pct": {
+      "asap": 5.025442767040953,
+      "latest_start": 9.574657405690305,
+      "random_start": 7.1761304133848
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 24282.3,
+     "savings_pct": {
+      "asap": 4.548643936877571,
+      "latest_start": 9.120696904876011,
+      "random_start": 6.710128636492311
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|3",
+   "window": "winter",
+   "i": 3,
+   "jobs_seed": 8032146979475754682,
+   "offset_slot": 140,
+   "start_utc": "2025-12-03T22:00Z",
+   "horizon": 118,
+   "capacity": 22,
+   "realised_contention": 0.8636363636363636,
+   "baseline_carbon_g": {
+    "asap": 20241.46,
+    "latest_start": 23252.365,
+    "random_start": 21562.079838709677
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 93,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 19724.23,
+     "savings_pct": {
+      "asap": 2.5552998647330756,
+      "latest_start": 15.173230765988757,
+      "random_start": 8.523527658079843
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 19780.995,
+     "savings_pct": {
+      "asap": 2.274860607881053,
+      "latest_start": 14.929105060926071,
+      "random_start": 8.260264557188753
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 20487.100000000002,
+     "savings_pct": {
+      "asap": -1.2135488250353634,
+      "latest_start": 11.892403202856997,
+      "random_start": 4.985510891114498
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|4",
+   "window": "winter",
+   "i": 4,
+   "jobs_seed": 5713807322230305310,
+   "offset_slot": 1457,
+   "start_utc": "2025-12-31T08:30Z",
+   "horizon": 127,
+   "capacity": 20,
+   "realised_contention": 0.9,
+   "baseline_carbon_g": {
+    "asap": 12749.805,
+    "latest_start": 10824.98,
+    "random_start": 11797.372575757576
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 99,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 10655.705,
+     "savings_pct": {
+      "asap": 16.42456492471846,
+      "latest_start": 1.563744228626747,
+      "random_start": 9.67730372526836
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 10708.775,
+     "savings_pct": {
+      "asap": 16.008323264551894,
+      "latest_start": 1.0734892812734982,
+      "random_start": 9.227457798480787
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 11060.735,
+     "savings_pct": {
+      "asap": 13.247810456708944,
+      "latest_start": -2.1778793124791087,
+      "random_start": 6.244081646376855
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|5",
+   "window": "winter",
+   "i": 5,
+   "jobs_seed": 3074789464968940448,
+   "offset_slot": 3303,
+   "start_utc": "2026-02-07T19:30Z",
+   "horizon": 122,
+   "capacity": 28,
+   "realised_contention": 0.8928571428571429,
+   "baseline_carbon_g": {
+    "asap": 22021.05,
+    "latest_start": 22975.005,
+    "random_start": 22199.2429
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 20803.579999999998,
+     "savings_pct": {
+      "asap": 5.528664618626275,
+      "latest_start": 9.451249303318988,
+      "random_start": 6.286984228637829
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 20871.01,
+     "savings_pct": {
+      "asap": 5.222457603066162,
+      "latest_start": 9.157756440096541,
+      "random_start": 5.983235130960266
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 21000.33,
+     "savings_pct": {
+      "asap": 4.635201318738196,
+      "latest_start": 8.594883874889252,
+      "random_start": 5.4006927416430015
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|6",
+   "window": "winter",
+   "i": 6,
+   "jobs_seed": 4859424474343750136,
+   "offset_slot": 2950,
+   "start_utc": "2026-01-31T11:00Z",
+   "horizon": 114,
+   "capacity": 33,
+   "realised_contention": 0.8787878787878788,
+   "baseline_carbon_g": {
+    "asap": 16754.38,
+    "latest_start": 20377.235,
+    "random_start": 18698.2175
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 15961.02,
+     "savings_pct": {
+      "asap": 4.735239382179469,
+      "latest_start": 21.672297541840198,
+      "random_start": 14.638815170483488
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 16032.105,
+     "savings_pct": {
+      "asap": 4.310962267777151,
+      "latest_start": 21.323452372218316,
+      "random_start": 14.258645242521109
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 16297.805,
+     "savings_pct": {
+      "asap": 2.725108300038561,
+      "latest_start": 20.019546322158035,
+      "random_start": 12.837654177463701
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|7",
+   "window": "winter",
+   "i": 7,
+   "jobs_seed": 7774631772963608194,
+   "offset_slot": 1587,
+   "start_utc": "2026-01-03T01:30Z",
+   "horizon": 124,
+   "capacity": 26,
+   "realised_contention": 0.8846153846153846,
+   "baseline_carbon_g": {
+    "asap": 8900.13,
+    "latest_start": 9623.02,
+    "random_start": 9240.99555
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 7888.99,
+     "savings_pct": {
+      "asap": 11.360957648933212,
+      "latest_start": 18.019602993654804,
+      "random_start": 14.63051835362046
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 8038.83,
+     "savings_pct": {
+      "asap": 9.677386734800496,
+      "latest_start": 16.462503455256254,
+      "random_start": 13.009048034873253
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 8049.655,
+     "savings_pct": {
+      "asap": 9.555759297897891,
+      "latest_start": 16.350012781850197,
+      "random_start": 12.891906976407968
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|8",
+   "window": "winter",
+   "i": 8,
+   "jobs_seed": 7078966867304773091,
+   "offset_slot": 3975,
+   "start_utc": "2026-02-21T19:30Z",
+   "horizon": 117,
+   "capacity": 30,
+   "realised_contention": 0.9,
+   "baseline_carbon_g": {
+    "asap": 10208.32,
+    "latest_start": 10052.285,
+    "random_start": 10474.158000000001
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 8767.645,
+     "savings_pct": {
+      "asap": 14.112753126861218,
+      "latest_start": 12.779581955744385,
+      "random_start": 16.29260318585991
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 8874.18,
+     "savings_pct": {
+      "asap": 13.069143600514085,
+      "latest_start": 11.719773166001557,
+      "random_start": 15.275480854881135
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 9490.79,
+     "savings_pct": {
+      "asap": 7.028874486693196,
+      "latest_start": 5.585744932619787,
+      "random_start": 9.388516002909258
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|9",
+   "window": "winter",
+   "i": 9,
+   "jobs_seed": 4665132934467445620,
+   "offset_slot": 2087,
+   "start_utc": "2026-01-13T11:30Z",
+   "horizon": 106,
+   "capacity": 35,
+   "realised_contention": 0.8857142857142857,
+   "baseline_carbon_g": {
+    "asap": 25235.295000000002,
+    "latest_start": 24725.955,
+    "random_start": 24846.632400000002
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 22000.345,
+     "savings_pct": {
+      "asap": 12.819148735927202,
+      "latest_start": 11.023274935184507,
+      "random_start": 11.455425243060306
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 22093.935,
+     "savings_pct": {
+      "asap": 12.448279285025201,
+      "latest_start": 10.64476579367713,
+      "random_start": 11.078754479419919
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 22097.065,
+     "savings_pct": {
+      "asap": 12.435876022055629,
+      "latest_start": 10.632107030850792,
+      "random_start": 11.066157198832318
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|10",
+   "window": "winter",
+   "i": 10,
+   "jobs_seed": 8987036727176440470,
+   "offset_slot": 327,
+   "start_utc": "2025-12-07T19:30Z",
+   "horizon": 121,
+   "capacity": 22,
+   "realised_contention": 0.8636363636363636,
+   "baseline_carbon_g": {
+    "asap": 7866.235000000001,
+    "latest_start": 8591.205,
+    "random_start": 8192.443000000001
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 6917.675,
+     "savings_pct": {
+      "asap": 12.058627793347139,
+      "latest_start": 19.47957242319325,
+      "random_start": 15.560291356314604
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 7384.990000000001,
+     "savings_pct": {
+      "asap": 6.117856890876001,
+      "latest_start": 14.040114279661575,
+      "random_start": 9.856071015690928
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 8377.325,
+     "savings_pct": {
+      "asap": -6.497263303219395,
+      "latest_start": 2.489522715381593,
+      "random_start": -2.256738313589726
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|11",
+   "window": "winter",
+   "i": 11,
+   "jobs_seed": 8135325840985118918,
+   "offset_slot": 3921,
+   "start_utc": "2026-02-20T16:30Z",
+   "horizon": 118,
+   "capacity": 27,
+   "realised_contention": 0.8888888888888888,
+   "baseline_carbon_g": {
+    "asap": 12007.965,
+    "latest_start": 12657.945,
+    "random_start": 12252.374421052633
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 95,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 10500.44,
+     "savings_pct": {
+      "asap": 12.554375366683693,
+      "latest_start": 17.04467036315926,
+      "random_start": 14.298733950232311
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 10538.48,
+     "savings_pct": {
+      "asap": 12.23758563586753,
+      "latest_start": 16.744147647979197,
+      "random_start": 13.98826351656162
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 12677.33,
+     "savings_pct": {
+      "asap": -5.574341697365039,
+      "latest_start": -0.15314492202328434,
+      "random_start": -3.4683528624230373
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|12",
+   "window": "winter",
+   "i": 12,
+   "jobs_seed": 1761272775327830513,
+   "offset_slot": 3292,
+   "start_utc": "2026-02-07T14:00Z",
+   "horizon": 114,
+   "capacity": 28,
+   "realised_contention": 0.8928571428571429,
+   "baseline_carbon_g": {
+    "asap": 13836.175,
+    "latest_start": 15632.295,
+    "random_start": 14688.408800000001
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 12968.94,
+     "savings_pct": {
+      "asap": 6.2678811159876116,
+      "latest_start": 17.037517523818476,
+      "random_start": 11.706297281159554
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 13020.715,
+     "savings_pct": {
+      "asap": 5.8936808763982755,
+      "latest_start": 16.70631215698015,
+      "random_start": 11.353808453370394
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 13039.69,
+     "savings_pct": {
+      "asap": 5.756540373332939,
+      "latest_start": 16.58492882842858,
+      "random_start": 11.224624957333706
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|13",
+   "window": "winter",
+   "i": 13,
+   "jobs_seed": 5787490417777020866,
+   "offset_slot": 1728,
+   "start_utc": "2026-01-06T00:00Z",
+   "horizon": 108,
+   "capacity": 23,
+   "realised_contention": 0.8695652173913043,
+   "baseline_carbon_g": {
+    "asap": 21635.06,
+    "latest_start": 19716.65,
+    "random_start": 20601.02775
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 19693.46,
+     "savings_pct": {
+      "asap": 8.97432223437329,
+      "latest_start": 0.11761632934602138,
+      "random_start": 4.405448898053166
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 19704.885,
+     "savings_pct": {
+      "asap": 8.921514430743445,
+      "latest_start": 0.05967038011022691,
+      "random_start": 4.349990499867186
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 21019.2,
+     "savings_pct": {
+      "asap": 2.846583277328561,
+      "latest_start": -6.6063453984322855,
+      "random_start": -2.029861107293541
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|14",
+   "window": "winter",
+   "i": 14,
+   "jobs_seed": 3350753421128689884,
+   "offset_slot": 1630,
+   "start_utc": "2026-01-03T23:00Z",
+   "horizon": 125,
+   "capacity": 30,
+   "realised_contention": 0.9,
+   "baseline_carbon_g": {
+    "asap": 29134.67,
+    "latest_start": 33670.645,
+    "random_start": 31497.853263157896
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 95,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 28514.225,
+     "savings_pct": {
+      "asap": 2.129576205942953,
+      "latest_start": 15.314289346105484,
+      "random_start": 9.472481309219125
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 28593.21,
+     "savings_pct": {
+      "asap": 1.8584730837864276,
+      "latest_start": 15.079708155278873,
+      "random_start": 9.2217181878721
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 29066.22,
+     "savings_pct": {
+      "asap": 0.23494345396737668,
+      "latest_start": 13.67489396178777,
+      "random_start": 7.719996797375726
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|15",
+   "window": "winter",
+   "i": 15,
+   "jobs_seed": 5369507534320048349,
+   "offset_slot": 3408,
+   "start_utc": "2026-02-10T00:00Z",
+   "horizon": 119,
+   "capacity": 24,
+   "realised_contention": 0.875,
+   "baseline_carbon_g": {
+    "asap": 22834.21,
+    "latest_start": 20722.37,
+    "random_start": 21798.0719
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 19963.21,
+     "savings_pct": {
+      "asap": 12.573239888745876,
+      "latest_start": 3.663480576787307,
+      "random_start": 8.417542195555379
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 19990.54,
+     "savings_pct": {
+      "asap": 12.453551053441299,
+      "latest_start": 3.5315941178542714,
+      "random_start": 8.292164134021405
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 20036.805,
+     "savings_pct": {
+      "asap": 12.250938394628056,
+      "latest_start": 3.308332975427032,
+      "random_start": 8.079920591508824
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|16",
+   "window": "winter",
+   "i": 16,
+   "jobs_seed": 8499887443545995001,
+   "offset_slot": 2632,
+   "start_utc": "2026-01-24T20:00Z",
+   "horizon": 123,
+   "capacity": 17,
+   "realised_contention": 0.8823529411764706,
+   "baseline_carbon_g": {
+    "asap": 10039.245,
+    "latest_start": 11984.535,
+    "random_start": 10808.909450000001
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 9813.51,
+     "savings_pct": {
+      "asap": 2.2485256610432414,
+      "latest_start": 18.115220991052215,
+      "random_start": 9.209064564788271
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 9894.4,
+     "savings_pct": {
+      "asap": 1.4427877793599135,
+      "latest_start": 17.440267811809136,
+      "random_start": 8.460700445593993
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 10469.245,
+     "savings_pct": {
+      "asap": -4.283190618418018,
+      "latest_start": 12.643711249539502,
+      "random_start": 3.1424488434399844
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|17",
+   "window": "winter",
+   "i": 17,
+   "jobs_seed": 4152671384940716153,
+   "offset_slot": 2835,
+   "start_utc": "2026-01-29T01:30Z",
+   "horizon": 118,
+   "capacity": 29,
+   "realised_contention": 0.896551724137931,
+   "baseline_carbon_g": {
+    "asap": 24995.945,
+    "latest_start": 24287.025,
+    "random_start": 24824.42225
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 22616.0,
+     "savings_pct": {
+      "asap": 9.521324358810999,
+      "latest_start": 6.880319841561498,
+      "random_start": 8.896167764790578
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 22679.195,
+     "savings_pct": {
+      "asap": 9.268503351243572,
+      "latest_start": 6.620119178861971,
+      "random_start": 8.64159990672089
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 23428.065000000002,
+     "savings_pct": {
+      "asap": 6.272537405567173,
+      "latest_start": 3.5367032396927947,
+      "random_start": 5.624933526902111
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|18",
+   "window": "winter",
+   "i": 18,
+   "jobs_seed": 8762518610393092577,
+   "offset_slot": 2873,
+   "start_utc": "2026-01-29T20:30Z",
+   "horizon": 119,
+   "capacity": 24,
+   "realised_contention": 0.875,
+   "baseline_carbon_g": {
+    "asap": 8789.55,
+    "latest_start": 9004.04,
+    "random_start": 8925.266
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 7793.64,
+     "savings_pct": {
+      "asap": 11.330614195265957,
+      "latest_start": 13.442854540850558,
+      "random_start": 12.678905032074105
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 7890.235,
+     "savings_pct": {
+      "asap": 10.231638707328585,
+      "latest_start": 12.37005832937216,
+      "random_start": 11.59664036903774
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 7861.1449999999995,
+     "savings_pct": {
+      "asap": 10.56259990556968,
+      "latest_start": 12.69313552583064,
+      "random_start": 11.922569030435621
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|19",
+   "window": "winter",
+   "i": 19,
+   "jobs_seed": 6007068398469936230,
+   "offset_slot": 728,
+   "start_utc": "2025-12-16T04:00Z",
+   "horizon": 120,
+   "capacity": 35,
+   "realised_contention": 0.8857142857142857,
+   "baseline_carbon_g": {
+    "asap": 28633.695,
+    "latest_start": 27370.18,
+    "random_start": 28145.754399999998
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 26668.43,
+     "savings_pct": {
+      "asap": 6.863469768746225,
+      "latest_start": 2.5639217571824515,
+      "random_start": 5.248835682300979
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 26785.22,
+     "savings_pct": {
+      "asap": 6.455593663339637,
+      "latest_start": 2.1372164888941145,
+      "random_start": 4.833888552655021
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 27840.85,
+     "savings_pct": {
+      "asap": 2.768923116628857,
+      "latest_start": -1.7196452489534169,
+      "random_start": 1.083305125408184
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|20",
+   "window": "winter",
+   "i": 20,
+   "jobs_seed": 5492491120171922303,
+   "offset_slot": 1061,
+   "start_utc": "2025-12-23T02:30Z",
+   "horizon": 121,
+   "capacity": 28,
+   "realised_contention": 0.8928571428571429,
+   "baseline_carbon_g": {
+    "asap": 20723.39,
+    "latest_start": 19845.18,
+    "random_start": 20535.64423469388
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 98,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 17853.155,
+     "savings_pct": {
+      "asap": 13.850219486290616,
+      "latest_start": 10.03782782519484,
+      "random_start": 13.062600832176264
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 17937.635,
+     "savings_pct": {
+      "asap": 13.442564175069819,
+      "latest_start": 9.612132517820458,
+      "random_start": 12.651218559312017
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 18086.65,
+     "savings_pct": {
+      "asap": 12.723497458668673,
+      "latest_start": 8.861244896745703,
+      "random_start": 11.92557782315118
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|21",
+   "window": "winter",
+   "i": 21,
+   "jobs_seed": 2212494848331926832,
+   "offset_slot": 2996,
+   "start_utc": "2026-02-01T10:00Z",
+   "horizon": 115,
+   "capacity": 42,
+   "realised_contention": 0.8809523809523809,
+   "baseline_carbon_g": {
+    "asap": 28975.88,
+    "latest_start": 27163.62,
+    "random_start": 27639.15355
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 25670.48,
+     "savings_pct": {
+      "asap": 11.407418860100197,
+      "latest_start": 5.496837314025154,
+      "random_start": 7.122770769512223
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 25872.52,
+     "savings_pct": {
+      "asap": 10.710149268978201,
+      "latest_start": 4.753048378677064,
+      "random_start": 6.3917787742815975
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 26826.43,
+     "savings_pct": {
+      "asap": 7.418066336553025,
+      "latest_start": 1.2413293957138214,
+      "random_start": 2.9404791595001605
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|22",
+   "window": "winter",
+   "i": 22,
+   "jobs_seed": 7413383419138031715,
+   "offset_slot": 2134,
+   "start_utc": "2026-01-14T11:00Z",
+   "horizon": 116,
+   "capacity": 23,
+   "realised_contention": 0.8695652173913043,
+   "baseline_carbon_g": {
+    "asap": 12364.96,
+    "latest_start": 16653.56,
+    "random_start": 14889.08355
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 11251.12,
+     "savings_pct": {
+      "asap": 9.008035610305237,
+      "latest_start": 32.44015093469505,
+      "random_start": 24.433764091544766
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 11285.105,
+     "savings_pct": {
+      "asap": 8.733186358872166,
+      "latest_start": 32.23608045366878,
+      "random_start": 24.205509613115172
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 11704.955,
+     "savings_pct": {
+      "asap": 5.337704286952802,
+      "latest_start": 29.71499787432838,
+      "random_start": 21.385658420863653
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|23",
+   "window": "winter",
+   "i": 23,
+   "jobs_seed": 3666088209373976213,
+   "offset_slot": 1520,
+   "start_utc": "2026-01-01T16:00Z",
+   "horizon": 116,
+   "capacity": 23,
+   "realised_contention": 0.8695652173913043,
+   "baseline_carbon_g": {
+    "asap": 9191.43,
+    "latest_start": 9913.07,
+    "random_start": 9286.473402061856
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 97,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 8358.065,
+     "savings_pct": {
+      "asap": 9.066761102461747,
+      "latest_start": 15.686411979336363,
+      "random_start": 9.99742703032696
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 8442.9,
+     "savings_pct": {
+      "asap": 8.143781761923886,
+      "latest_start": 14.830622602281634,
+      "random_start": 9.083894020248415
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 8961.44,
+     "savings_pct": {
+      "asap": 2.5022221787034202,
+      "latest_start": 9.599750632246108,
+      "random_start": 3.500073580027583
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|24",
+   "window": "winter",
+   "i": 24,
+   "jobs_seed": 415474126833215073,
+   "offset_slot": 3974,
+   "start_utc": "2026-02-21T19:00Z",
+   "horizon": 107,
+   "capacity": 22,
+   "realised_contention": 0.8636363636363636,
+   "baseline_carbon_g": {
+    "asap": 4972.0199999999995,
+    "latest_start": 4961.115,
+    "random_start": 5001.10995
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 4563.605,
+     "savings_pct": {
+      "asap": 8.214267038346588,
+      "latest_start": 8.012513316058996,
+      "random_start": 8.748156996628326
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 4728.25,
+     "savings_pct": {
+      "asap": 4.902836271776854,
+      "latest_start": 4.693803711464051,
+      "random_start": 5.45598782526267
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 4667.38,
+     "savings_pct": {
+      "asap": 6.127087179858477,
+      "latest_start": 5.9207456388332,
+      "random_start": 6.67311763461629
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|25",
+   "window": "winter",
+   "i": 25,
+   "jobs_seed": 8532340506746035742,
+   "offset_slot": 2913,
+   "start_utc": "2026-01-30T16:30Z",
+   "horizon": 119,
+   "capacity": 16,
+   "realised_contention": 0.875,
+   "baseline_carbon_g": {
+    "asap": 11140.015,
+    "latest_start": 12831.36,
+    "random_start": 12102.0212
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 10426.385,
+     "savings_pct": {
+      "asap": 6.40600573697611,
+      "latest_start": 18.7429469674298,
+      "random_start": 13.845920217029525
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 10471.285,
+     "savings_pct": {
+      "asap": 6.00295421505267,
+      "latest_start": 18.393023031073874,
+      "random_start": 13.474907811267093
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 11561.09,
+     "savings_pct": {
+      "asap": -3.7798423072141354,
+      "latest_start": 9.899730036410796,
+      "random_start": 4.469759150645011
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|26",
+   "window": "winter",
+   "i": 26,
+   "jobs_seed": 7579776603542600339,
+   "offset_slot": 3216,
+   "start_utc": "2026-02-06T00:00Z",
+   "horizon": 119,
+   "capacity": 24,
+   "realised_contention": 0.875,
+   "baseline_carbon_g": {
+    "asap": 18947.8,
+    "latest_start": 19991.45,
+    "random_start": 19430.57118556701
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 97,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 17969.09,
+     "savings_pct": {
+      "asap": 5.165296234919089,
+      "latest_start": 10.116124643285007,
+      "random_start": 7.521555447904661
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 17999.635,
+     "savings_pct": {
+      "asap": 5.004090184612466,
+      "latest_start": 9.96333432542413,
+      "random_start": 7.364354716601985
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 18039.445,
+     "savings_pct": {
+      "asap": 4.793986636971045,
+      "latest_start": 9.764199195155934,
+      "random_start": 7.1594713932050285
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|27",
+   "window": "winter",
+   "i": 27,
+   "jobs_seed": 126595950219520560,
+   "offset_slot": 3433,
+   "start_utc": "2026-02-10T12:30Z",
+   "horizon": 119,
+   "capacity": 29,
+   "realised_contention": 0.896551724137931,
+   "baseline_carbon_g": {
+    "asap": 24970.845,
+    "latest_start": 23840.76,
+    "random_start": 24242.937850000002
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 22905.565,
+     "savings_pct": {
+      "asap": 8.270765366570505,
+      "latest_start": 3.922672767143329,
+      "random_start": 5.516546130979762
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 22940.36,
+     "savings_pct": {
+      "asap": 8.131422865345568,
+      "latest_start": 3.776725238624934,
+      "random_start": 5.373019796773523
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 22994.595,
+     "savings_pct": {
+      "asap": 7.9142295745298155,
+      "latest_start": 3.549236685407669,
+      "random_start": 5.149305161461695
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|28",
+   "window": "winter",
+   "i": 28,
+   "jobs_seed": 3121393480428633662,
+   "offset_slot": 257,
+   "start_utc": "2025-12-06T08:30Z",
+   "horizon": 108,
+   "capacity": 29,
+   "realised_contention": 0.896551724137931,
+   "baseline_carbon_g": {
+    "asap": 12960.595000000001,
+    "latest_start": 15118.49,
+    "random_start": 13708.1614
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 11484.99,
+     "savings_pct": {
+      "asap": 11.385318343795182,
+      "latest_start": 24.033484825534828,
+      "random_start": 16.217867116738216
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 11565.16,
+     "savings_pct": {
+      "asap": 10.766751063512139,
+      "latest_start": 23.50320700016999,
+      "random_start": 15.633033033883018
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 12723.07,
+     "savings_pct": {
+      "asap": 1.8326704908223845,
+      "latest_start": 15.844307202637301,
+      "random_start": 7.186167212767142
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|1.0|29",
+   "window": "winter",
+   "i": 29,
+   "jobs_seed": 7556734761318412737,
+   "offset_slot": 3151,
+   "start_utc": "2026-02-04T15:30Z",
+   "horizon": 123,
+   "capacity": 16,
+   "realised_contention": 0.875,
+   "baseline_carbon_g": {
+    "asap": 11611.17,
+    "latest_start": 12070.465,
+    "random_start": 11747.089739583333
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 96,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 9751.1,
+     "savings_pct": {
+      "asap": 16.01966037875597,
+      "latest_start": 19.215208361898235,
+      "random_start": 16.9913551682302
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 9822.25,
+     "savings_pct": {
+      "asap": 15.406888366977661,
+      "latest_start": 18.625753026084745,
+      "random_start": 16.38567323698343
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 10067.885,
+     "savings_pct": {
+      "asap": 13.291382349926836,
+      "latest_start": 16.59074443279526,
+      "random_start": 14.29464468910147
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|0",
+   "window": "summer",
+   "i": 0,
+   "jobs_seed": 2512558196340316444,
+   "offset_slot": 3818,
+   "start_utc": "2026-08-19T13:00Z",
+   "horizon": 123,
+   "capacity": 27,
+   "realised_contention": 0.8888888888888888,
+   "baseline_carbon_g": {
+    "asap": 14762.05,
+    "latest_start": 14757.47,
+    "random_start": 14828.983699999999
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 12770.54,
+     "savings_pct": {
+      "asap": 13.4907414620598,
+      "latest_start": 13.463893201205886,
+      "random_start": 13.881218980637211
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 13065.5,
+     "savings_pct": {
+      "asap": 11.492644991718626,
+      "latest_start": 11.465176619027512,
+      "random_start": 11.89214133400119
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 13021.9,
+     "savings_pct": {
+      "asap": 11.787996924546386,
+      "latest_start": 11.760620214711599,
+      "random_start": 12.186160134493907
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|1",
+   "window": "summer",
+   "i": 1,
+   "jobs_seed": 7319099827351903864,
+   "offset_slot": 973,
+   "start_utc": "2026-06-21T06:30Z",
+   "horizon": 120,
+   "capacity": 28,
+   "realised_contention": 0.8928571428571429,
+   "baseline_carbon_g": {
+    "asap": 20931.895,
+    "latest_start": 18937.29,
+    "random_start": 20203.948736263737
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 91,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 16978.725,
+     "savings_pct": {
+      "asap": 18.885867715273758,
+      "latest_start": 10.342372113433349,
+      "random_start": 15.963333595649237
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 17034.465,
+     "savings_pct": {
+      "asap": 18.6195755329367,
+      "latest_start": 10.048032215802792,
+      "random_start": 15.687446932464654
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 17006.265,
+     "savings_pct": {
+      "asap": 18.75429816555071,
+      "latest_start": 10.196944758199306,
+      "random_start": 15.827023608133928
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|2",
+   "window": "summer",
+   "i": 2,
+   "jobs_seed": 1572837691275079369,
+   "offset_slot": 1150,
+   "start_utc": "2026-06-24T23:00Z",
+   "horizon": 117,
+   "capacity": 25,
+   "realised_contention": 0.88,
+   "baseline_carbon_g": {
+    "asap": 23438.985,
+    "latest_start": 25988.445,
+    "random_start": 24564.652216494847
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 97,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 21504.84,
+     "savings_pct": {
+      "asap": 8.251829164104164,
+      "latest_start": 17.252301936495236,
+      "random_start": 12.456159320017658
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 21648.78,
+     "savings_pct": {
+      "asap": 7.6377240738026915,
+      "latest_start": 16.698440403032965,
+      "random_start": 11.87019539619974
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 21708.695,
+     "savings_pct": {
+      "asap": 7.382102936624606,
+      "latest_start": 16.46789563592589,
+      "random_start": 11.626288014682777
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|3",
+   "window": "summer",
+   "i": 3,
+   "jobs_seed": 3990848342311819822,
+   "offset_slot": 3483,
+   "start_utc": "2026-08-12T13:30Z",
+   "horizon": 121,
+   "capacity": 17,
+   "realised_contention": 0.8823529411764706,
+   "baseline_carbon_g": {
+    "asap": 19307.295000000002,
+    "latest_start": 21201.385,
+    "random_start": 20460.905625
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 96,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 18235.135,
+     "savings_pct": {
+      "asap": 5.55313419098845,
+      "latest_start": 13.990831259372916,
+      "random_start": 10.878162803705328
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 18447.55,
+     "savings_pct": {
+      "asap": 4.452954181308167,
+      "latest_start": 12.988939166002595,
+      "random_start": 9.840012274627751
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 18397.965,
+     "savings_pct": {
+      "asap": 4.7097742071067,
+      "latest_start": 13.222815396258303,
+      "random_start": 10.082352476517027
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|4",
+   "window": "summer",
+   "i": 4,
+   "jobs_seed": 8558209465457483583,
+   "offset_slot": 2591,
+   "start_utc": "2026-07-24T23:30Z",
+   "horizon": 119,
+   "capacity": 28,
+   "realised_contention": 0.8928571428571429,
+   "baseline_carbon_g": {
+    "asap": 8734.615,
+    "latest_start": 7458.3,
+    "random_start": 7967.876800000001
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 6767.195,
+     "savings_pct": {
+      "asap": 22.524404338370953,
+      "latest_start": 9.266253703927173,
+      "random_start": 15.069030685815838
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 6785.95,
+     "savings_pct": {
+      "asap": 22.309683941421575,
+      "latest_start": 9.014788892911257,
+      "random_start": 14.833648030300884
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 6821.205,
+     "savings_pct": {
+      "asap": 21.906059969443415,
+      "latest_start": 8.542094042878407,
+      "random_start": 14.391183859670132
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|5",
+   "window": "summer",
+   "i": 5,
+   "jobs_seed": 4183265577475946241,
+   "offset_slot": 497,
+   "start_utc": "2026-06-11T08:30Z",
+   "horizon": 125,
+   "capacity": 24,
+   "realised_contention": 0.875,
+   "baseline_carbon_g": {
+    "asap": 13731.805,
+    "latest_start": 13245.86,
+    "random_start": 13317.92157894737
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 95,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 11774.825,
+     "savings_pct": {
+      "asap": 14.251440360535264,
+      "latest_start": 11.105620926085583,
+      "random_start": 11.586617099372743
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 11999.235,
+     "savings_pct": {
+      "asap": 12.61720509430479,
+      "latest_start": 9.411431194350536,
+      "random_start": 9.9015944126891
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 12335.2,
+     "savings_pct": {
+      "asap": 10.170585731446081,
+      "latest_start": 6.875053790391865,
+      "random_start": 7.378941024107168
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|6",
+   "window": "summer",
+   "i": 6,
+   "jobs_seed": 8460836044210946496,
+   "offset_slot": 2282,
+   "start_utc": "2026-07-18T13:00Z",
+   "horizon": 111,
+   "capacity": 24,
+   "realised_contention": 0.875,
+   "baseline_carbon_g": {
+    "asap": 9551.825,
+    "latest_start": 10803.135,
+    "random_start": 10113.246212121212
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 99,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 8826.795,
+     "savings_pct": {
+      "asap": 7.59048663475305,
+      "latest_start": 18.294134063862018,
+      "random_start": 12.720457755486446
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 8833.935,
+     "savings_pct": {
+      "asap": 7.515736521554794,
+      "latest_start": 18.228042137768348,
+      "random_start": 12.649857279138487
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 8831.565,
+     "savings_pct": {
+      "asap": 7.540548533918913,
+      "latest_start": 18.249980214076743,
+      "random_start": 12.67329189103549
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|7",
+   "window": "summer",
+   "i": 7,
+   "jobs_seed": 3039589970808304708,
+   "offset_slot": 1528,
+   "start_utc": "2026-07-02T20:00Z",
+   "horizon": 117,
+   "capacity": 36,
+   "realised_contention": 0.8888888888888888,
+   "baseline_carbon_g": {
+    "asap": 14005.56,
+    "latest_start": 14486.085,
+    "random_start": 14637.01665
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 12868.415,
+     "savings_pct": {
+      "asap": 8.11923978762719,
+      "latest_start": 11.167061355776928,
+      "random_start": 12.083074661256184
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 12958.245,
+     "savings_pct": {
+      "asap": 7.477851653200577,
+      "latest_start": 10.546949020387485,
+      "random_start": 11.469356701182674
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 13141.14,
+     "savings_pct": {
+      "asap": 6.171977414683883,
+      "latest_start": 9.284392573977025,
+      "random_start": 10.219819282640499
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|8",
+   "window": "summer",
+   "i": 8,
+   "jobs_seed": 7567376454507846249,
+   "offset_slot": 3630,
+   "start_utc": "2026-08-15T15:00Z",
+   "horizon": 114,
+   "capacity": 39,
+   "realised_contention": 0.8974358974358975,
+   "baseline_carbon_g": {
+    "asap": 31390.05,
+    "latest_start": 32988.3,
+    "random_start": 31609.593350515464
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 97,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 26898.135000000002,
+     "savings_pct": {
+      "asap": 14.309996320490084,
+      "latest_start": 18.461590927692548,
+      "random_start": 14.9051533130167
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 27099.425000000003,
+     "savings_pct": {
+      "asap": 13.668742165112818,
+      "latest_start": 17.85140489203748,
+      "random_start": 14.26835296646394
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 26924.675,
+     "savings_pct": {
+      "asap": 14.225447235668629,
+      "latest_start": 18.381138161105614,
+      "random_start": 14.821191460974829
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|9",
+   "window": "summer",
+   "i": 9,
+   "jobs_seed": 2963560414791448807,
+   "offset_slot": 2496,
+   "start_utc": "2026-07-23T00:00Z",
+   "horizon": 120,
+   "capacity": 24,
+   "realised_contention": 0.875,
+   "baseline_carbon_g": {
+    "asap": 17866.075,
+    "latest_start": 18057.815,
+    "random_start": 18155.624646464647
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 99,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 15772.73,
+     "savings_pct": {
+      "asap": 11.716871221015253,
+      "latest_start": 12.65427184850437,
+      "random_start": 13.124828767203315
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 15859.095,
+     "savings_pct": {
+      "asap": 11.233469018796804,
+      "latest_start": 12.176002467629663,
+      "random_start": 12.649135963007687
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 15817.93,
+     "savings_pct": {
+      "asap": 11.463877768340277,
+      "latest_start": 12.403964710016126,
+      "random_start": 12.87587010629157
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|10",
+   "window": "summer",
+   "i": 10,
+   "jobs_seed": 8929365045272192040,
+   "offset_slot": 1265,
+   "start_utc": "2026-06-27T08:30Z",
+   "horizon": 123,
+   "capacity": 20,
+   "realised_contention": 0.9,
+   "baseline_carbon_g": {
+    "asap": 9624.664999999999,
+    "latest_start": 9846.315,
+    "random_start": 9678.02725
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 7683.224999999999,
+     "savings_pct": {
+      "asap": 20.171507268045172,
+      "latest_start": 21.968523249560885,
+      "random_start": 20.61166184461818
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 7766.99,
+     "savings_pct": {
+      "asap": 19.30119126224133,
+      "latest_start": 21.11779889227595,
+      "random_start": 19.746144546141874
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 8193.24,
+     "savings_pct": {
+      "asap": 14.872465691013655,
+      "latest_start": 16.78876818383325,
+      "random_start": 15.34183787300247
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|11",
+   "window": "summer",
+   "i": 11,
+   "jobs_seed": 487045353505270715,
+   "offset_slot": 4143,
+   "start_utc": "2026-08-26T07:30Z",
+   "horizon": 113,
+   "capacity": 20,
+   "realised_contention": 0.9,
+   "baseline_carbon_g": {
+    "asap": 10835.9,
+    "latest_start": 12571.97,
+    "random_start": 11610.727704081632
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 98,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 10005.215,
+     "savings_pct": {
+      "asap": 7.666045275427049,
+      "latest_start": 20.416490017077667,
+      "random_start": 13.827838745346083
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 10126.66,
+     "savings_pct": {
+      "asap": 6.54528004134405,
+      "latest_start": 19.450491848135172,
+      "random_start": 12.781866407563095
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 10214.744999999999,
+     "savings_pct": {
+      "asap": 5.732380328352981,
+      "latest_start": 18.749845887319175,
+      "random_start": 12.023214562088897
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|12",
+   "window": "summer",
+   "i": 12,
+   "jobs_seed": 7468321652452013922,
+   "offset_slot": 3559,
+   "start_utc": "2026-08-14T03:30Z",
+   "horizon": 123,
+   "capacity": 23,
+   "realised_contention": 0.8695652173913043,
+   "baseline_carbon_g": {
+    "asap": 17191.114999999998,
+    "latest_start": 13925.755,
+    "random_start": 15363.186599999999
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 12492.01,
+     "savings_pct": {
+      "asap": 27.334498082294246,
+      "latest_start": 10.295635676485757,
+      "random_start": 18.68867881875495
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 12530.27,
+     "savings_pct": {
+      "asap": 27.111941255700973,
+      "latest_start": 10.020892942608848,
+      "random_start": 18.4396419425121
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 12711.185,
+     "savings_pct": {
+      "asap": 26.059566235232555,
+      "latest_start": 8.72175332683937,
+      "random_start": 17.262054214716105
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|13",
+   "window": "summer",
+   "i": 13,
+   "jobs_seed": 7174640198755071153,
+   "offset_slot": 571,
+   "start_utc": "2026-06-12T21:30Z",
+   "horizon": 125,
+   "capacity": 17,
+   "realised_contention": 0.8823529411764706,
+   "baseline_carbon_g": {
+    "asap": 6541.3949999999995,
+    "latest_start": 7545.54,
+    "random_start": 6932.5388
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 6045.865,
+     "savings_pct": {
+      "asap": 7.575295483608616,
+      "latest_start": 19.874985753173398,
+      "random_start": 12.790030111335266
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 6086.63,
+     "savings_pct": {
+      "asap": 6.952110367895524,
+      "latest_start": 19.334732835555837,
+      "random_start": 12.20200599526396
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 6570.94,
+     "savings_pct": {
+      "asap": -0.45166206902350453,
+      "latest_start": 12.916239261868606,
+      "random_start": 5.215965037224179
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|14",
+   "window": "summer",
+   "i": 14,
+   "jobs_seed": 4907536061404788055,
+   "offset_slot": 2430,
+   "start_utc": "2026-07-21T15:00Z",
+   "horizon": 121,
+   "capacity": 29,
+   "realised_contention": 0.896551724137931,
+   "baseline_carbon_g": {
+    "asap": 23988.29,
+    "latest_start": 24099.54,
+    "random_start": 23818.589736842103
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 95,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 21251.605,
+     "savings_pct": {
+      "asap": 11.40842052518125,
+      "latest_start": 11.817383236360532,
+      "random_start": 10.777232259353896
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 21322.06,
+     "savings_pct": {
+      "asap": 11.114714721224395,
+      "latest_start": 11.525033257896206,
+      "random_start": 10.48143389018755
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 21299.635,
+     "savings_pct": {
+      "asap": 11.208197833192788,
+      "latest_start": 11.618084826515371,
+      "random_start": 10.575583041114466
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|15",
+   "window": "summer",
+   "i": 15,
+   "jobs_seed": 4762152372493110036,
+   "offset_slot": 1398,
+   "start_utc": "2026-06-30T03:00Z",
+   "horizon": 117,
+   "capacity": 19,
+   "realised_contention": 0.8947368421052632,
+   "baseline_carbon_g": {
+    "asap": 27203.86,
+    "latest_start": 26712.49,
+    "random_start": 26987.817282608696
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 92,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 24667.03,
+     "savings_pct": {
+      "asap": 9.325257518602145,
+      "latest_start": 7.657316858143896,
+      "random_start": 8.599388599330124
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 24690.22,
+     "savings_pct": {
+      "asap": 9.240012262965621,
+      "latest_start": 7.570503535986351,
+      "random_start": 8.513460938870725
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 24702.08,
+     "savings_pct": {
+      "asap": 9.196415508681484,
+      "latest_start": 7.526104829613411,
+      "random_start": 8.469515184103656
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|16",
+   "window": "summer",
+   "i": 16,
+   "jobs_seed": 4534947901425240567,
+   "offset_slot": 398,
+   "start_utc": "2026-06-09T07:00Z",
+   "horizon": 121,
+   "capacity": 29,
+   "realised_contention": 0.896551724137931,
+   "baseline_carbon_g": {
+    "asap": 13789.38,
+    "latest_start": 14540.404999999999,
+    "random_start": 14328.429399999999
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 12108.265,
+     "savings_pct": {
+      "asap": 12.191374811630398,
+      "latest_start": 16.72676930250567,
+      "random_start": 15.494820388339281
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 12159.654999999999,
+     "savings_pct": {
+      "asap": 11.818696707176105,
+      "latest_start": 16.37334035743846,
+      "random_start": 15.136162795344479
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 12353.755,
+     "savings_pct": {
+      "asap": 10.411091724210952,
+      "latest_start": 15.03843943824123,
+      "random_start": 13.781513275977058
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|17",
+   "window": "summer",
+   "i": 17,
+   "jobs_seed": 499472182189976855,
+   "offset_slot": 773,
+   "start_utc": "2026-06-17T02:30Z",
+   "horizon": 124,
+   "capacity": 25,
+   "realised_contention": 0.88,
+   "baseline_carbon_g": {
+    "asap": 23800.260000000002,
+    "latest_start": 21881.975000000002,
+    "random_start": 22899.5529
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 19147.325,
+     "savings_pct": {
+      "asap": 19.549933488121564,
+      "latest_start": 12.497272298318599,
+      "random_start": 16.385594585123968
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 19248.28,
+     "savings_pct": {
+      "asap": 19.125757449708544,
+      "latest_start": 12.035910835287963,
+      "random_start": 15.944734449378705
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 19798.145,
+     "savings_pct": {
+      "asap": 16.815425545771355,
+      "latest_start": 9.523043509555245,
+      "random_start": 13.543530362988
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|18",
+   "window": "summer",
+   "i": 18,
+   "jobs_seed": 7044688575646694151,
+   "offset_slot": 3294,
+   "start_utc": "2026-08-08T15:00Z",
+   "horizon": 123,
+   "capacity": 23,
+   "realised_contention": 0.8695652173913043,
+   "baseline_carbon_g": {
+    "asap": 10854.23,
+    "latest_start": 10623.405,
+    "random_start": 11093.3474
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 9260.115,
+     "savings_pct": {
+      "asap": 14.68657841228719,
+      "latest_start": 12.832891149306654,
+      "random_start": 16.52551149709781
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 9352.985,
+     "savings_pct": {
+      "asap": 13.830967281879957,
+      "latest_start": 11.958689327950879,
+      "random_start": 15.688343087497646
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 9940.55,
+     "savings_pct": {
+      "asap": 8.41773207311804,
+      "latest_start": 6.427835519779217,
+      "random_start": 10.39179030848706
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|19",
+   "window": "summer",
+   "i": 19,
+   "jobs_seed": 1404698658806836431,
+   "offset_slot": 4065,
+   "start_utc": "2026-08-24T16:30Z",
+   "horizon": 121,
+   "capacity": 17,
+   "realised_contention": 0.8823529411764706,
+   "baseline_carbon_g": {
+    "asap": 8362.035,
+    "latest_start": 8779.435,
+    "random_start": 8341.52075
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 7081.01,
+     "savings_pct": {
+      "asap": 15.319536452550123,
+      "latest_start": 19.345493189482006,
+      "random_start": 15.111282316237116
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 7397.099999999999,
+     "savings_pct": {
+      "asap": 11.539475737664342,
+      "latest_start": 15.745147609157081,
+      "random_start": 11.321925321590793
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 7271.495,
+     "savings_pct": {
+      "asap": 13.041562251294092,
+      "latest_start": 17.175820539704432,
+      "random_start": 12.82770590722321
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|20",
+   "window": "summer",
+   "i": 20,
+   "jobs_seed": 3737214925920082465,
+   "offset_slot": 3574,
+   "start_utc": "2026-08-14T11:00Z",
+   "horizon": 121,
+   "capacity": 27,
+   "realised_contention": 0.8888888888888888,
+   "baseline_carbon_g": {
+    "asap": 22236.46,
+    "latest_start": 19635.795000000002,
+    "random_start": 21410.636145833334
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 96,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 17890.035,
+     "savings_pct": {
+      "asap": 19.546389128485377,
+      "latest_start": 8.890701904353767,
+      "random_start": 16.44323467015934
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 18715.780000000002,
+     "savings_pct": {
+      "asap": 15.83291585081437,
+      "latest_start": 4.685397255369591,
+      "random_start": 12.586530019369697
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 18606.59,
+     "savings_pct": {
+      "asap": 16.32395624123624,
+      "latest_start": 5.241473543597301,
+      "random_start": 13.096510195840313
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|21",
+   "window": "summer",
+   "i": 21,
+   "jobs_seed": 821486342830002732,
+   "offset_slot": 1687,
+   "start_utc": "2026-07-06T03:30Z",
+   "horizon": 117,
+   "capacity": 29,
+   "realised_contention": 0.896551724137931,
+   "baseline_carbon_g": {
+    "asap": 11215.875,
+    "latest_start": 9006.765,
+    "random_start": 9969.24035
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 8340.395,
+     "savings_pct": {
+      "asap": 25.63758957727328,
+      "latest_start": 7.398549867793809,
+      "random_start": 16.338710802573836
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 8419.47,
+     "savings_pct": {
+      "asap": 24.932562105051996,
+      "latest_start": 6.520598683323037,
+      "random_start": 15.545520978436441
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 8400.335,
+     "savings_pct": {
+      "asap": 25.10316850000558,
+      "latest_start": 6.733050101784607,
+      "random_start": 15.737461380394954
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|22",
+   "window": "summer",
+   "i": 22,
+   "jobs_seed": 626395553835078847,
+   "offset_slot": 1292,
+   "start_utc": "2026-06-27T22:00Z",
+   "horizon": 122,
+   "capacity": 27,
+   "realised_contention": 0.8888888888888888,
+   "baseline_carbon_g": {
+    "asap": 21061.925,
+    "latest_start": 19397.85,
+    "random_start": 20244.6911
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 17608.665,
+     "savings_pct": {
+      "asap": 16.395747302300233,
+      "latest_start": 9.223625298679996,
+      "random_start": 13.02082648225736
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 17927.78,
+     "savings_pct": {
+      "asap": 14.880619886358918,
+      "latest_start": 7.578520299930146,
+      "random_start": 11.444536686459992
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 17755.47,
+     "savings_pct": {
+      "asap": 15.698731241327648,
+      "latest_start": 8.466814621208007,
+      "random_start": 12.295673407434697
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|23",
+   "window": "summer",
+   "i": 23,
+   "jobs_seed": 5378403981826281239,
+   "offset_slot": 3672,
+   "start_utc": "2026-08-16T12:00Z",
+   "horizon": 117,
+   "capacity": 29,
+   "realised_contention": 0.896551724137931,
+   "baseline_carbon_g": {
+    "asap": 28431.605,
+    "latest_start": 28331.745,
+    "random_start": 28527.335499999997
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 26986.59,
+     "savings_pct": {
+      "asap": 5.0824249985183725,
+      "latest_start": 4.747872042473906,
+      "random_start": 5.400944297794645
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 27368.575,
+     "savings_pct": {
+      "asap": 3.7389025346968587,
+      "latest_start": 3.3996141077790947,
+      "random_start": 4.061930354484024
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 27187.695,
+     "savings_pct": {
+      "asap": 4.375095953956873,
+      "latest_start": 4.038049897738382,
+      "random_start": 4.695988870043603
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|24",
+   "window": "summer",
+   "i": 24,
+   "jobs_seed": 2828015833596286521,
+   "offset_slot": 75,
+   "start_utc": "2026-06-02T13:30Z",
+   "horizon": 120,
+   "capacity": 28,
+   "realised_contention": 0.8928571428571429,
+   "baseline_carbon_g": {
+    "asap": 15087.035,
+    "latest_start": 9884.945,
+    "random_start": 12469.22375
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 9490.4,
+     "savings_pct": {
+      "asap": 37.09565862344722,
+      "latest_start": 3.991372739049131,
+      "random_start": 23.889408111711845
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 9516.2,
+     "savings_pct": {
+      "asap": 36.92465086745009,
+      "latest_start": 3.73036976938161,
+      "random_start": 23.682498680000016
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 9830.25,
+     "savings_pct": {
+      "asap": 34.84306227167896,
+      "latest_start": 0.5533161793009441,
+      "random_start": 21.16389763236063
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|25",
+   "window": "summer",
+   "i": 25,
+   "jobs_seed": 232171422035180155,
+   "offset_slot": 3553,
+   "start_utc": "2026-08-14T00:30Z",
+   "horizon": 124,
+   "capacity": 25,
+   "realised_contention": 0.88,
+   "baseline_carbon_g": {
+    "asap": 20032.335,
+    "latest_start": 18902.215,
+    "random_start": 19020.3957
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 16243.935,
+     "savings_pct": {
+      "asap": 18.911424953706092,
+      "latest_start": 14.063325382765992,
+      "random_start": 14.597281485579195
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 16574.765,
+     "savings_pct": {
+      "asap": 17.259944983947204,
+      "latest_start": 12.313107220502998,
+      "random_start": 12.857938071183247
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 16379.035,
+     "savings_pct": {
+      "asap": 18.237015305504823,
+      "latest_start": 13.348594331405078,
+      "random_start": 13.886991320585413
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|26",
+   "window": "summer",
+   "i": 26,
+   "jobs_seed": 976318116785804524,
+   "offset_slot": 2341,
+   "start_utc": "2026-07-19T18:30Z",
+   "horizon": 118,
+   "capacity": 20,
+   "realised_contention": 0.9,
+   "baseline_carbon_g": {
+    "asap": 11854.04,
+    "latest_start": 12950.82,
+    "random_start": 12604.311907216495
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 97,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 10876.385,
+     "savings_pct": {
+      "asap": 8.247441378635473,
+      "latest_start": 16.017788834992682,
+      "random_start": 13.709014184480669
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 10928.59,
+     "savings_pct": {
+      "asap": 7.807042999686188,
+      "latest_start": 15.614686946463618,
+      "random_start": 13.294830527456833
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 10902.695,
+     "savings_pct": {
+      "asap": 8.025491731089158,
+      "latest_start": 15.814635675578845,
+      "random_start": 13.500276093947255
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|27",
+   "window": "summer",
+   "i": 27,
+   "jobs_seed": 6589119435647032333,
+   "offset_slot": 2273,
+   "start_utc": "2026-07-18T08:30Z",
+   "horizon": 113,
+   "capacity": 40,
+   "realised_contention": 0.9,
+   "baseline_carbon_g": {
+    "asap": 10396.789999999999,
+    "latest_start": 10205.685,
+    "random_start": 10407.952800000001
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 9458.045,
+     "savings_pct": {
+      "asap": 9.029181122250224,
+      "latest_start": 7.325720909473489,
+      "random_start": 9.12674969087101
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 9466.99,
+     "savings_pct": {
+      "asap": 8.943144951470591,
+      "latest_start": 7.238073681482426,
+      "random_start": 9.040805796121607
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 9575.28,
+     "savings_pct": {
+      "asap": 7.90157346642568,
+      "latest_start": 6.176998408240102,
+      "random_start": 8.000351423576788
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|28",
+   "window": "summer",
+   "i": 28,
+   "jobs_seed": 6154034015938687795,
+   "offset_slot": 2749,
+   "start_utc": "2026-07-28T06:30Z",
+   "horizon": 117,
+   "capacity": 17,
+   "realised_contention": 0.8823529411764706,
+   "baseline_carbon_g": {
+    "asap": 17773.805,
+    "latest_start": 17850.995,
+    "random_start": 17413.18857142857
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 98,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 15718.23,
+     "savings_pct": {
+      "asap": 11.565193834409687,
+      "latest_start": 11.947597318804917,
+      "random_start": 9.733763374099368
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 15974.609999999999,
+     "savings_pct": {
+      "asap": 10.122733989711271,
+      "latest_start": 10.511374856135472,
+      "random_start": 8.261431072933885
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 15899.92,
+     "savings_pct": {
+      "asap": 10.542959146901861,
+      "latest_start": 10.929782905658755,
+      "random_start": 8.690358834748569
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|1.0|29",
+   "window": "summer",
+   "i": 29,
+   "jobs_seed": 2585152140985955006,
+   "offset_slot": 951,
+   "start_utc": "2026-06-20T19:30Z",
+   "horizon": 116,
+   "capacity": 18,
+   "realised_contention": 0.8888888888888888,
+   "baseline_carbon_g": {
+    "asap": 17496.79,
+    "latest_start": 17810.195,
+    "random_start": 17465.601235955055
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 89,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 15345.47,
+     "savings_pct": {
+      "asap": 12.295512491148385,
+      "latest_start": 13.83884342647568,
+      "random_start": 12.138896378731634
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 15459.335,
+     "savings_pct": {
+      "asap": 11.644735977284986,
+      "latest_start": 13.199518590335483,
+      "random_start": 11.486957756855881
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 15364.414999999999,
+     "savings_pct": {
+      "asap": 12.18723548719509,
+      "latest_start": 13.732471766872854,
+      "random_start": 12.030426021805134
+     }
+    }
+   }
+  }
+ ]
+}

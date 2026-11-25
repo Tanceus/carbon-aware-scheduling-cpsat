@@ -1,0 +1,20 @@
+carbon-aware-scheduling-cpsat
+Copyright 2026 Tanishq Nalawade
+
+The source code in this repository is licensed under the Apache License,
+Version 2.0 (see LICENSE).
+
+Third-party data
+----------------
+data/sample/gb_sample.csv, and every number and figure in results/, are
+derived from the GB Carbon Intensity API (https://api.carbonintensity.org.uk/),
+published by the National Energy System Operator (NESO), and used under the
+Creative Commons Attribution 4.0 International licence (CC BY 4.0,
+https://creativecommons.org/licenses/by/4.0/).
+
+Attribution: <FILL>
+
+Changes made: national half-hourly values were downloaded for two 90-day
+windows (see DATASETS.md). Values are kept as returned; one summer day whose
+actual intensity was recorded as 0 is excluded from use, and a 24-hour lagged
+copy of the actual series is derived as a persistence forecast.
