@@ -63,7 +63,49 @@ Figures: `results/fig_b_gap_heatmap.pdf`, `results/fig_b_runtime.pdf`,
 | med (1) | med (0.9) | 0.24 [0.00, 0.73] | 0.68 [0.28, 1.14] n=28 | 1.35 [0.81, 2.06] n=29 | 1.94 [1.39, 2.49] n=22 | 1.81 [1.15, 2.46] n=20 |
 | med (1) | high (1.3) | 1.63 [0.31, 3.42] n=24 | 1.71 [1.16, 2.37] n=18 | 2.10 [1.12, 3.63] n=5 | n/a n=0 | 5.41 [2.80, 7.61] n=3 |
 
-Tight slack (0.25): largest cell mean 0.34 %. Crossover cells (CI lower bound > 0): 23 of 45. Negative gaps: 0 of 1087 paired instances. Greedy left jobs unscheduled in 135 instances where CP-SAT found a complete schedule; 128 instances have no deadline-respecting schedule (proven). CP-SAT hit its time limit in 137 of 1350 solves, at most 0.62 % above its proven bound.
+Tight slack (0.25): largest cell mean 0.34 %. Crossover cells (CI lower bound > 0) by minimum paired instances: n >= 2: 23 of 45; n >= 10: 21 of 45. Negative gaps: 0 of 1087 paired instances. Greedy left jobs unscheduled in 135 instances where CP-SAT found a complete schedule; 128 instances have no deadline-respecting schedule (proven). CP-SAT hit its time limit in 137 of 1350 solves, at most 0.62 % above its proven bound.
+
+Crossover cells, with the status of the CP-SAT solves behind each gap. Gaps use CP-SAT's best schedule found. Where CP-SAT hit its time limit (FEASIBLE), the reported gap is a lower bound.
+
+| jobs | contention | slack | gap % mean [95% CI] | paired | OPTIMAL | FEASIBLE | crossover n >= 2 | crossover n >= 10 |
+|---|---|---|---|---|---|---|---|---|
+| 4 | med (0.9) | loose (3) | 1.68 [0.23, 4.02] | 30 | 30 | 0 | yes | yes |
+| 4 | high (1.3) | med (1) | 1.63 [0.31, 3.42] | 24 | 24 | 0 | yes | yes |
+| 4 | high (1.3) | loose (3) | 6.32 [2.83, 10.38] | 30 | 30 | 0 | yes | yes |
+| 25 | med (0.9) | med (1) | 0.68 [0.28, 1.14] | 28 | 28 | 0 | yes | yes |
+| 25 | med (0.9) | loose (3) | 2.84 [1.74, 4.16] | 30 | 30 | 0 | yes | yes |
+| 25 | high (1.3) | med (1) | 1.71 [1.16, 2.37] | 18 | 18 | 0 | yes | yes |
+| 25 | high (1.3) | loose (3) | 4.47 [3.38, 5.75] | 30 | 30 | 0 | yes | yes |
+| 100 | low (0.5) | loose (3) | 0.72 [0.30, 1.22] | 30 | 30 | 0 | yes | yes |
+| 100 | med (0.9) | med (1) | 1.35 [0.81, 2.06] | 29 | 29 | 0 | yes | yes |
+| 100 | med (0.9) | loose (3) | 4.46 [3.36, 5.66] | 30 | 30 | 0 | yes | yes |
+| 100 | high (1.3) | med (1) | 2.10 [1.12, 3.63] | 5 | 5 | 0 | yes | no |
+| 100 | high (1.3) | loose (3) | 6.03 [4.59, 7.78] | 29 | 19 | 10 | yes | yes |
+| 250 | low (0.5) | loose (3) | 1.24 [0.55, 2.07] | 30 | 30 | 0 | yes | yes |
+| 250 | med (0.9) | tight (0.25) | 0.02 [0.00, 0.04] | 29 | 29 | 0 | yes | yes |
+| 250 | med (0.9) | med (1) | 1.94 [1.39, 2.49] | 22 | 22 | 0 | yes | yes |
+| 250 | med (0.9) | loose (3) | 4.49 [3.57, 5.46] | 30 | 25 | 5 | yes | yes |
+| 250 | high (1.3) | loose (3) | 5.59 [4.56, 6.74] | 29 | 6 | 23 | yes | yes |
+| 500 | low (0.5) | loose (3) | 1.50 [0.60, 2.56] | 30 | 30 | 0 | yes | yes |
+| 500 | med (0.9) | tight (0.25) | 0.01 [0.00, 0.02] | 27 | 27 | 0 | yes | yes |
+| 500 | med (0.9) | med (1) | 1.81 [1.15, 2.46] | 20 | 19 | 1 | yes | yes |
+| 500 | med (0.9) | loose (3) | 4.91 [3.75, 6.20] | 30 | 17 | 13 | yes | yes |
+| 500 | high (1.3) | med (1) | 5.41 [2.80, 7.61] | 3 | 2 | 1 | yes | no |
+| 500 | high (1.3) | loose (3) | 6.34 [5.04, 7.81] | 30 | 3 | 27 | yes | yes |
+
+Greedy failed, CP-SAT complete: % of the N instances per cell where CP-SAT placed every job and greedy left at least one unscheduled (count/N):
+
+| slack | contention | 4 jobs | 25 jobs | 100 jobs | 250 jobs | 500 jobs |
+|---|---|---|---|---|---|---|
+| tight (0.25) | low (0.5) | 0.00 (0/30) | 0.00 (0/30) | 0.00 (0/30) | 0.00 (0/30) | 0.00 (0/30) |
+| tight (0.25) | med (0.9) | 0.00 (0/30) | 0.00 (0/30) | 0.00 (0/30) | 3.33 (1/30) | 10.00 (3/30) |
+| tight (0.25) | high (1.3) | 0.00 (0/30) | 13.33 (4/30) | 6.67 (2/30) | 3.33 (1/30) | 3.33 (1/30) |
+| med (1) | low (0.5) | 0.00 (0/30) | 0.00 (0/30) | 0.00 (0/30) | 0.00 (0/30) | 0.00 (0/30) |
+| med (1) | med (0.9) | 0.00 (0/30) | 6.67 (2/30) | 3.33 (1/30) | 26.67 (8/30) | 33.33 (10/30) |
+| med (1) | high (1.3) | 20.00 (6/30) | 40.00 (12/30) | 83.33 (25/30) | 100.00 (30/30) | 90.00 (27/30) |
+| loose (3) | low (0.5) | 0.00 (0/30) | 0.00 (0/30) | 0.00 (0/30) | 0.00 (0/30) | 0.00 (0/30) |
+| loose (3) | med (0.9) | 0.00 (0/30) | 0.00 (0/30) | 0.00 (0/30) | 0.00 (0/30) | 0.00 (0/30) |
+| loose (3) | high (1.3) | 0.00 (0/30) | 0.00 (0/30) | 3.33 (1/30) | 3.33 (1/30) | 0.00 (0/30) |
 
 **Experiment A: savings vs ASAP** (25 jobs, contention 0.9, N = 30 per cell; scheduled on the CI shown, scored on actual CI), % [bootstrap 95% CI]:
 
@@ -76,7 +118,7 @@ Tight slack (0.25): largest cell mean 0.34 %. Crossover cells (CI lower bound > 
 | summer | forecast | 13.52 [11.04, 16.24] | 12.26 [9.71, 15.12] | 26.39 [22.48, 30.39] | 22.70 [17.88, 27.50] |
 | summer | persistence | 12.76 [10.27, 15.41] | 11.28 [8.43, 14.12] | 21.95 [16.56, 27.12] | 19.08 [13.39, 24.46] |
 
-Data: `winter` 2025-12-01T00:00Z to 2026-03-01T00:00Z (end exclusive, 90 of 90 days used), SHA-256 `519883800db8ddee268737b4c0f8e59db59b0f87c2766b8644d34c119c7e0fae`; `summer` 2026-06-01T00:00Z to 2026-08-30T00:00Z (end exclusive, 89 of 90 days used), SHA-256 `556744bb1cb4616e7be09c720e253016f2d9929037c1affbeea5ca14c4b1604a`. Negative-savings instances across all Experiment A cells: 103 (listed in results/SUMMARY.md).
+Data: `winter` 2025-12-01T00:00Z to 2026-03-01T00:00Z (end exclusive, 90 of 90 days used), SHA-256 `519883800db8ddee268737b4c0f8e59db59b0f87c2766b8644d34c119c7e0fae`; `summer` 2026-06-01T00:00Z to 2026-08-30T00:00Z (end exclusive, 89 of 90 days used), SHA-256 `556744bb1cb4616e7be09c720e253016f2d9929037c1affbeea5ca14c4b1604a`. Negative-savings instances across all Experiment A cells: 103 (listed in results/SUMMARY.md). ASAP met every deadline in all 420 Experiment A instances, so the savings are measured against a valid schedule and no deadline-respecting ASAP variant is needed.
 
 **Experiment C: the counterfactual matters.** CP-SAT savings at slack 1 against three carbon-unaware baselines, % [bootstrap 95% CI]:
 
@@ -88,6 +130,8 @@ Data: `winter` 2025-12-01T00:00Z to 2026-03-01T00:00Z (end exclusive, 90 of 90 d
 | summer | oracle | 14.46 [12.06, 17.10] | 13.86 [12.60, 15.13] | 12.90 [11.27, 14.54] |
 | summer | forecast | 13.52 [11.11, 16.18] | 12.92 [11.62, 14.24] | 11.95 [10.28, 13.61] |
 | summer | persistence | 12.76 [10.29, 15.54] | 12.15 [10.94, 13.41] | 11.16 [9.52, 12.77] |
+
+ASAP met every deadline in all 60 Experiment C instances, so the savings are measured against a valid schedule and no deadline-respecting ASAP variant is needed.
 
 <!-- RESULTS:END -->
 

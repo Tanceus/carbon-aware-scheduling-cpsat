@@ -1,7 +1,7 @@
 {
  "experiment": "C_baseline",
  "description": "savings % = (baseline - CP-SAT) / baseline * 100 on actual CI, for three capacity-aware counterfactual baselines; same instances as exp_a at exp_c.slack",
- "created_utc": "2026-11-25T14:39:56Z",
+ "created_utc": "2026-11-25T22:13:23Z",
  "datasets": [
   {
    "name": "NESO GB Carbon Intensity API, national half-hourly",
@@ -36,12 +36,13 @@
   "requests": "2.34.2"
  },
  "git": {
-  "commit": null,
-  "dirty": true,
-  "note": "no commit yet; see code_sha256",
-  "code_sha256": "a40a821d1f770a1d7d0bf46fbbcc6b3c0ae1c3d320cf3a472cf30c18074f15c0"
+  "commit": "c4fa556f80e730162c23659452980ad885389fca",
+  "dirty": false,
+  "dirty_scope": "tracked and untracked files outside results/",
+  "note": null,
+  "code_sha256": "ebce71f533add9253dd2eb55ff18634e29b95d2c1d024a9ef7c8d09589d12258"
  },
- "finished_utc": "2026-11-25T14:40:06Z",
+ "finished_utc": "2026-11-25T22:13:40Z",
  "config": {
   "exp_a": {
    "windows": [
@@ -97,7 +98,7 @@
   "cost_scale": 1000
  },
  "run": {
-  "workers": 14,
+  "workers": 8,
   "smoke": false,
   "os": "win32"
  },
@@ -141,6 +142,7 @@
    "lowest_baseline": "asap",
    "highest_baseline": "latest_start",
    "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
    "latest_start_instances_incomplete": 0,
    "random_complete_draws_min": 88
   },
@@ -178,6 +180,7 @@
    "lowest_baseline": "asap",
    "highest_baseline": "latest_start",
    "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
    "latest_start_instances_incomplete": 0,
    "random_complete_draws_min": 88
   },
@@ -215,6 +218,7 @@
    "lowest_baseline": "asap",
    "highest_baseline": "latest_start",
    "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
    "latest_start_instances_incomplete": 0,
    "random_complete_draws_min": 88
   },
@@ -252,6 +256,7 @@
    "lowest_baseline": "latest_start",
    "highest_baseline": "asap",
    "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
    "latest_start_instances_incomplete": 0,
    "random_complete_draws_min": 89
   },
@@ -289,6 +294,7 @@
    "lowest_baseline": "latest_start",
    "highest_baseline": "asap",
    "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
    "latest_start_instances_incomplete": 0,
    "random_complete_draws_min": 89
   },
@@ -326,6 +332,7 @@
    "lowest_baseline": "latest_start",
    "highest_baseline": "asap",
    "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
    "latest_start_instances_incomplete": 0,
    "random_complete_draws_min": 89
   }
