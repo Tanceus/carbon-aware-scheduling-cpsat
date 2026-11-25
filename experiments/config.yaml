@@ -30,6 +30,9 @@ exp_b:
   slack: {tight: 0.25, med: 1.0, loose: 3.0}
   tail_slots: 48          # extra CI after the last deadline, room for late ASAP runs
   bootstrap_resamples: 10000
+  # Crossover = bootstrap CI lower bound > 0 AND at least this many paired instances.
+  # Every threshold is reported; 2 is the smallest n with a CI and is the primary count.
+  crossover_min_paired: [2, 10]
 
 exp_a:
   windows: [winter, summer]                    # reported separately

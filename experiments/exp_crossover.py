@@ -131,11 +131,18 @@ def run_instance(task: tuple) -> dict:
     return rec
 
 
-def cell_summary(cell_recs: list[dict], boot_seed: int, resamples: int) -> dict:
+def _status_counts(recs: list[dict]) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for r in recs:
+        counts[r["cpsat"]["status"]] = counts.get(r["cpsat"]["status"], 0) + 1
+    return dict(sorted(counts.items()))
+
+
+def cell_summary(
+    cell_recs: list[dict], boot_seed: int, resamples: int, min_paired: tuple[int, ...] = (2,)
+) -> dict:
     gaps = [r["gap_pct"] for r in cell_recs if r["gap_pct"] is not None]
-    status_counts: dict[str, int] = {}
-    for r in cell_recs:
-        status_counts[r["cpsat"]["status"]] = status_counts.get(r["cpsat"]["status"], 0) + 1
+    status_counts = _status_counts(cell_recs)
 
     def method(name: str) -> dict:
         rs = [r[name] for r in cell_recs]
@@ -155,25 +162,58 @@ def cell_summary(cell_recs: list[dict], boot_seed: int, resamples: int) -> dict:
     paired = [r for r in cell_recs if r["gap_pct"] is not None]
     gap = common.bootstrap_mean_ci(gaps, boot_seed, resamples)
     cp = [r["cpsat"] for r in cell_recs]
+    ci_above_zero = gap["lo"] is not None and gap["lo"] > 0
+    greedy_fail_cpsat_ok = sum(
+        1 for r in cell_recs if r["greedy"]["unscheduled"] > 0 and r["cpsat"]["unscheduled"] == 0
+    )
     return {
         "n_instances": len(cell_recs),
         "realised_contention_mean": sum(r["realised_contention"] for r in cell_recs) / len(cell_recs),
-        "cpsat_status_counts": dict(sorted(status_counts.items())),
+        "cpsat_status_counts": status_counts,
+        # Status of the CP-SAT solves behind the gap: a FEASIBLE (time-limited) incumbent
+        # makes that instance's gap a lower bound on the optimal-vs-greedy gap.
+        "paired_cpsat_status_counts": _status_counts(paired),
         "methods": {m: method(m) for m in ("cpsat", "greedy", "asap")},
         "paired_mean_carbon_kg": {
             "cpsat": sum(r["cpsat"]["carbon_g"] for r in paired) / len(paired) / 1000 if paired else None,
             "greedy": sum(r["greedy"]["carbon_g"] for r in paired) / len(paired) / 1000 if paired else None,
         },
         "gap_pct": {**gap, "min": min(gaps) if gaps else None, "max": max(gaps) if gaps else None},
-        "crossover": bool(gap["lo"] is not None and gap["lo"] > 0),
-        "greedy_incomplete_but_cpsat_found_schedule": sum(
-            1 for r in cell_recs if r["greedy"]["unscheduled"] > 0 and r["cpsat"]["unscheduled"] == 0
-        ),
+        "crossover": bool(ci_above_zero),
+        "crossover_by_min_paired": {str(k): bool(ci_above_zero and gap["n"] >= k) for k in min_paired},
+        "greedy_incomplete_but_cpsat_found_schedule": greedy_fail_cpsat_ok,
+        "greedy_incomplete_but_cpsat_found_schedule_pct": greedy_fail_cpsat_ok / len(cell_recs) * 100.0,
         "proven_infeasible": status_counts.get("INFEASIBLE", 0),
         "cpsat_det_time": common.quantiles([x["det_time"] for x in cp]),
         "cpsat_wall_s": common.quantiles([x["wall_s"] for x in cp]),
         "greedy_wall_s": common.quantiles([r["greedy"]["wall_s"] for r in cell_recs]),
     }
+
+
+def summarise(cfg: dict, recs: list[dict]) -> list[dict]:
+    """One summary per (jobs, contention, slack) cell, in config order."""
+    eb = cfg["exp_b"]
+    cells = []
+    for n in eb["jobs"]:
+        for cl, cv in eb["contention"].items():
+            for sl, sv in eb["slack"].items():
+                cell_recs = [
+                    r for r in recs if r["n_jobs"] == n and r["contention"] == cl and r["slack"] == sl
+                ]
+                boot_seed = common.seeds_bootstrap(cfg, "exp_b", n, cl, sl)
+                cells.append(
+                    {
+                        "n_jobs": n,
+                        "contention": cl,
+                        "contention_target": cv,
+                        "slack": sl,
+                        "slack_ratio": sv,
+                        **cell_summary(
+                            cell_recs, boot_seed, eb["bootstrap_resamples"], tuple(eb["crossover_min_paired"])
+                        ),
+                    }
+                )
+    return cells
 
 
 def build_tasks(cfg: dict, limit: int | None) -> list[tuple]:
@@ -240,24 +280,7 @@ def main() -> int:
         recs = [done[task_key(t)] for t in sorted(tasks, key=lambda t: (t[0], t[1], t[3], t[5]))]
         for r in recs:
             r.pop("_code", None)
-        cells = []
-        for n in eb["jobs"]:
-            for cl, cv in eb["contention"].items():
-                for sl, sv in eb["slack"].items():
-                    cell_recs = [
-                        r for r in recs if r["n_jobs"] == n and r["contention"] == cl and r["slack"] == sl
-                    ]
-                    boot_seed = common.seeds_bootstrap(cfg, "exp_b", n, cl, sl)
-                    cells.append(
-                        {
-                            "n_jobs": n,
-                            "contention": cl,
-                            "contention_target": cv,
-                            "slack": sl,
-                            "slack_ratio": sv,
-                            **cell_summary(cell_recs, boot_seed, eb["bootstrap_resamples"]),
-                        }
-                    )
+        cells = summarise(cfg, recs)
         result = {
             "experiment": "B_crossover",
             "description": (

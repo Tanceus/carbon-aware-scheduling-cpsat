@@ -120,6 +120,7 @@ def summarise(cfg: dict, recs: list[dict]) -> list[dict]:
                     "lowest_baseline": min(means, key=means.get) if means else None,
                     "highest_baseline": max(means, key=means.get) if means else None,
                     "asap_instances_with_late": sum(1 for r in rs if r["asap_late"] > 0),
+                    "asap_late_jobs_total": sum(r["asap_late"] for r in rs),
                     "latest_start_instances_incomplete": sum(
                         1 for r in rs if r["latest_start_unscheduled"] > 0
                     ),

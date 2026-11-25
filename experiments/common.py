@@ -68,10 +68,12 @@ def git_info() -> dict:
             return None
 
     commit = run("rev-parse", "HEAD")
-    dirty = run("status", "--porcelain")
+    # results/ is excluded: a reproduce run rewrites it while later experiments still run.
+    dirty = run("status", "--porcelain", "--", ".", ":(exclude)results")
     return {
         "commit": commit,
         "dirty": None if dirty is None else bool(dirty),
+        "dirty_scope": "tracked and untracked files outside results/",
         "note": None if commit else "no commit yet; see code_sha256",
         "code_sha256": code_fingerprint(),
     }

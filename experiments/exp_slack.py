@@ -157,6 +157,7 @@ def summarise(cfg: dict, recs: list[dict]) -> list[dict]:
                         "late_jobs_total": sum(x["late"] for x in xs),
                         "capacity_violations_total": sum(x["capacity_violations"] for x in xs),
                         "asap_instances_with_late": sum(1 for r in rs if r["asap"]["late"] > 0),
+                        "asap_late_jobs_total": sum(r["asap"]["late"] for r in rs),
                         "asap_instances_with_unscheduled": sum(1 for r in rs if r["asap"]["unscheduled"] > 0),
                     }
                     if method == "cpsat":

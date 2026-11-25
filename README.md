@@ -1,6 +1,6 @@
 # carbon-aware-scheduling-cpsat
 
-Status: research code, version 0.1.0. **Paper: in preparation, not submitted.**
+Status: research code, version 0.1.1. **Paper: in preparation, not submitted.**
 
 ## 1. Problem
 
@@ -135,13 +135,13 @@ used here: compare its SHA-256 with `DATASETS.md`.
 - **The baseline is a modelling assumption.** Savings depend on which carbon-unaware counterfactual is assumed (Experiment C); there is no single "true" baseline.
 - **Forecast-mode results** use the forecast exactly as returned by the API and a 24-hour persistence forecast; no other forecaster was tried.
 - **Null and weak findings.** With tight slack, or when capacity does not bind, CP-SAT and greedy give the same or practically the same carbon (Experiment B). Persistence forecasts in winter give the weakest savings, with confidence intervals that reach zero at the largest slack and individual instances that emit more than ASAP (Experiment A). Two Experiment B cells clear the crossover rule with gaps far below any practical significance.
-- **Time-limited solves.** At 100 jobs and more under high contention, many CP-SAT solves stop at the deterministic time limit with a feasible, not proven optimal, schedule; the reported gap to greedy is then a slight underestimate.
+- **Time-limited solves.** At 100 jobs and more under high contention, many CP-SAT solves stop at the deterministic time limit with a feasible, not proven optimal, schedule; where CP-SAT hit its time limit (FEASIBLE), the reported gap is a lower bound. The OPTIMAL and FEASIBLE counts behind every crossover cell are listed in the results above.
 - **Selection in some cells.** Where greedy fails to place every job, those instances have no gap value; the gap in those cells uses the remaining instances only and is shown with its smaller n.
 - **Runtime** is single-thread CP-SAT only; wall times were measured with 14 solves running at once and depend on the machine.
 
 ## 7. Related work
 
-All entries below still need to be checked against the publisher's page. [VERIFY]
+All entries below still need to be checked against the publisher's page. [VERIFY] Results of a DOI and publisher check: `docs/citations.md`.
 
 1. P. Wiesner, I. Behnke, D. Scheinert, K. Gontarska, L. Thamsen. "Let's Wait Awhile: How Temporal Workload Shifting Can Reduce Carbon Emissions in the Cloud." ACM/IFIP Middleware 2021. Temporal shifting of delay-tolerant jobs using grid-intensity forecasts. [VERIFY]
 2. T. Sukprasert, A. Souza, N. Bashir, D. Irwin, P. Shenoy. "On the Limitations of Carbon-Aware Temporal and Spatial Workload Shifting in the Cloud." EuroSys 2024. Bounds on what shifting can achieve. [VERIFY]
@@ -161,7 +161,7 @@ repository" button), or:
 @software{nalawade_carbon_aware_scheduling_cpsat,
   author  = {Nalawade, Tanishq},
   title   = {carbon-aware-scheduling-cpsat: CP-SAT vs greedy carbon-aware scheduling on GB grid data},
-  version = {0.1.0},
+  version = {0.1.1},
   year    = {2026},
   note    = {Paper in preparation, not submitted}
 }
@@ -174,10 +174,10 @@ repository" button), or:
 | `src/` | model, schedulers (`scheduler/cpsat.py`, `greedy.py`, `asap.py`, `params.py`), baselines, metrics, generator, seeds, data loader; standard library + OR-Tools only |
 | `experiments/` | `exp_crossover.py` (B), `exp_slack.py` (A), `exp_baseline.py` (C), `config.yaml`, plots |
 | `scripts/` | `fetch_gb.py`, `make_summary.py`, `banned_terms.sh` / `.ps1` |
-| `tests/` | pytest suite (deadline, capacity, CP-SAT <= greedy, determinism, baselines, metrics, data loader) |
+| `tests/` | pytest suite: 46 test functions, 887 parametrized cases (deadline, capacity, CP-SAT <= greedy, determinism, baselines, metrics, data loader, experiment summaries) |
 | `results/` | JSON results, figures, `SUMMARY.md` |
 | `data/sample/` | 7-day sample of the GB data used by the tests |
-| `docs/` | `extraction_audit.md`, `workloads.md` |
+| `docs/` | `extraction_audit.md`, `workloads.md`, `citations.md` |
 
 ## Licence and data
 

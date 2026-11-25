@@ -73,10 +73,12 @@ def b_facts(res: dict) -> dict:
         c["gap_pct"]["mean"] for c in cells if c["slack"] == "tight" and c["gap_pct"]["mean"] is not None
     ]
     gaps = [r["gap_pct"] for r in inst if r["gap_pct"] is not None]
+    ks = res["config"]["exp_b"]["crossover_min_paired"]
     return {
         "n_cells": len(cells),
         "n_instances": len(inst),
         "crossover": sum(c["crossover"] for c in cells),
+        "crossover_by_min_paired": {k: sum(c["crossover_by_min_paired"][str(k)] for c in cells) for k in ks},
         "greedy_fail_cpsat_ok": sum(c["greedy_incomplete_but_cpsat_found_schedule"] for c in cells),
         "proven_infeasible": status.get("INFEASIBLE", 0),
         "status": dict(sorted(status.items())),
@@ -85,6 +87,52 @@ def b_facts(res: dict) -> dict:
         "paired": len(gaps),
         "negative_gaps": sum(1 for g in gaps if g < 0),
     }
+
+
+FEASIBLE_NOTE = (
+    "Gaps use CP-SAT's best schedule found; where CP-SAT hit its time limit (FEASIBLE), "
+    "the reported gap is a lower bound."
+)
+
+
+def cell_label(c: dict) -> str:
+    return (
+        f"| {c['n_jobs']} | {c['contention']} ({c['contention_target']:g}) | "
+        f"{c['slack']} ({c['slack_ratio']:g}) |"
+    )
+
+
+def greedy_fail(c: dict) -> str:
+    """% of the cell's instances where CP-SAT placed every job and greedy did not (count/N)."""
+    k = c["greedy_incomplete_but_cpsat_found_schedule"]
+    return f"{fmt(c['greedy_incomplete_but_cpsat_found_schedule_pct'])} ({k}/{c['n_instances']})"
+
+
+def crossover_lines(res: dict) -> list[str]:
+    """Every cell that is a crossover under any min_paired threshold, with the status of its paired solves."""
+    ks = res["config"]["exp_b"]["crossover_min_paired"]
+    out = [
+        "| jobs | contention | slack | gap % mean [95% CI] | paired | OPTIMAL | FEASIBLE | "
+        + " | ".join(f"crossover n >= {k}" for k in ks)
+        + " |",
+        "|---|---|---|---|---|---|---|" + "---|" * len(ks),
+    ]
+    for c in res["cells"]:
+        by = c["crossover_by_min_paired"]
+        if not any(by.values()):
+            continue
+        st = c["paired_cpsat_status_counts"]
+        out.append(
+            f"{cell_label(c)} {ci(c['gap_pct'])} | {c['gap_pct']['n']} | {st.get('OPTIMAL', 0)} | "
+            f"{st.get('FEASIBLE', 0)} | " + " | ".join("yes" if by[str(k)] else "no" for k in ks) + " |"
+        )
+    return out
+
+
+def crossover_count_line(f: dict, n_cells: int) -> str:
+    return "Crossover cells (CI lower bound > 0) by minimum paired instances: " + "; ".join(
+        f"n >= {k}: {v} of {n_cells}" for k, v in f["crossover_by_min_paired"].items()
+    )
 
 
 def exp_b_section(res: dict) -> list[str]:
@@ -99,27 +147,39 @@ def exp_b_section(res: dict) -> list[str]:
         *provenance_lines(res),
         "",
         "gap % = (greedy - CP-SAT) / greedy x 100 on instances where both placed every job "
-        "(`paired`). Crossover = CI lower bound > 0.",
+        "(`paired`). Crossover = CI lower bound > 0 with at least n paired instances; "
+        f"reported for n >= {' and n >= '.join(str(k) for k in eb['crossover_min_paired'])}. "
+        "`greedy failed, CP-SAT complete` = % of the cell's N instances where CP-SAT placed every job "
+        "and greedy did not (count/N).",
         "",
-        "| jobs | contention | slack | gap % mean [95% CI] | paired | crossover | CP-SAT status | "
-        "greedy incomplete | proven infeasible | ASAP late jobs | CP-SAT det. time median / p95 |",
-        "|---|---|---|---|---|---|---|---|---|---|---|",
+        "| jobs | contention | slack | gap % mean [95% CI] | paired | crossover (n >= 2) | CP-SAT status | "
+        "greedy incomplete | greedy failed, CP-SAT complete % | proven infeasible | ASAP late jobs | "
+        "CP-SAT det. time median / p95 |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for c in cells:
         status = ", ".join(f"{k} {v}" for k, v in c["cpsat_status_counts"].items())
         dt = c["cpsat_det_time"]
         out.append(
-            f"| {c['n_jobs']} | {c['contention']} ({c['contention_target']:g}) | "
-            f"{c['slack']} ({c['slack_ratio']:g}) | {ci(c['gap_pct'])} | {c['gap_pct']['n']} | "
+            f"{cell_label(c)} {ci(c['gap_pct'])} | {c['gap_pct']['n']} | "
             f"{'yes' if c['crossover'] else 'no'} | {status} | "
-            f"{c['methods']['greedy']['instances_with_unscheduled']} | {c['proven_infeasible']} | "
+            f"{c['methods']['greedy']['instances_with_unscheduled']} | {greedy_fail(c)} | "
+            f"{c['proven_infeasible']} | "
             f"{c['methods']['asap']['late_jobs_total']} | {fmt(dt['median'], 3)} / {fmt(dt['p95'], 3)} |"
         )
     with_pairs = [c for c in cells if c["gap_pct"]["n"] >= 2]
     out += [
         "",
         f"Cells: {f['n_cells']}; with >= 2 paired instances: {len(with_pairs)}; "
-        f"crossover cells: {f['crossover']}.",
+        f"crossover cells: {f['crossover']} (n >= 2).",
+        crossover_count_line(f, f["n_cells"]) + ".",
+        "",
+        "### Crossover cells: status of the CP-SAT solves behind each gap",
+        "",
+        *crossover_lines(res),
+        "",
+        FEASIBLE_NOTE,
+        "",
         f"Paired instances: {f['paired']}; negative gaps: {f['negative_gaps']}.",
         f"Greedy incomplete where CP-SAT found a complete schedule: {f['greedy_fail_cpsat_ok']} instances.",
         f"CP-SAT status over {f['n_instances']} solves: "
@@ -139,6 +199,40 @@ def a_cell(cells, window, mode, slack, method):
         for c in cells
         if c["window"] == window and c["mode"] == mode and c["slack_ratio"] == slack and c["method"] == method
     )
+
+
+def asap_verdict(late_jobs: int, where: str) -> str:
+    if late_jobs == 0:
+        return (
+            f"ASAP met every deadline in {where}, so the savings are measured against a valid "
+            "schedule and no deadline-respecting ASAP variant is needed."
+        )
+    return (
+        f"ASAP ran {late_jobs} jobs late in {where}: those savings are measured against a schedule "
+        "that breaks deadlines."
+    )
+
+
+def asap_check_lines(res: dict) -> list[str]:
+    """ASAP late jobs per window and slack (ASAP ignores CI, so every mode has the same value)."""
+    ea, cells = res["config"]["exp_a"], res["cells"]
+    m0, meth0 = ea["modes"][0], ea["methods"][0]
+    out = [
+        "ASAP deadline check: late jobs (instances with a late job) per window and slack:",
+        "",
+        "| window | " + " | ".join(f"slack {s:g}" for s in ea["slack"]) + " |",
+        "|---|" + "---|" * len(ea["slack"]),
+    ]
+    total = 0
+    for w in ea["windows"]:
+        row = []
+        for s in ea["slack"]:
+            c = a_cell(cells, w, m0, s, meth0)
+            total += c["asap_late_jobs_total"]
+            row.append(f"{c['asap_late_jobs_total']} ({c['asap_instances_with_late']})")
+        out.append(f"| {w} | " + " | ".join(row) + " |")
+    out += ["", asap_verdict(total, f"all {len(res['instances'])} Experiment A instances")]
+    return out
 
 
 def exp_a_section(res: dict) -> list[str]:
@@ -189,6 +283,7 @@ def exp_a_section(res: dict) -> list[str]:
         f"capacity {c['capacity_violations_total']}"
         for c in bad
     ] or ["- none"]
+    out += ["", *asap_check_lines(res)]
     cp = [c for c in cells if c["method"] == "cpsat"]
     status: dict[str, int] = {}
     for c in cp:
@@ -240,10 +335,13 @@ def exp_c_section(res: dict) -> list[str]:
     for c in cells:
         if c["mode"] == "oracle":
             out.append(
-                f"- {c['window']}: ASAP late in {c['asap_instances_with_late']} instances; latest_start "
+                f"- {c['window']}: ASAP late in {c['asap_instances_with_late']} instances "
+                f"({c['asap_late_jobs_total']} late jobs); latest_start "
                 f"incomplete in {c['latest_start_instances_incomplete']}; fewest complete random draws "
                 f"for one instance: {c['random_complete_draws_min']} of {ec['random_draws']}."
             )
+    late_c = sum(c["asap_late_jobs_total"] for c in cells if c["mode"] == "oracle")
+    out += ["", asap_verdict(late_c, f"all {len(res['instances'])} Experiment C instances")]
     neg = [
         (c["window"], c["mode"], b, c["savings_pct"][b]["negative_instances"])
         for c in cells
@@ -288,14 +386,30 @@ def readme_block(b: dict | None, a: dict | None, c: dict | None) -> list[str]:
         out += [
             "",
             f"Tight slack ({eb['slack']['tight']:g}): largest cell mean {fmt(f['tight_max_mean'])} %. "
-            f"Crossover cells (CI lower bound > 0): {f['crossover']} of {f['n_cells']}. "
+            f"{crossover_count_line(f, f['n_cells'])}. "
             f"Negative gaps: {f['negative_gaps']} of {f['paired']} paired instances. "
             f"Greedy left jobs unscheduled in {f['greedy_fail_cpsat_ok']} instances where CP-SAT found a "
             f"complete schedule; {f['proven_infeasible']} instances have no deadline-respecting schedule "
             f"(proven). CP-SAT hit its time limit in {f['status'].get('FEASIBLE', 0)} of {f['n_instances']} "
             f"solves, at most {fmt(f['feasible_max_rel_gap'])} % above its proven bound.",
             "",
+            "Crossover cells, with the status of the CP-SAT solves behind each gap. " + FEASIBLE_NOTE,
+            "",
+            *crossover_lines(b),
+            "",
+            "Greedy failed, CP-SAT complete: % of the N instances per cell where CP-SAT placed every job "
+            "and greedy left at least one unscheduled (count/N):",
+            "",
+            "| slack | contention | " + " | ".join(f"{n} jobs" for n in jobs) + " |",
+            "|---|---|" + "---|" * len(jobs),
         ]
+        for s in eb["slack"]:
+            for k in eb["contention"]:
+                row = [greedy_fail(b_cell(cells, n, k, s)) for n in jobs]
+                out.append(
+                    f"| {s} ({eb['slack'][s]:g}) | {k} ({eb['contention'][k]:g}) | " + " | ".join(row) + " |"
+                )
+        out.append("")
     if a:
         ea = a["config"]["exp_a"]
         out += [
@@ -321,7 +435,11 @@ def readme_block(b: dict | None, a: dict | None, c: dict | None) -> list[str]:
             "Data: "
             + "; ".join(dataset_line(d) for d in a["datasets"])
             + f". Negative-savings instances across all Experiment A cells: {neg} "
-            "(listed in results/SUMMARY.md).",
+            "(listed in results/SUMMARY.md). "
+            + asap_verdict(
+                sum(r["asap"]["late"] for r in a["instances"]),
+                f"all {len(a['instances'])} Experiment A instances",
+            ),
             "",
         ]
     if c:
@@ -339,7 +457,14 @@ def readme_block(b: dict | None, a: dict | None, c: dict | None) -> list[str]:
                 + " | ".join(ci(cell["savings_pct"][x]) for x in BASES)
                 + " |"
             )
-        out.append("")
+        out += [
+            "",
+            asap_verdict(
+                sum(r["asap_late"] for r in c["instances"]),
+                f"all {len(c['instances'])} Experiment C instances",
+            ),
+            "",
+        ]
     if not (a or b or c):
         out += ["PENDING: no results yet.", ""]
     out.append(END)
