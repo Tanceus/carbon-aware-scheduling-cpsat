@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Reproduce every number and figure in this repository:
-#   fetch GB data (only windows that are missing) -> Experiment B -> A -> C
+#   fetch GB data (only windows that are missing) -> Experiment B (winter, summer)
+#   -> A -> C -> D -> E
 #   -> figures -> test counts -> results/SUMMARY.md and the README results block.
 #
 # Usage:  bash reproduce.sh
@@ -8,8 +9,8 @@
 #                  on PATH, else "python")
 #         WORKERS  parallel processes (default: CPU count - 2). Results do not
 #                  depend on it; only wall-clock times do.
-# Runtime: Experiment B dominates (about 50 min with 14 workers on the author's
-#          16-core machine); A and C take a few minutes.
+# Runtime: several hours on a 16-core machine; Experiments B and D (including their
+#          longer-time-limit re-solves) dominate. A, C and E take minutes.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -23,16 +24,22 @@ fi
 echo "python: $PYTHON | workers: $WORKERS"
 
 $PYTHON scripts/fetch_gb.py
-$PYTHON experiments/exp_crossover.py --workers "$WORKERS" --fresh
+$PYTHON experiments/exp_crossover.py --section exp_b --window winter --workers "$WORKERS" --fresh
+$PYTHON experiments/exp_crossover.py --section exp_b --window summer --workers "$WORKERS" --fresh
 $PYTHON experiments/exp_slack.py --workers "$WORKERS"
 $PYTHON experiments/exp_baseline.py --workers "$WORKERS"
+$PYTHON experiments/exp_crossover.py --section exp_d --workers "$WORKERS" --fresh
+$PYTHON experiments/exp_sensitivity.py --workers "$WORKERS"
 $PYTHON scripts/count_tests.py
 $PYTHON scripts/make_summary.py
 
 echo
 echo "Results written to:"
-for f in results/exp_b_crossover.json results/exp_a_slack.json results/exp_c_baseline.json \
-         results/fig_b_gap_heatmap.pdf results/fig_b_runtime.pdf results/fig_a_savings.pdf \
-         results/fig_c_baselines.pdf results/test_counts.json results/SUMMARY.md README.md; do
+for f in results/exp_b_crossover.json results/exp_b_crossover_summer.json results/exp_a_slack.json \
+         results/exp_c_baseline.json results/exp_d_scale.json results/exp_e_sensitivity.json \
+         results/fig_b_gap_heatmap.pdf results/fig_b_runtime.pdf results/fig_b_summer_gap_heatmap.pdf \
+         results/fig_b_summer_runtime.pdf results/fig_a_savings.pdf results/fig_c_baselines.pdf \
+         results/fig_d_gap_heatmap.pdf results/fig_d_runtime.pdf results/fig_e_sensitivity.pdf \
+         results/test_counts.json results/SUMMARY.md README.md; do
   echo "  $f"
 done

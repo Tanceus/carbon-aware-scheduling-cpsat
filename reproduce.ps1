@@ -1,5 +1,6 @@
 # PowerShell twin of reproduce.sh:
-#   fetch GB data (only windows that are missing) -> Experiment B -> A -> C
+#   fetch GB data (only windows that are missing) -> Experiment B (winter, summer)
+#   -> A -> C -> D -> E
 #   -> figures -> test counts -> results/SUMMARY.md and the README results block.
 #
 # Usage:  pwsh -File reproduce.ps1
@@ -23,14 +24,20 @@ function Invoke-Step([string[]]$stepArgs) {
 }
 
 Invoke-Step @('scripts/fetch_gb.py')
-Invoke-Step @('experiments/exp_crossover.py', '--workers', "$workers", '--fresh')
+Invoke-Step @('experiments/exp_crossover.py', '--section', 'exp_b', '--window', 'winter', '--workers', "$workers", '--fresh')
+Invoke-Step @('experiments/exp_crossover.py', '--section', 'exp_b', '--window', 'summer', '--workers', "$workers", '--fresh')
 Invoke-Step @('experiments/exp_slack.py', '--workers', "$workers")
 Invoke-Step @('experiments/exp_baseline.py', '--workers', "$workers")
+Invoke-Step @('experiments/exp_crossover.py', '--section', 'exp_d', '--workers', "$workers", '--fresh')
+Invoke-Step @('experiments/exp_sensitivity.py', '--workers', "$workers")
 Invoke-Step @('scripts/count_tests.py')
 Invoke-Step @('scripts/make_summary.py')
 
 Write-Output ''
 Write-Output 'Results written to:'
-@('results/exp_b_crossover.json', 'results/exp_a_slack.json', 'results/exp_c_baseline.json',
-  'results/fig_b_gap_heatmap.pdf', 'results/fig_b_runtime.pdf', 'results/fig_a_savings.pdf',
-  'results/fig_c_baselines.pdf', 'results/test_counts.json', 'results/SUMMARY.md', 'README.md') | ForEach-Object { "  $_" }
+@('results/exp_b_crossover.json', 'results/exp_b_crossover_summer.json', 'results/exp_a_slack.json',
+  'results/exp_c_baseline.json', 'results/exp_d_scale.json', 'results/exp_e_sensitivity.json',
+  'results/fig_b_gap_heatmap.pdf', 'results/fig_b_runtime.pdf', 'results/fig_b_summer_gap_heatmap.pdf',
+  'results/fig_b_summer_runtime.pdf', 'results/fig_a_savings.pdf', 'results/fig_c_baselines.pdf',
+  'results/fig_d_gap_heatmap.pdf', 'results/fig_d_runtime.pdf', 'results/fig_e_sensitivity.pdf',
+  'results/test_counts.json', 'results/SUMMARY.md', 'README.md') | ForEach-Object { "  $_" }

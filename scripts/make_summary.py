@@ -60,6 +60,11 @@ def dataset_line(ds: dict) -> str:
 # ---- Experiment B --------------------------------------------------------------
 
 
+def sec_of(res: dict) -> dict:
+    """Config section of an Experiment B/D result (``exp_b`` for older files)."""
+    return res["config"][res.get("section", "exp_b")]
+
+
 def b_cell(cells, n, cont, slack):
     return next(c for c in cells if c["n_jobs"] == n and c["contention"] == cont and c["slack"] == slack)
 
@@ -75,7 +80,7 @@ def b_facts(res: dict) -> dict:
         c["gap_pct"]["mean"] for c in cells if c["slack"] == "tight" and c["gap_pct"]["mean"] is not None
     ]
     gaps = [r["gap_pct"] for r in inst if r["gap_pct"] is not None]
-    ks = res["config"]["exp_b"]["crossover_min_paired"]
+    ks = sec_of(res)["crossover_min_paired"]
     return {
         "n_cells": len(cells),
         "n_instances": len(inst),
@@ -112,7 +117,7 @@ def greedy_fail(c: dict) -> str:
 
 def crossover_lines(res: dict) -> list[str]:
     """Every cell that is a crossover under any min_paired threshold, with the status of its paired solves."""
-    ks = res["config"]["exp_b"]["crossover_min_paired"]
+    ks = sec_of(res)["crossover_min_paired"]
     out = [
         "| jobs | contention | slack | gap % mean [95% CI] | paired | OPTIMAL | FEASIBLE | "
         + " | ".join(f"crossover n >= {k}" for k in ks)
@@ -137,11 +142,11 @@ def crossover_count_line(f: dict, n_cells: int) -> str:
     )
 
 
-def exp_b_section(res: dict) -> list[str]:
-    eb, ds, cells = res["config"]["exp_b"], res["dataset"], res["cells"]
+def exp_b_section(res: dict, heading: str = "## Experiment B: CP-SAT vs greedy crossover") -> list[str]:
+    eb, ds, cells = sec_of(res), res["dataset"], res["cells"]
     f = b_facts(res)
     out = [
-        "## Experiment B: CP-SAT vs greedy crossover",
+        heading,
         "",
         f"Data: {ds['name']}, {dataset_line(ds)}. CI mode: {eb['ci_mode']} (scheduled and scored on actual).",
         f"N = {max(c['n_instances'] for c in cells)} instances per cell; "
@@ -188,8 +193,189 @@ def exp_b_section(res: dict) -> list[str]:
         + ", ".join(f"{k} {v}" for k, v in f["status"].items())
         + f"; largest FEASIBLE incumbent above its proven bound: {fmt(f['feasible_max_rel_gap'], 2)} %.",
         "",
+        *wiesner_lines(res),
+        *long_limit_lines(res),
     ]
     return out
+
+
+# ---- Wiesner-style baseline (Experiments B and D) ---------------------------------
+
+
+def wiesner_facts(res: dict) -> dict:
+    """Non-interrupting schedules that stayed within capacity, compared with CP-SAT."""
+    within = equal = lower = higher = 0
+    for r in res["instances"]:
+        c = r["cpsat"]["carbon_g"]
+        if c is None or "wiesner_ni" not in r or r["wiesner_ni"]["capacity_violations"] > 0:
+            continue
+        within += 1
+        w = r["wiesner_ni"]["carbon_g"]
+        if abs(w - c) <= 1e-6 * max(1.0, abs(c)):
+            equal += 1
+        elif w < c:
+            lower += 1
+        else:
+            higher += 1
+    return {"within": within, "equal": equal, "lower": lower, "higher": higher}
+
+
+def wiesner_by_contention(res: dict) -> list[tuple]:
+    """Per contention level over all its cells: instances over capacity and mean carbon
+    vs CP-SAT (instances where CP-SAT placed every job), per strategy."""
+    rows = []
+    for k, v in sec_of(res)["contention"].items():
+        rs = [r for r in res["instances"] if r["contention"] == k and "wiesner_ni" in r]
+        if not rs:
+            continue
+        row = [k, v, len(rs)]
+        for name in ("wiesner_ni", "wiesner_int"):
+            over = sum(1 for r in rs if r[name]["capacity_violations"] > 0)
+            rel = [
+                (r[name]["carbon_g"] - r["cpsat"]["carbon_g"]) / r["cpsat"]["carbon_g"] * 100.0
+                for r in rs
+                if r["cpsat"]["carbon_g"] is not None
+            ]
+            row += [over, sum(rel) / len(rel) if rel else None]
+        rows.append(tuple(row))
+    return rows
+
+
+def wiesner_lines(res: dict) -> list[str]:
+    cells = [c for c in res["cells"] if "wiesner" in c]
+    if not cells:
+        return []
+    f = wiesner_facts(res)
+    out = [
+        "### Wiesner-style shifting (re-implemented; ignores capacity, as in the paper)",
+        "",
+        "Capacity exceeded = % of the cell's N instances whose schedule uses more than the capacity "
+        "in at least one slot (count/N). Carbon vs CP-SAT % = (method - CP-SAT) / CP-SAT x 100 on "
+        "instances where CP-SAT placed every job; a negative value means less carbon than CP-SAT, "
+        "which these strategies reach only by exceeding capacity or, for the interrupting one, "
+        "by also splitting jobs.",
+        "",
+        "| jobs | contention | slack | non-interrupting: capacity exceeded % | "
+        "non-interrupting: carbon vs CP-SAT % [95% CI] | interrupting: capacity exceeded % | "
+        "interrupting: carbon vs CP-SAT % [95% CI] |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for c in cells:
+        w = c["wiesner"]
+        cols = []
+        for name in ("wiesner_ni", "wiesner_int"):
+            x = w[name]
+            cols += [
+                f"{fmt(x['capacity_violation_pct'])} "
+                f"({x['instances_with_capacity_violation']}/{c['n_instances']})",
+                ci(x["carbon_vs_cpsat_pct"]),
+            ]
+        out.append(f"{cell_label(c)} " + " | ".join(cols) + " |")
+    out += [
+        "",
+        f"Non-interrupting schedules within capacity (instances where CP-SAT placed every job): "
+        f"{f['within']}; carbon equal to CP-SAT in {f['equal']}, lower in {f['lower']}, "
+        f"higher in {f['higher']}.",
+        "",
+    ]
+    return out
+
+
+def long_limit_lines(res: dict) -> list[str]:
+    ll = res.get("long_limit")
+    if not ll:
+        return []
+    cfg, sp = ll["config"], res["solver_params"]
+    out = [
+        "### Longer deterministic time limit on mostly time-limited cells",
+        "",
+        f"Cells with {cfg['jobs']} jobs where more than {cfg['feasible_share_above'] * 100:g} % of CP-SAT "
+        f"solves stopped FEASIBLE at the standard limit ({sp['max_deterministic_time']:g}); the first "
+        f"{cfg['n_instances']} instances of each were solved again with a limit of "
+        f"{cfg['max_deterministic_time']:g}. Gap change = gap at the longer limit minus gap at the "
+        "standard limit, percentage points, on instances paired at both limits.",
+        "",
+    ]
+    if not ll["cells"]:
+        return out + ["No cell met the condition.", ""]
+    out += [
+        "| jobs | contention | slack | instances | status at longer limit | objective improved | paired | "
+        "gap % standard limit [95% CI] | gap % longer limit [95% CI] | change, pp [95% CI] |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for c in ll["cells"]:
+        st = ", ".join(f"{k} {v}" for k, v in c["status_long_counts"].items())
+        out.append(
+            f"| {c['n_jobs']} | {c['contention']} | {c['slack']} | {c['n_instances']} | {st} | "
+            f"{c['objective_improved']} of {c['n_instances']} | {c['n_paired']} | {ci(c['gap_pct'])} | "
+            f"{ci(c['gap_pct_long'])} | {ci(c['gap_change_pp'])} |"
+        )
+    return out + [""]
+
+
+# ---- Experiment B, second window ------------------------------------------------------
+
+
+def season_lines(bw: dict, bs: dict) -> list[str]:
+    ds = bs["dataset"]
+    f = b_facts(bs)
+    w1, w2 = bw.get("window"), bs.get("window")
+    out = [
+        f"## Experiment B robustness: {w2} window (same jobs as {w1})",
+        "",
+        f"Data: {ds['name']}, {dataset_line(ds)}. Instance i of each cell has the same jobs as in "
+        f"{w1}; only the CI trace differs. Everything else as Experiment B.",
+        *provenance_lines(bs),
+        "",
+        f"| jobs | contention | slack | {w1} gap % [95% CI] | paired | crossover (n >= 2) | "
+        f"{w2} gap % [95% CI] | paired | crossover (n >= 2) |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for cw in bw["cells"]:
+        cs = b_cell(bs["cells"], cw["n_jobs"], cw["contention"], cw["slack"])
+        out.append(
+            f"{cell_label(cw)} {ci(cw['gap_pct'])} | {cw['gap_pct']['n']} | "
+            f"{'yes' if cw['crossover'] else 'no'} | "
+            f"{ci(cs['gap_pct'])} | {cs['gap_pct']['n']} | {'yes' if cs['crossover'] else 'no'} |"
+        )
+    out += [
+        "",
+        f"{w2}: " + crossover_count_line(f, f["n_cells"]) + ".",
+        f"{w2}: paired instances {f['paired']}; negative gaps {f['negative_gaps']}; greedy "
+        f"incomplete where CP-SAT found a complete schedule: {f['greedy_fail_cpsat_ok']} instances; "
+        f"{f['proven_infeasible']} instances proven infeasible.",
+        f"{w2}: CP-SAT status over {f['n_instances']} solves: "
+        + ", ".join(f"{k} {v}" for k, v in f["status"].items())
+        + f"; largest FEASIBLE incumbent above its proven bound: {fmt(f['feasible_max_rel_gap'], 2)} %.",
+        "",
+        *wiesner_lines(bs),
+        *long_limit_lines(bs),
+    ]
+    return out
+
+
+# ---- Experiment D: scale, job mix, two resources ----------------------------------------
+
+
+def mix_line(res: dict) -> str:
+    wd = res["workload_defaults"]
+    parts = []
+    for c in wd["classes"]:
+        gpus = "/".join(str(g) for g in c["gpu_choices"])
+        parts.append(
+            f"{c['name']} (share {c['weight']:g}, {c['duration_slots'][0]}-{c['duration_slots'][1]} slots, "
+            f"GPUs {gpus}, host {c['kw_host'][0]:g}-{c['kw_host'][1]:g} kW + "
+            f"{c['kw_per_gpu'][0]:g}-{c['kw_per_gpu'][1]:g} kW per GPU)"
+        )
+    return (
+        "Job mix (assumed, docs/workloads.md): " + "; ".join(parts) + f". Resources: `{wd['gpu_resource']}` "
+        f"(count) and `{wd['power_resource']}` (watts); contention sets the capacity of each."
+    )
+
+
+def exp_d_section(res: dict) -> list[str]:
+    out = exp_b_section(res, "## Experiment D: scale with a job mix and two resources (GPU count + power)")
+    return out[:2] + [mix_line(res), ""] + out[2:]
 
 
 # ---- Experiment A --------------------------------------------------------------
@@ -237,8 +423,47 @@ def asap_check_lines(res: dict) -> list[str]:
     return out
 
 
+MAIN_METHODS = ("cpsat", "greedy")
+
+
+def exp_a_wiesner_lines(res: dict) -> list[str]:
+    ea, cells = res["config"]["exp_a"], res["cells"]
+    names = [m for m in ea["methods"] if m.startswith("wiesner")]
+    if not names:
+        return []
+    out = [
+        "### Wiesner-style shifting (re-implemented; ignores capacity, as in the paper)",
+        "",
+        "Savings vs ASAP as above; capacity exceeded = instances whose schedule uses more than the "
+        "capacity in at least one slot (count of N).",
+        "",
+    ]
+    for window in ea["windows"]:
+        out += [
+            f"#### {window}",
+            "",
+            "| slack | CI used | "
+            + " | ".join(f"{m}: savings % [95% CI] | {m}: capacity exceeded" for m in names)
+            + " |",
+            "|---|---|" + "---|---|" * len(names),
+        ]
+        for s in ea["slack"]:
+            for mode in ea["modes"]:
+                row = []
+                for m in names:
+                    c = a_cell(cells, window, mode, s, m)
+                    row += [
+                        ci(c["savings_pct"]),
+                        f"{c['instances_with_capacity_violation']} of {c['n_instances']}",
+                    ]
+                out.append(f"| {s:g} | {mode} | " + " | ".join(row) + " |")
+        out.append("")
+    return out
+
+
 def exp_a_section(res: dict) -> list[str]:
     ea, cells = res["config"]["exp_a"], res["cells"]
+    main = [m for m in ea["methods"] if m in MAIN_METHODS]
     out = [
         "## Experiment A: savings vs slack under three CI information modes",
         "",
@@ -255,18 +480,14 @@ def exp_a_section(res: dict) -> list[str]:
         out += [
             f"### {window}",
             "",
-            "| slack | " + " | ".join(f"{m}: {meth}" for m in ea["modes"] for meth in ea["methods"]) + " |",
-            "|---|" + "---|" * (len(ea["modes"]) * len(ea["methods"])),
+            "| slack | " + " | ".join(f"{m}: {meth}" for m in ea["modes"] for meth in main) + " |",
+            "|---|" + "---|" * (len(ea["modes"]) * len(main)),
         ]
         for s in ea["slack"]:
-            row = [
-                ci(a_cell(cells, window, m, s, meth)["savings_pct"])
-                for m in ea["modes"]
-                for meth in ea["methods"]
-            ]
+            row = [ci(a_cell(cells, window, m, s, meth)["savings_pct"]) for m in ea["modes"] for meth in main]
             out.append(f"| {s:g} | " + " | ".join(row) + " |")
         out.append("")
-    neg = [c for c in cells if c["negative_savings_instances"] > 0]
+    neg = [c for c in cells if c["negative_savings_instances"] > 0 and c["method"] in main]
     out.append("Negative-savings instances (window, mode, slack, method: count of N):")
     out += [
         f"- {c['window']}, {c['mode']}, {c['slack_ratio']:g}, {c['method']}: "
@@ -276,7 +497,8 @@ def exp_a_section(res: dict) -> list[str]:
     bad = [
         c
         for c in cells
-        if c["instances_with_unscheduled"] or c["late_jobs_total"] or c["capacity_violations_total"]
+        if c["method"] in main
+        and (c["instances_with_unscheduled"] or c["late_jobs_total"] or c["capacity_violations_total"])
     ]
     out += ["", "Cells with unscheduled jobs, late jobs or capacity violations (method):"]
     out += [
@@ -297,6 +519,7 @@ def exp_a_section(res: dict) -> list[str]:
         + ", ".join(f"{k} {v}" for k, v in sorted(status.items()))
         + ".",
         "",
+        *exp_a_wiesner_lines(res),
     ]
     return out
 
@@ -356,14 +579,283 @@ def exp_c_section(res: dict) -> list[str]:
     return out
 
 
+# ---- Experiment E: stylized greener-grid sensitivity ----------------------------------
+
+
+def e_cell(cells, window, cont, slack, factor):
+    return next(
+        c
+        for c in cells
+        if c["window"] == window and c["contention"] == cont and c["slack"] == slack and c["factor"] == factor
+    )
+
+
+def exp_e_section(res: dict) -> list[str]:
+    ee, cells = res["config"]["exp_e"], res["cells"]
+    out = [
+        "## Experiment E: greener-grid sensitivity (stylized sensitivity, not a forecast)",
+        "",
+        "Each window's CI is rescaled around the window mean m of its actual series: "
+        "ci' = m + factor x (ci - m). Factor 1 is the observed trace; smaller factors keep the mean and "
+        "shrink the variation. Oracle CI; every schedule is scored on the rescaled series. Savings % = "
+        "(ASAP - method) / ASAP x 100, shown only for cells where ASAP met every deadline; gap % = "
+        "(greedy - CP-SAT) / greedy x 100 on paired instances. Instance i has the same jobs, CI start "
+        "slot and capacity at every factor.",
+        f"{ee['n_jobs']} jobs, N = {max(c['n_instances'] for c in cells)} instances per cell; bootstrap "
+        f"{ee['bootstrap_resamples']} resamples. Window means: "
+        + "; ".join(f"{w} {fmt(v)} gCO2/kWh" for w, v in res["window_mean_ci"].items())
+        + ".",
+        "Data: " + "; ".join(dataset_line(d) for d in res["datasets"]) + ".",
+        *provenance_lines(res),
+        "",
+    ]
+    for window in ee["windows"]:
+        out += [
+            f"### {window}",
+            "",
+            "| contention | slack | factor | CP-SAT savings % [95% CI] | greedy savings % [95% CI] | "
+            "CP-SAT saving, kg [95% CI] | gap % [95% CI] | CP-SAT status | "
+            "same CP-SAT schedule as factor 1 | "
+            "same greedy schedule as factor 1 | ASAP late (instances) |",
+            "|---|---|---|---|---|---|---|---|---|---|---|",
+        ]
+        for cl, cv in ee["contention"].items():
+            for sl, sv in ee["slack"].items():
+                for f in ee["factors"]:
+                    c = e_cell(cells, window, cl, sl, f)
+                    rep_s = c["savings_reported"]
+                    st = ", ".join(f"{k} {v}" for k, v in c["cpsat_status_counts"].items())
+                    out.append(
+                        f"| {cl} ({cv:g}) | {sl} ({sv:g}) | {f:g} | "
+                        f"{ci(c['savings_pct']['cpsat']) if rep_s else 'n/a (ASAP late)'} | "
+                        f"{ci(c['savings_pct']['greedy']) if rep_s else 'n/a (ASAP late)'} | "
+                        f"{ci(c['saving_kg']['cpsat'], 3) if rep_s else 'n/a (ASAP late)'} | "
+                        f"{ci(c['gap_pct'])} (n={c['gap_pct']['n']}) | {st} | "
+                        f"{c['cpsat_same_as_factor1']} of {c['n_instances']} | "
+                        f"{c['greedy_same_as_factor1']} of {c['n_instances']} | "
+                        f"{c['asap_instances_with_late']} |"
+                    )
+        out.append("")
+    return out
+
+
+# ---- README helpers -----------------------------------------------------------------------
+
+
+def readme_gap_table(res: dict, slacks: tuple[str, ...]) -> list[str]:
+    sec, cells = sec_of(res), res["cells"]
+    jobs = sec["jobs"]
+    out = [
+        "| slack | contention | " + " | ".join(f"{n} jobs" for n in jobs) + " |",
+        "|---|---|" + "---|" * len(jobs),
+    ]
+    for s in slacks:
+        for k in sec["contention"]:
+            row = []
+            for n in jobs:
+                cell = b_cell(cells, n, k, s)
+                g = cell["gap_pct"]
+                extra = f" n={g['n']}" if g["n"] < cell["n_instances"] else ""
+                row.append(ci(g) + extra)
+            out.append(
+                f"| {s} ({sec['slack'][s]:g}) | {k} ({sec['contention'][k]:g}) | " + " | ".join(row) + " |"
+            )
+    return out
+
+
+def readme_long_limit_rows(res: dict) -> list[str]:
+    ll = res.get("long_limit")
+    if not ll:
+        return []
+    rows = []
+    for c in ll["cells"]:
+        st = ", ".join(f"{k} {v}" for k, v in c["status_long_counts"].items())
+        rows.append(
+            f"| {res.get('window')} | {c['n_jobs']} jobs, {c['contention']}, {c['slack']} | {st} | "
+            f"{c['n_paired']} | {ci(c['gap_pct'])} | {ci(c['gap_pct_long'])} | {ci(c['gap_change_pp'])} |"
+        )
+    return rows
+
+
+def readme_long_limit(results: list[dict], what: str) -> list[str]:
+    rows = [r for res in results for r in readme_long_limit_rows(res)]
+    lls = [res["long_limit"] for res in results if res.get("long_limit")]
+    if not lls:
+        return []
+    cfg, sp = lls[0]["config"], results[0]["solver_params"]
+    head = (
+        f"**{what}: longer time limit.** In {cfg['jobs']}-job cells where more than "
+        f"{cfg['feasible_share_above'] * 100:g} % of CP-SAT solves stopped at the deterministic limit "
+        f"({sp['max_deterministic_time']:g}), the first {cfg['n_instances']} instances were solved again "
+        f"with a limit of {cfg['max_deterministic_time']:g}"
+    )
+    if not rows:
+        return [head + ". No cell met the condition.", ""]
+    return [
+        head + "; gap on the instances paired at both limits, % [bootstrap 95% CI]:",
+        "",
+        "| window | cell | status at longer limit | paired | gap, standard limit | gap, longer limit | "
+        "change, pp |",
+        "|---|---|---|---|---|---|---|",
+        *rows,
+        "",
+    ]
+
+
+def readme_wiesner(results: list[dict], what: str) -> list[str]:
+    rows = []
+    for res in results:
+        for k, v, n, o1, m1, o2, m2 in wiesner_by_contention(res):
+            rows.append(
+                f"| {res.get('window')} | {k} ({v:g}) | {o1} of {n} ({fmt(o1 / n * 100)} %) | {fmt(m1)} | "
+                f"{o2} of {n} ({fmt(o2 / n * 100)} %) | {fmt(m2)} |"
+            )
+    if not rows:
+        return []
+    return [
+        f"**{what}: Wiesner-style baseline** (re-implemented from the paper; each job shifted on its own, "
+        "capacity ignored as in the paper). Instances whose schedule exceeds capacity in some slot, and mean "
+        "carbon vs CP-SAT, % (negative = less carbon than CP-SAT, reached only by exceeding capacity or "
+        "splitting jobs), over all cells of each contention level:",
+        "",
+        "| window | contention | non-interrupting: over capacity | non-interrupting: carbon vs CP-SAT, % | "
+        "interrupting: over capacity | interrupting: carbon vs CP-SAT, % |",
+        "|---|---|---|---|---|---|",
+        *rows,
+        "",
+    ]
+
+
+def readme_extra_b(b: dict, bs: dict | None) -> list[str]:
+    out = []
+    if bs:
+        f = b_facts(bs)
+        sec = sec_of(bs)
+        loose_med = [s for s in ("loose", "med") if s in sec["slack"]]
+        out += [
+            f"**Experiment B on the {bs.get('window')} window (same jobs).** "
+            f"Window {dataset_line(bs['dataset'])}; "
+            "same layout as above:",
+            "",
+            *readme_gap_table(bs, tuple(loose_med)),
+            "",
+            f"{bs.get('window')}: {crossover_count_line(f, f['n_cells'])}. "
+            f"Negative gaps: {f['negative_gaps']} "
+            f"of {f['paired']} paired instances. Greedy left jobs unscheduled in {f['greedy_fail_cpsat_ok']} "
+            f"instances where CP-SAT found a complete schedule. CP-SAT hit its time limit in "
+            f"{f['status'].get('FEASIBLE', 0)} of {f['n_instances']} solves.",
+            "",
+        ]
+    pair = [r for r in (b, bs) if r]
+    out += readme_long_limit(pair, "Experiment B")
+    out += readme_wiesner(pair, "Experiment B")
+    return out
+
+
+def readme_extra_a(a: dict) -> list[str]:
+    ea, cells = a["config"]["exp_a"], a["cells"]
+    names = [m for m in ea["methods"] if m.startswith("wiesner")]
+    if not names:
+        return []
+    slacks = [s for s in (1, 3) if s in ea["slack"]]
+    out = [
+        "Wiesner-style strategies on the same instances (capacity ignored, as in their paper), "
+        "savings vs ASAP, "
+        "% [bootstrap 95% CI]:",
+        "",
+        "| window | CI used | " + " | ".join(f"slack {s:g}: {m}" for s in slacks for m in names) + " |",
+        "|---|---|" + "---|" * (len(slacks) * len(names)),
+    ]
+    for w in ea["windows"]:
+        for mode in ea["modes"]:
+            row = [ci(a_cell(cells, w, mode, s, m)["savings_pct"]) for s in slacks for m in names]
+            out.append(f"| {w} | {mode} | " + " | ".join(row) + " |")
+    over = {m: sum(c["instances_with_capacity_violation"] for c in cells if c["method"] == m) for m in names}
+    total = {m: sum(c["n_instances"] for c in cells if c["method"] == m) for m in names}
+    out += [
+        "",
+        "Schedules over capacity in some slot, all Experiment A cells: "
+        + "; ".join(f"{m} {over[m]} of {total[m]}" for m in names)
+        + ".",
+        "",
+    ]
+    return out
+
+
+def readme_d(d: dict) -> list[str]:
+    f = b_facts(d)
+    sec = sec_of(d)
+    by_jobs = []
+    for n in sec["jobs"]:
+        st: dict[str, int] = {}
+        for r in d["instances"]:
+            if r["n_jobs"] == n:
+                st[r["cpsat"]["status"]] = st.get(r["cpsat"]["status"], 0) + 1
+        by_jobs.append(f"{n} jobs: " + ", ".join(f"{k} {v}" for k, v in sorted(st.items())))
+    slacks = tuple(s for s in ("loose", "med") if s in sec["slack"])
+    return [
+        f"**Experiment D: scale with a job mix and two resources (GPU count + power).** "
+        f"Window {dataset_line(d['dataset'])}; oracle CI; N = {max(x['n_instances'] for x in d['cells'])} "
+        "instances per cell. " + mix_line(d),
+        "",
+        "Mean carbon gap of greedy over CP-SAT, % [bootstrap 95% CI] (n = paired instances if below N):",
+        "",
+        *readme_gap_table(d, slacks),
+        "",
+        f"{crossover_count_line(f, f['n_cells'])}. Negative gaps: {f['negative_gaps']} of "
+        f"{f['paired']} paired instances. Greedy left jobs unscheduled in {f['greedy_fail_cpsat_ok']} "
+        "instances where CP-SAT found "
+        f"a complete schedule. CP-SAT status by job count: " + "; ".join(by_jobs) + ". " + FEASIBLE_NOTE,
+        "",
+        *readme_long_limit([d], "Experiment D"),
+        *readme_wiesner([d], "Experiment D"),
+    ]
+
+
+def readme_e(e: dict) -> list[str]:
+    ee, cells = e["config"]["exp_e"], e["cells"]
+    fs = ee["factors"]
+    head = "| window | contention | slack | " + " | ".join(f"factor {f:g}" for f in fs) + " |"
+    rule = "|---|---|---|" + "---|" * len(fs)
+    sav, gap = [head, rule], [head, rule]
+    for w in ee["windows"]:
+        for cl, cv in ee["contention"].items():
+            for sl, sv in ee["slack"].items():
+                cs = [e_cell(cells, w, cl, sl, f) for f in fs]
+                lab = f"| {w} | {cl} ({cv:g}) | {sl} ({sv:g}) | "
+                if all(c["savings_reported"] for c in cs):
+                    sav.append(lab + " | ".join(ci(c["savings_pct"]["cpsat"]) for c in cs) + " |")
+                gap.append(lab + " | ".join(ci(c["gap_pct"]) for c in cs) + " |")
+    return [
+        "**Experiment E: greener-grid sensitivity. Stylized sensitivity, not a forecast.** Each window's CI "
+        "is rescaled around its window mean, ci' = mean + factor x (ci - mean): the mean is kept and the "
+        f"variation shrinks ({ee['n_jobs']} jobs, oracle CI, N = {max(c['n_instances'] for c in cells)} per "
+        "cell). CP-SAT savings vs ASAP, % [bootstrap 95% CI] (cells where ASAP met every deadline):",
+        "",
+        *sav,
+        "",
+        "Gap of greedy over CP-SAT, % [bootstrap 95% CI]:",
+        "",
+        *gap,
+        "",
+    ]
+
+
 # ---- README block ----------------------------------------------------------------
 
 
-def readme_block(b: dict | None, a: dict | None, c: dict | None) -> list[str]:
+def readme_block(
+    b: dict | None,
+    a: dict | None,
+    c: dict | None,
+    bs: dict | None = None,
+    d: dict | None = None,
+    e: dict | None = None,
+) -> list[str]:
     out = [BEGIN, ""]
     if b:
         f = b_facts(b)
-        cells, eb = b["cells"], b["config"]["exp_b"]
+        cells, eb = b["cells"], sec_of(b)
         jobs = eb["jobs"]
         out += [
             f"**Experiment B: where CP-SAT beats greedy.** Window {dataset_line(b['dataset'])}; "
@@ -412,6 +904,8 @@ def readme_block(b: dict | None, a: dict | None, c: dict | None) -> list[str]:
                     f"| {s} ({eb['slack'][s]:g}) | {k} ({eb['contention'][k]:g}) | " + " | ".join(row) + " |"
                 )
         out.append("")
+    if b:
+        out += readme_extra_b(b, bs)
     if a:
         ea = a["config"]["exp_a"]
         out += [
@@ -431,11 +925,11 @@ def readme_block(b: dict | None, a: dict | None, c: dict | None) -> list[str]:
                     for meth in ("cpsat", "greedy")
                 ]
                 out.append(f"| {w} | {m} | " + " | ".join(row) + " |")
-        neg = sum(x["negative_savings_instances"] for x in a["cells"])
+        neg = sum(x["negative_savings_instances"] for x in a["cells"] if x["method"] in MAIN_METHODS)
         out += [
             "",
             "Data: "
-            + "; ".join(dataset_line(d) for d in a["datasets"])
+            + "; ".join(dataset_line(ds) for ds in a["datasets"])
             + f". Negative-savings instances across all Experiment A cells: {neg} "
             "(listed in results/SUMMARY.md). "
             + asap_verdict(
@@ -443,6 +937,7 @@ def readme_block(b: dict | None, a: dict | None, c: dict | None) -> list[str]:
                 f"all {len(a['instances'])} Experiment A instances",
             ),
             "",
+            *readme_extra_a(a),
         ]
     if c:
         ec = c["config"]["exp_c"]
@@ -467,7 +962,11 @@ def readme_block(b: dict | None, a: dict | None, c: dict | None) -> list[str]:
             ),
             "",
         ]
-    if not (a or b or c):
+    if d:
+        out += readme_d(d)
+    if e:
+        out += readme_e(e)
+    if not (a or b or c or bs or d or e):
         out += ["PENDING: no results yet.", ""]
     out.append(END)
     return out
@@ -504,13 +1003,22 @@ def update_readme(block: list[str], tests: dict | None = None) -> bool:
 
 def main() -> int:
     b, a, c = load("exp_b_crossover.json"), load("exp_a_slack.json"), load("exp_c_baseline.json")
+    bs, d, e = load("exp_b_crossover_summer.json"), load("exp_d_scale.json"), load("exp_e_sensitivity.json")
     lines = [
         "# Results summary",
         "",
         "Auto-generated by `scripts/make_summary.py` from `results/*.json`.",
         "",
     ]
-    for res, section, name in ((b, exp_b_section, "B"), (a, exp_a_section, "A"), (c, exp_c_section, "C")):
+    sections = (
+        (b, exp_b_section, "B"),
+        (bs if b else None, lambda r: season_lines(b, r), "B robustness (second window)"),
+        (a, exp_a_section, "A"),
+        (c, exp_c_section, "C"),
+        (d, exp_d_section, "D"),
+        (e, exp_e_section, "E"),
+    )
+    for res, section, name in sections:
         lines += (
             section(res) if res else [f"## Experiment {name}", "", "PENDING (results file not found)", ""]
         )
@@ -524,7 +1032,7 @@ def main() -> int:
     out = RESULTS / "SUMMARY.md"
     out.write_text("\n".join(lines), encoding="utf-8", newline="\n")
     print(f"wrote {out}")
-    if update_readme(readme_block(b, a, c), tests):
+    if update_readme(readme_block(b, a, c, bs, d, e), tests):
         print(f"updated results block in {README}")
     return 0
 

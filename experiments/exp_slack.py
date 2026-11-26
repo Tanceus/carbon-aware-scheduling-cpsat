@@ -7,8 +7,11 @@ Design (experiments/config.yaml, section exp_a):
 * Info modes: oracle (API actual), forecast (API forecast, as returned by the
   API), persistence (actual lagged 24 h). Each method schedules on the mode's
   CI; every schedule is scored on the actual CI.
-* Methods: CP-SAT and greedy. Savings % = (ASAP - method) / ASAP x 100 on
-  actual CI, where ASAP is the carbon-unaware scheduler of src/scheduler/asap.py.
+* Methods: CP-SAT, greedy, and the two Wiesner-style strategies
+  (src/scheduler/wiesner.py: non-interrupting and interrupting), which schedule
+  each job on its own and ignore capacity, as in their paper; their capacity
+  violations are counted. Savings % = (ASAP - method) / ASAP x 100 on actual
+  CI, where ASAP is the carbon-unaware scheduler of src/scheduler/asap.py.
   Savings are not clamped: negative values are kept and counted.
 * Slack sweep, fixed job count and contention, N instances per slack, each
   window reported separately.
@@ -32,7 +35,7 @@ import common  # noqa: E402
 from src import jobs as J  # noqa: E402
 from src import metrics as M  # noqa: E402
 from src import seeds  # noqa: E402
-from src.scheduler import asap, cpsat, greedy  # noqa: E402
+from src.scheduler import asap, cpsat, greedy, wiesner  # noqa: E402
 from src.scheduler.params import SolverParams  # noqa: E402
 
 OUT_JSON = common.RESULTS / "exp_a_slack.json"
@@ -127,7 +130,27 @@ def run_task(task: tuple) -> dict:
         c.update(status=res.status, det_time=res.deterministic_time, wall_s=res.wall_time_s)
         g = _score(greedy.schedule(inst), ci_actual, asap_sched)
         rec["modes"][mode] = {"cpsat": c, "greedy": g}
+        if "wiesner_ni" in ea["methods"]:
+            rec["modes"][mode]["wiesner_ni"] = _score(wiesner.non_interrupting(inst), ci_actual, asap_sched)
+        if "wiesner_int" in ea["methods"]:
+            rec["modes"][mode]["wiesner_int"] = _score_slots(
+                wiesner.interrupting(inst), ci_actual, asap_sched
+            )
     return rec
+
+
+def _score_slots(slot_sched, ci_actual, asap_sched) -> dict:
+    """Score a preemptive (slot) schedule like ``_score`` scores a normal one."""
+    carbon = slot_sched.carbon_g(ci_actual)
+    base = M.carbon_g(asap_sched, ci_actual) if asap_sched.is_complete else None
+    return {
+        "unscheduled": 0,
+        "late": slot_sched.deadline_violations(),
+        "capacity_violations": slot_sched.capacity_violations(),
+        "carbon_g": carbon,
+        "savings_pct": None if not base else (base - carbon) / base * 100.0,
+        "interruptions": slot_sched.interruptions(),
+    }
 
 
 def summarise(cfg: dict, recs: list[dict]) -> list[dict]:
@@ -156,6 +179,9 @@ def summarise(cfg: dict, recs: list[dict]) -> list[dict]:
                         "instances_with_unscheduled": sum(1 for x in xs if x["unscheduled"] > 0),
                         "late_jobs_total": sum(x["late"] for x in xs),
                         "capacity_violations_total": sum(x["capacity_violations"] for x in xs),
+                        "instances_with_capacity_violation": sum(
+                            1 for x in xs if x["capacity_violations"] > 0
+                        ),
                         "asap_instances_with_late": sum(1 for r in rs if r["asap"]["late"] > 0),
                         "asap_late_jobs_total": sum(r["asap"]["late"] for r in rs),
                         "asap_instances_with_unscheduled": sum(1 for r in rs if r["asap"]["unscheduled"] > 0),

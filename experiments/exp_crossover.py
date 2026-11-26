@@ -1,22 +1,40 @@
-"""Experiment B: where does CP-SAT beat greedy? (the crossover map)
+"""Experiments B and D: where does CP-SAT beat greedy? (the crossover map)
 
-One command:  python experiments/exp_crossover.py [--workers K]
-Writes:       results/exp_b_crossover.json, results/fig_b_gap_heatmap.pdf,
-              results/fig_b_runtime.pdf
+One command per run:
+    python experiments/exp_crossover.py [--section exp_b|exp_d] [--window W] [--workers K]
 
-Design (all settings in experiments/config.yaml, section exp_b):
+Sections (experiments/config.yaml):
+* ``exp_b``: single resource (GPU count), default synthetic workload; run on
+  every window in ``exp_b.windows`` (winter is primary; summer is the
+  robustness rerun with the same jobs).
+* ``exp_d``: scale and two resources: training / batch / ETL job mix with
+  GPU-count and power (watts) capacity, both enforced by ``AddCumulative``.
+
+Writes ``results/<output>[_<window>].json`` and the section's figures
+(``<figure_prefix>[_<window>]_gap_heatmap.pdf`` and ``..._runtime.pdf``); the
+window suffix is left out for the section's first window.
+
+Design (all settings in experiments/config.yaml):
 * CI: oracle (the API ``actual`` field) for scheduling and for scoring.
 * Grid: jobs x contention x slack; N seeded instances per cell.
 * Common random numbers: instance i of a given job count uses the same jobs
-  (durations, releases, demands, power) and the same CI start slot in every
-  contention/slack cell; only deadlines (slack) and capacity (contention) change.
-* Methods: CP-SAT, greedy, ASAP.
+  and the same CI start offset (an index into the window's valid starts) in
+  every contention/slack cell and in every window; only deadlines (slack),
+  capacity (contention) and the CI trace (window) change.
+* Methods: CP-SAT, greedy, ASAP, and the two Wiesner-style strategies
+  (src/scheduler/wiesner.py), which ignore capacity as in their paper; their
+  capacity violations are counted.
 * gap% = (greedy - cpsat) / greedy * 100 per instance, on instances where both
-  placed every job; mean with a percentile bootstrap 95% CI.
-  Crossover cell = CI lower bound > 0.
+  placed every job; mean with a percentile bootstrap 95% CI. Crossover cell =
+  CI lower bound > 0, reported for each ``crossover_min_paired`` threshold.
+* Long limit: in every cell with ``long_limit.jobs`` jobs where more than
+  ``feasible_share_above`` of the CP-SAT solves stopped FEASIBLE at the
+  configured limit, the first ``long_limit.n_instances`` instances are solved
+  again with ``long_limit.max_deterministic_time``; the JSON reports how the
+  status and the gap to greedy change.
 * Nothing is dropped: every instance, including time-limited and infeasible
   ones, is in the JSON with its CP-SAT status.
-* Per-instance results are appended to results/tmp/exp_b_partial.jsonl so an
+* Per-instance results are appended to results/tmp/<output>_partial.jsonl so an
   interrupted run resumes where it stopped (only if the code fingerprint matches).
 """
 
@@ -27,6 +45,7 @@ import json
 import os
 import sys
 import time
+from dataclasses import replace
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -37,50 +56,98 @@ import common  # noqa: E402
 from src import jobs as J  # noqa: E402
 from src import metrics as M  # noqa: E402
 from src import seeds  # noqa: E402
-from src.scheduler import asap, cpsat, greedy  # noqa: E402
+from src.scheduler import asap, cpsat, greedy, wiesner  # noqa: E402
 from src.scheduler.params import SolverParams  # noqa: E402
 
-OUT_JSON = common.RESULTS / "exp_b_crossover.json"
-PARTIAL = common.RESULTS / "tmp" / "exp_b_partial.jsonl"
-
+WIESNER = ("wiesner_ni", "wiesner_int")
 _STATE: dict = {}
 
 
-def _init_worker(cfg: dict) -> None:
+def output_name(sec: dict, window: str) -> str:
+    """File stem for a section and window: no suffix for the section's first window."""
+    return sec["output"] if window == sec["windows"][0] else f"{sec['output']}_{window}"
+
+
+def figure_prefix(sec: dict, window: str) -> str:
+    return sec["figure_prefix"] if window == sec["windows"][0] else f"{sec['figure_prefix']}_{window}"
+
+
+def _init_worker(cfg: dict, section: str, window: str) -> None:
     _STATE["cfg"] = cfg
-    _STATE["series"] = common.load_window(cfg, cfg["exp_b"]["window"])
+    _STATE["section"] = section
+    _STATE["series"] = common.load_window(cfg, window)
     _STATE["params"] = SolverParams.from_config(cfg["solver"])
 
 
 def task_key(t: tuple) -> str:
-    n, c_label, _, s_label, _, i = t
+    n, c_label, _, s_label, _, i = t[:6]
     return f"{n}|{c_label}|{s_label}|{i}"
+
+
+def make_jobs(sec: dict, n: int, slack: float, seed: int):
+    if sec.get("workload", "default") == "mix":
+        return J.generate_mix(J.MixSpec(n_jobs=n, slack_ratio=slack), seed)
+    return J.generate_jobs(J.WorkloadSpec(n_jobs=n, slack_ratio=slack), seed)
+
+
+def workload_defaults(sec: dict) -> dict:
+    if sec.get("workload", "default") == "mix":
+        return J.MixSpec(n_jobs=0, slack_ratio=0).as_dict()
+    return J.WorkloadSpec(n_jobs=0, slack_ratio=0).as_dict()
+
+
+def build_instance(cfg: dict, section: str, series, n: int, c_val: float, s_val: float, i: int):
+    """Instance, actual CI slice and metadata for instance i of a cell."""
+    sec = cfg[section]
+    base = cfg["seeds"]["base"]
+    jobs_seed = seeds.derive_seed(base, section, "jobs", n, i)
+    offset_seed = seeds.derive_seed(base, section, "offset", n, i)
+    # Offset is drawn so that the longest horizon (loosest slack) fits; shared by all cells.
+    h_max = max(
+        J.required_horizon(make_jobs(sec, n, s, jobs_seed), sec["tail_slots"]) for s in sec["slack"].values()
+    )
+    starts_ok = series.valid_starts(h_max, (sec["ci_mode"], "oracle"))
+    offset = starts_ok[seeds.rand_int(seeds.rng(offset_seed), 0, len(starts_ok) - 1)]
+
+    job_set = make_jobs(sec, n, s_val, jobs_seed)
+    horizon = J.required_horizon(job_set, sec["tail_slots"])
+    ci_sched = series.ci(sec["ci_mode"])[offset : offset + horizon]
+    ci_actual = series.actual[offset : offset + horizon]
+    inst = J.build_instance(job_set, ci_sched, c_val, cfg["data"]["slot_minutes"])
+    meta = {
+        "jobs_seed": jobs_seed,
+        "offset_slot": offset,
+        "start_utc": series.slot_time(offset).strftime("%Y-%m-%dT%H:%MZ"),
+        "horizon": horizon,
+        "capacity": inst.capacity["gpu"],
+        "realised_contention": J.realised_contention(job_set, inst.capacity)["gpu"],
+    }
+    if len(inst.capacity) > 1:
+        meta["capacity_all"] = dict(sorted(inst.capacity.items()))
+        meta["realised_contention_all"] = dict(sorted(J.realised_contention(job_set, inst.capacity).items()))
+    return inst, ci_actual, meta
+
+
+def _cpsat_record(res, ci_actual) -> dict:
+    c_sched = res.schedule
+    return {
+        "status": res.status,
+        "wall_s": res.wall_time_s,
+        "solve_wall_s": res.solve_wall_time_s,
+        "det_time": res.deterministic_time,
+        "objective_scaled": res.objective_scaled,
+        "bound_scaled": res.best_bound_scaled,
+        "unscheduled": M.infeasible_count(c_sched),
+        "late": M.deadline_violations(c_sched),
+        "capacity_violations": M.capacity_violations(c_sched),
+        "carbon_g": M.carbon_g(c_sched, ci_actual) if c_sched.is_complete else None,
+    }
 
 
 def run_instance(task: tuple) -> dict:
     n, c_label, c_val, s_label, s_val, i = task
-    cfg, series, params = _STATE["cfg"], _STATE["series"], _STATE["params"]
-    eb = cfg["exp_b"]
-    base = cfg["seeds"]["base"]
-
-    jobs_seed = seeds.derive_seed(base, "exp_b", "jobs", n, i)
-    offset_seed = seeds.derive_seed(base, "exp_b", "offset", n, i)
-    # Offset is drawn so that the longest horizon (loosest slack) fits; shared by all cells.
-    h_max = max(
-        J.required_horizon(
-            J.generate_jobs(J.WorkloadSpec(n_jobs=n, slack_ratio=s), jobs_seed), eb["tail_slots"]
-        )
-        for s in eb["slack"].values()
-    )
-    starts_ok = series.valid_starts(h_max, (eb["ci_mode"], "oracle"))
-    offset = starts_ok[seeds.rand_int(seeds.rng(offset_seed), 0, len(starts_ok) - 1)]
-
-    spec = J.WorkloadSpec(n_jobs=n, slack_ratio=s_val)
-    job_set = J.generate_jobs(spec, jobs_seed)
-    horizon = J.required_horizon(job_set, eb["tail_slots"])
-    ci_sched = series.ci(eb["ci_mode"])[offset : offset + horizon]
-    ci_actual = series.actual[offset : offset + horizon]
-    inst = J.build_instance(job_set, ci_sched, c_val, cfg["data"]["slot_minutes"])
+    cfg, section, series, params = _STATE["cfg"], _STATE["section"], _STATE["series"], _STATE["params"]
+    inst, ci_actual, meta = build_instance(cfg, section, series, n, c_val, s_val, i)
 
     rec = {
         "key": task_key(task),
@@ -88,12 +155,7 @@ def run_instance(task: tuple) -> dict:
         "contention": c_label,
         "slack": s_label,
         "i": i,
-        "jobs_seed": jobs_seed,
-        "offset_slot": offset,
-        "start_utc": series.slot_time(offset).strftime("%Y-%m-%dT%H:%MZ"),
-        "horizon": horizon,
-        "capacity": inst.capacity["gpu"],
-        "realised_contention": J.realised_contention(job_set, inst.capacity)["gpu"],
+        **meta,
     }
 
     for name, fn in (("greedy", greedy.schedule), ("asap", asap.schedule)):
@@ -110,25 +172,34 @@ def run_instance(task: tuple) -> dict:
             g_sched = sched
 
     res = cpsat.solve(inst, params)
-    c_sched = res.schedule
-    rec["cpsat"] = {
-        "status": res.status,
-        "wall_s": res.wall_time_s,
-        "solve_wall_s": res.solve_wall_time_s,
-        "det_time": res.deterministic_time,
-        "objective_scaled": res.objective_scaled,
-        "bound_scaled": res.best_bound_scaled,
-        "unscheduled": M.infeasible_count(c_sched),
-        "late": M.deadline_violations(c_sched),
-        "capacity_violations": M.capacity_violations(c_sched),
-        "carbon_g": M.carbon_g(c_sched, ci_actual) if c_sched.is_complete else None,
-    }
-    if g_sched.is_complete and c_sched.is_complete:
+    rec["cpsat"] = _cpsat_record(res, ci_actual)
+    if g_sched.is_complete and res.schedule.is_complete:
         g, c = rec["greedy"]["carbon_g"], rec["cpsat"]["carbon_g"]
         rec["gap_pct"] = (g - c) / g * 100.0
     else:
         rec["gap_pct"] = None
+
+    ni = wiesner.non_interrupting(inst)
+    rec["wiesner_ni"] = {
+        "carbon_g": M.carbon_g(ni, ci_actual),
+        "capacity_violations": M.capacity_violations(ni),
+    }
+    it = wiesner.interrupting(inst)
+    rec["wiesner_int"] = {
+        "carbon_g": it.carbon_g(ci_actual),
+        "capacity_violations": it.capacity_violations(),
+        "interruptions": it.interruptions(),
+    }
     return rec
+
+
+def run_long(task: tuple) -> dict:
+    """CP-SAT only, with a longer deterministic time limit (task[6])."""
+    n, c_label, c_val, s_label, s_val, i, det_limit = task
+    cfg, section, series = _STATE["cfg"], _STATE["section"], _STATE["series"]
+    params = replace(_STATE["params"], max_deterministic_time=float(det_limit))
+    inst, ci_actual, _ = build_instance(cfg, section, series, n, c_val, s_val, i)
+    return {"key": task_key(task), "cpsat": _cpsat_record(cpsat.solve(inst, params), ci_actual)}
 
 
 def _status_counts(recs: list[dict]) -> dict[str, int]:
@@ -190,40 +261,152 @@ def cell_summary(
     }
 
 
-def summarise(cfg: dict, recs: list[dict]) -> list[dict]:
+def wiesner_summary(cell_recs: list[dict], seed_for, resamples: int) -> dict:
+    """Per Wiesner strategy: capacity violations, and carbon relative to CP-SAT
+    ((method - cpsat) / cpsat * 100) on instances where CP-SAT placed every job.
+    Negative values mean less carbon than CP-SAT, which these capacity-unaware
+    strategies can only reach by exceeding capacity or (interrupting) by
+    splitting jobs."""
+    out = {}
+    for name in WIESNER:
+        if not cell_recs or name not in cell_recs[0]:
+            continue
+        base = [r for r in cell_recs if r["cpsat"]["carbon_g"] is not None]
+        rel = [(r[name]["carbon_g"] - r["cpsat"]["carbon_g"]) / r["cpsat"]["carbon_g"] * 100.0 for r in base]
+        viol = sum(1 for r in cell_recs if r[name]["capacity_violations"] > 0)
+        feasible_equal = sum(
+            1
+            for r in base
+            if r[name]["capacity_violations"] == 0 and r[name]["carbon_g"] <= r["cpsat"]["carbon_g"] + 1e-6
+        )
+        out[name] = {
+            "instances_with_capacity_violation": viol,
+            "capacity_violation_pct": viol / len(cell_recs) * 100.0,
+            "carbon_vs_cpsat_pct": common.bootstrap_mean_ci(rel, seed_for(name), resamples),
+            "capacity_feasible_and_not_above_cpsat": feasible_equal,
+        }
+    return out
+
+
+def summarise(cfg: dict, recs: list[dict], section: str = "exp_b") -> list[dict]:
     """One summary per (jobs, contention, slack) cell, in config order."""
-    eb = cfg["exp_b"]
+    sec = cfg[section]
     cells = []
-    for n in eb["jobs"]:
-        for cl, cv in eb["contention"].items():
-            for sl, sv in eb["slack"].items():
+    for n in sec["jobs"]:
+        for cl, cv in sec["contention"].items():
+            for sl, sv in sec["slack"].items():
                 cell_recs = [
                     r for r in recs if r["n_jobs"] == n and r["contention"] == cl and r["slack"] == sl
                 ]
-                boot_seed = common.seeds_bootstrap(cfg, "exp_b", n, cl, sl)
-                cells.append(
-                    {
-                        "n_jobs": n,
-                        "contention": cl,
-                        "contention_target": cv,
-                        "slack": sl,
-                        "slack_ratio": sv,
-                        **cell_summary(
-                            cell_recs, boot_seed, eb["bootstrap_resamples"], tuple(eb["crossover_min_paired"])
-                        ),
-                    }
+                boot_seed = common.seeds_bootstrap(cfg, section, n, cl, sl)
+                cell = {
+                    "n_jobs": n,
+                    "contention": cl,
+                    "contention_target": cv,
+                    "slack": sl,
+                    "slack_ratio": sv,
+                    **cell_summary(
+                        cell_recs, boot_seed, sec["bootstrap_resamples"], tuple(sec["crossover_min_paired"])
+                    ),
+                }
+                w = wiesner_summary(
+                    cell_recs,
+                    lambda name, n=n, cl=cl, sl=sl: common.seeds_bootstrap(cfg, section, n, cl, sl, name),
+                    sec["bootstrap_resamples"],
                 )
+                if w:
+                    cell["wiesner"] = w
+                cells.append(cell)
     return cells
 
 
-def build_tasks(cfg: dict, limit: int | None) -> list[tuple]:
-    eb = cfg["exp_b"]
-    n_inst = limit or eb["n_instances"]
+def long_limit_tasks(sec: dict, cells: list[dict], n_inst: int) -> list[tuple]:
+    ll = sec.get("long_limit")
+    if not ll:
+        return []
+    tasks = []
+    for c in cells:
+        feas = c["cpsat_status_counts"].get("FEASIBLE", 0)
+        if c["n_jobs"] == ll["jobs"] and feas / c["n_instances"] > ll["feasible_share_above"]:
+            tasks += [
+                (
+                    c["n_jobs"],
+                    c["contention"],
+                    c["contention_target"],
+                    c["slack"],
+                    c["slack_ratio"],
+                    i,
+                    ll["max_deterministic_time"],
+                )
+                for i in range(min(ll["n_instances"], n_inst))
+            ]
+    return tasks
+
+
+def long_limit_summary(cfg: dict, section: str, recs: list[dict], long_recs: list[dict]) -> dict:
+    sec = cfg[section]
+    ll = sec["long_limit"]
+    by_key = {r["key"]: r for r in recs}
+    cells: dict[tuple, list] = {}
+    for lr in sorted(long_recs, key=lambda r: r["key"]):
+        main = by_key[lr["key"]]
+        g = main["greedy"]["carbon_g"] if main["greedy"]["unscheduled"] == 0 else None
+        c_long = lr["cpsat"]["carbon_g"]
+        cells.setdefault((main["n_jobs"], main["contention"], main["slack"]), []).append(
+            {
+                "i": main["i"],
+                "status": main["cpsat"]["status"],
+                "status_long": lr["cpsat"]["status"],
+                "det_time": main["cpsat"]["det_time"],
+                "det_time_long": lr["cpsat"]["det_time"],
+                "objective_scaled": main["cpsat"]["objective_scaled"],
+                "objective_scaled_long": lr["cpsat"]["objective_scaled"],
+                "bound_scaled_long": lr["cpsat"]["bound_scaled"],
+                "gap_pct": main["gap_pct"],
+                "gap_pct_long": None if g is None or c_long is None else (g - c_long) / g * 100.0,
+            }
+        )
+    out = []
+    for (n, cl, sl), items in cells.items():
+        pairs = [x for x in items if x["gap_pct"] is not None and x["gap_pct_long"] is not None]
+        boot = common.seeds_bootstrap(cfg, section, "long_limit", n, cl, sl)
+        rs = sec["bootstrap_resamples"]
+        st_long: dict[str, int] = {}
+        for x in items:
+            st_long[x["status_long"]] = st_long.get(x["status_long"], 0) + 1
+        out.append(
+            {
+                "n_jobs": n,
+                "contention": cl,
+                "slack": sl,
+                "n_instances": len(items),
+                "status_long_counts": dict(sorted(st_long.items())),
+                "objective_improved": sum(
+                    1
+                    for x in items
+                    if x["objective_scaled"] is not None
+                    and x["objective_scaled_long"] is not None
+                    and x["objective_scaled_long"] < x["objective_scaled"]
+                ),
+                "n_paired": len(pairs),
+                "gap_pct": common.bootstrap_mean_ci([x["gap_pct"] for x in pairs], boot, rs),
+                "gap_pct_long": common.bootstrap_mean_ci([x["gap_pct_long"] for x in pairs], boot + 1, rs),
+                "gap_change_pp": common.bootstrap_mean_ci(
+                    [x["gap_pct_long"] - x["gap_pct"] for x in pairs], boot + 2, rs
+                ),
+                "instances": items,
+            }
+        )
+    return {"config": ll, "cells": out}
+
+
+def build_tasks(sec: dict, limit: int | None) -> list[tuple]:
+    n_inst = limit or sec["n_instances"]
     tasks = [
         (n, cl, cv, sl, sv, i)
-        for n in eb["jobs"]
-        for cl, cv in eb["contention"].items()
-        for sl, sv in eb["slack"].items()
+        for n in sec["jobs"]
+        for cl, cv in sec["contention"].items()
+        for sl, sv in sec["slack"].items()
         for i in range(n_inst)
     ]
     # Largest instances first so the long solves start early.
@@ -231,25 +414,35 @@ def build_tasks(cfg: dict, limit: int | None) -> list[tuple]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Experiment B (crossover)")
+    ap = argparse.ArgumentParser(description="Experiments B and D (crossover)")
+    ap.add_argument("--section", default="exp_b", choices=("exp_b", "exp_d"))
+    ap.add_argument("--window", help="data window (default: the section's first window)")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     ap.add_argument("--limit", type=int, help="instances per cell (smoke runs only)")
     ap.add_argument("--jobs", type=int, nargs="*", help="restrict job counts (smoke runs only)")
-    ap.add_argument("--out", default=str(OUT_JSON))
+    ap.add_argument("--out", help="output JSON (default: results/<output>[_<window>].json)")
     ap.add_argument("--figures-only", action="store_true")
     ap.add_argument("--fresh", action="store_true", help="ignore the partial-results file")
     args = ap.parse_args()
-    out = Path(args.out)
+
+    cfg = common.load_config()
+    section = args.section
+    sec = cfg[section]
+    window = args.window or sec["windows"][0]
+    if window not in sec["windows"]:
+        raise SystemExit(f"{section}: window {window!r} not in {sec['windows']}")
+    stem = output_name(sec, window)
+    out = Path(args.out) if args.out else common.RESULTS / f"{stem}.json"
 
     if not args.figures_only:
-        cfg = common.load_config()
         if args.jobs:
-            cfg["exp_b"]["jobs"] = args.jobs
+            sec["jobs"] = args.jobs
         smoke = bool(args.limit or args.jobs)
-        tasks = build_tasks(cfg, args.limit)
-        prov = common.provenance(cfg, cfg["exp_b"]["window"])  # recorded before any solve
+        n_inst = args.limit or sec["n_instances"]
+        tasks = build_tasks(sec, args.limit)
+        prov = common.provenance(cfg, window)  # recorded before any solve
         fingerprint = prov["git"]["code_sha256"]
-        partial = PARTIAL if not smoke else PARTIAL.with_name("exp_b_smoke.jsonl")
+        partial = common.RESULTS / "tmp" / f"{stem}{'_smoke' if smoke else ''}_partial.jsonl"
         done: dict[str, dict] = {}
         if partial.exists() and not args.fresh:
             for line in partial.read_text(encoding="utf-8").splitlines():
@@ -258,40 +451,49 @@ def main() -> int:
                     done[row["key"]] = row
         todo = [t for t in tasks if task_key(t) not in done]
         print(
-            f"exp_b: {len(tasks)} instances, {len(done)} already done, {len(todo)} to run, "
+            f"{section} [{window}]: {len(tasks)} instances, {len(done)} already done, {len(todo)} to run, "
             f"{args.workers} workers",
             flush=True,
         )
         partial.parent.mkdir(parents=True, exist_ok=True)
         t0 = time.perf_counter()
-        with (
-            open(partial, "w" if args.fresh else "a", encoding="utf-8") as fh,
-            Pool(args.workers, initializer=_init_worker, initargs=(cfg,)) as pool,
-        ):
-            for k, rec in enumerate(pool.imap_unordered(run_instance, todo), 1):
-                rec["_code"] = fingerprint
-                fh.write(json.dumps(rec) + "\n")
-                fh.flush()
-                done[rec["key"]] = rec
-                if k % 25 == 0 or k == len(todo):
-                    print(f"  {k}/{len(todo)} done, {time.perf_counter() - t0:.0f}s elapsed", flush=True)
+        with Pool(args.workers, initializer=_init_worker, initargs=(cfg, section, window)) as pool:
+            with open(partial, "w" if args.fresh else "a", encoding="utf-8") as fh:
+                for k, rec in enumerate(pool.imap_unordered(run_instance, todo), 1):
+                    rec["_code"] = fingerprint
+                    fh.write(json.dumps(rec) + "\n")
+                    fh.flush()
+                    done[rec["key"]] = rec
+                    if k % 25 == 0 or k == len(todo):
+                        print(f"  {k}/{len(todo)} done, {time.perf_counter() - t0:.0f}s elapsed", flush=True)
 
-        eb = cfg["exp_b"]
-        recs = [done[task_key(t)] for t in sorted(tasks, key=lambda t: (t[0], t[1], t[3], t[5]))]
-        for r in recs:
-            r.pop("_code", None)
-        cells = summarise(cfg, recs)
+            recs = [done[task_key(t)] for t in sorted(tasks, key=lambda t: (t[0], t[1], t[3], t[5]))]
+            for r in recs:
+                r.pop("_code", None)
+            cells = summarise(cfg, recs, section)
+
+            long_tasks = long_limit_tasks(sec, cells, n_inst)
+            long_recs = []
+            if long_tasks:
+                print(f"  long limit: {len(long_tasks)} solves", flush=True)
+                t1 = time.perf_counter()
+                long_recs = list(pool.imap_unordered(run_long, long_tasks))
+                print(f"  long limit done in {time.perf_counter() - t1:.0f}s", flush=True)
+
         result = {
-            "experiment": "B_crossover",
+            "experiment": sec["experiment"],
+            "section": section,
+            "window": window,
+            "figure_prefix": figure_prefix(sec, window),
             "description": (
                 "gap% = (greedy - cpsat) / greedy * 100 on actual CI; "
                 "crossover = bootstrap 95% CI lower bound > 0"
             ),
             **prov,
             "finished_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            "config": {"exp_b": eb, "solver": cfg["solver"], "seeds": cfg["seeds"]},
+            "config": {section: sec, "solver": cfg["solver"], "seeds": cfg["seeds"]},
             "solver_params": SolverParams.from_config(cfg["solver"]).as_dict(),
-            "workload_defaults": J.WorkloadSpec(n_jobs=0, slack_ratio=0).as_dict(),
+            "workload_defaults": workload_defaults(sec),
             "run": {
                 "workers": args.workers,
                 "smoke": smoke,
@@ -299,6 +501,9 @@ def main() -> int:
                 "wall_times_note": f"measured with {args.workers} concurrent single-thread solves",
             },
             "cells": cells,
+            "long_limit": long_limit_summary(cfg, section, recs, long_recs)
+            if sec.get("long_limit")
+            else None,
             "instances": recs,
         }
         common.write_json(out, result)

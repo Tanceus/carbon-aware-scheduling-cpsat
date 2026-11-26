@@ -65,6 +65,77 @@ def generate_jobs(spec: WorkloadSpec, seed: int) -> tuple[Job, ...]:
     return tuple(jobs)
 
 
+@dataclass(frozen=True)
+class JobClass:
+    """One class of the job mix. Power = host kW + GPUs x kW per GPU."""
+
+    name: str
+    weight: float
+    duration_slots: tuple[int, int]
+    gpu_choices: tuple[int, ...]
+    gpu_weights: tuple[float, ...]
+    kw_per_gpu: tuple[float, float]
+    kw_host: tuple[float, float]
+
+
+# Assumed round-number classes (docs/workloads.md); not calibrated to a trace.
+DEFAULT_MIX: tuple[JobClass, ...] = (
+    JobClass("training", 0.2, (8, 32), (4, 8), (0.6, 0.4), (0.30, 0.40), (0.30, 0.60)),
+    JobClass("batch", 0.5, (2, 8), (1, 2), (0.6, 0.4), (0.20, 0.35), (0.10, 0.30)),
+    JobClass("etl", 0.3, (1, 4), (0,), (1.0,), (0.0, 0.0), (0.10, 0.30)),
+)
+
+
+@dataclass(frozen=True)
+class MixSpec:
+    """Job-class mix with two resources: GPU count and power draw (integer watts)."""
+
+    n_jobs: int
+    slack_ratio: float
+    classes: tuple[JobClass, ...] = DEFAULT_MIX
+    release_window_slots: int = 48
+    gpu_resource: str = "gpu"
+    power_resource: str = "power_w"
+
+    def as_dict(self) -> dict:
+        return asdict(self)
+
+
+def job_class(job: Job) -> str:
+    """Class name of a job made by ``generate_mix`` (``"j<i>.<class>"``)."""
+    return job.id.split(".", 1)[1] if "." in job.id else ""
+
+
+def generate_mix(spec: MixSpec, seed: int) -> tuple[Job, ...]:
+    """Jobs drawn from ``spec.classes``. Each job demands GPUs (possibly 0) and
+    its own power draw in watts, so capacity can bind on either resource."""
+    if spec.n_jobs < 0 or spec.slack_ratio < 0:
+        raise ValueError("n_jobs and slack_ratio must be >= 0")
+    r = seeds.rng(seed)
+    names = tuple(c.name for c in spec.classes)
+    weights = tuple(c.weight for c in spec.classes)
+    by_name = {c.name: c for c in spec.classes}
+    jobs = []
+    for i in range(spec.n_jobs):
+        cls = by_name[seeds.rand_choice(r, names, weights)]
+        duration = seeds.rand_int(r, *cls.duration_slots)
+        release = seeds.rand_int(r, 0, spec.release_window_slots - 1)
+        gpus = seeds.rand_choice(r, cls.gpu_choices, cls.gpu_weights)
+        kw = round(seeds.rand_uniform(r, *cls.kw_host) + gpus * seeds.rand_uniform(r, *cls.kw_per_gpu), 2)
+        slack = math.floor(spec.slack_ratio * duration + 1e-9)
+        jobs.append(
+            Job(
+                id=f"j{i}.{cls.name}",
+                release=release,
+                duration=duration,
+                deadline=release + duration + slack,
+                power_kw=kw,
+                resources={spec.gpu_resource: gpus, spec.power_resource: round(kw * 1000)},
+            )
+        )
+    return tuple(jobs)
+
+
 def required_horizon(jobs: Sequence[Job], tail_slots: int = 0) -> int:
     """Slots of CI needed: latest deadline plus ``tail_slots`` (room for late ASAP runs)."""
     return max((j.deadline for j in jobs), default=0) + tail_slots

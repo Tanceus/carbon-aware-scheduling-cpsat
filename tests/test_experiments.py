@@ -9,6 +9,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "experiments"))
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -137,3 +139,94 @@ def test_readme_states_current_test_counts(request):
     collected = {Path(str(item.path)).name for item in request.session.items}
     if not opt.keyword and not opt.markexpr and collected == {f.name for f in files}:
         assert int(m.group(2)) == len(request.session.items)
+
+
+def test_output_names_drop_the_suffix_for_the_first_window():
+    sec = {"output": "exp_b_crossover", "figure_prefix": "fig_b", "windows": ["winter", "summer"]}
+    assert XB.output_name(sec, "winter") == "exp_b_crossover"
+    assert XB.output_name(sec, "summer") == "exp_b_crossover_summer"
+    assert XB.figure_prefix(sec, "summer") == "fig_b_summer"
+
+
+def test_long_limit_selects_only_mostly_feasible_cells_of_the_named_size():
+    sec = {
+        "long_limit": {
+            "jobs": 500,
+            "feasible_share_above": 0.5,
+            "n_instances": 3,
+            "max_deterministic_time": 300.0,
+        }
+    }
+
+    def cell(n, feas, opt):
+        return {
+            "n_jobs": n,
+            "contention": "high",
+            "contention_target": 1.3,
+            "slack": "loose",
+            "slack_ratio": 3.0,
+            "n_instances": feas + opt,
+            "cpsat_status_counts": {"FEASIBLE": feas, "OPTIMAL": opt},
+        }
+
+    tasks = XB.long_limit_tasks(sec, [cell(500, 16, 14), cell(500, 15, 15), cell(250, 30, 0)], n_inst=30)
+    assert tasks == [(500, "high", 1.3, "loose", 3.0, i, 300.0) for i in range(3)]
+    assert XB.long_limit_tasks({}, [cell(500, 30, 0)], n_inst=30) == []
+
+
+def test_long_limit_summary_pairs_gaps_at_both_limits():
+    cfg = {"seeds": {"bootstrap": 1}, "exp_b": {"bootstrap_resamples": 200, "long_limit": {"jobs": 500}}}
+    recs, longs = [], []
+    for i, (c, c_long) in enumerate([(95.0, 90.0), (98.0, 98.0), (99.0, None)]):
+        rec = _rec(gap=(100.0 - c), status="FEASIBLE")
+        rec.update(key=f"500|high|loose|{i}", n_jobs=500, contention="high", slack="loose", i=i)
+        rec["greedy"]["carbon_g"] = 100.0
+        rec["cpsat"].update(carbon_g=c, objective_scaled=int(c * 1000), bound_scaled=None)
+        recs.append(rec)
+        longs.append(
+            {
+                "key": rec["key"],
+                "cpsat": {
+                    "status": "OPTIMAL" if c_long else "UNKNOWN",
+                    "carbon_g": c_long,
+                    "det_time": 1.0,
+                    "objective_scaled": None if c_long is None else int(c_long * 1000),
+                    "bound_scaled": None,
+                },
+            }
+        )
+    out = XB.long_limit_summary(cfg, "exp_b", recs, longs)
+    (cell,) = out["cells"]
+    assert cell["n_instances"] == 3 and cell["n_paired"] == 2
+    assert cell["objective_improved"] == 1
+    assert cell["gap_pct"]["mean"] == pytest.approx((5.0 + 2.0) / 2)
+    assert cell["gap_pct_long"]["mean"] == pytest.approx((10.0 + 2.0) / 2)
+    assert cell["gap_change_pp"]["mean"] == pytest.approx(2.5)
+    assert cell["status_long_counts"] == {"OPTIMAL": 2, "UNKNOWN": 1}
+
+
+def test_sensitivity_rescale_keeps_the_mean_and_shrinks_the_spread():
+    import math
+
+    import exp_sensitivity as XE
+
+    vals = (100.0, 200.0, 300.0, float("nan"))
+    assert XE.rescale(vals, 200.0, 1.0)[:3] == vals[:3]
+    half = XE.rescale(vals, 200.0, 0.5)
+    assert half[:3] == (150.0, 200.0, 250.0) and math.isnan(half[3])
+
+
+def test_wiesner_facts_compare_within_capacity_schedules_with_cpsat():
+    def r(cv, w, c):
+        return {"cpsat": {"carbon_g": c}, "wiesner_ni": {"capacity_violations": cv, "carbon_g": w}}
+
+    res = {
+        "instances": [
+            r(0, 10.0, 10.0),
+            r(0, 9.0, 10.0),
+            r(0, 11.0, 10.0),
+            r(2, 5.0, 10.0),
+            {"cpsat": {"carbon_g": None}, "wiesner_ni": {"capacity_violations": 0, "carbon_g": 1.0}},
+        ]
+    }
+    assert S.wiesner_facts(res) == {"within": 3, "equal": 1, "lower": 1, "higher": 1}

@@ -65,3 +65,29 @@ or greedy, which cannot start a job after its latest start.
   valid for the whole horizon.
 * Experiment C reuses Experiment A's instances at slack 1.0 unchanged; each
   random-start baseline draw has its own derived seed.
+
+## Experiment D: job mix with two resources (`MixSpec`)
+
+Experiment D replaces the single job type with three job classes and adds
+power as a second capacity-limited resource. **The classes and every range
+below are assumed round numbers**, chosen so that long, GPU-heavy training
+jobs, mid-sized batch jobs and short CPU-only ETL jobs share one cluster. They
+are not calibrated to a trace or to a specific accelerator.
+
+| Class | Share of jobs | Duration | GPUs per job | Power draw |
+|---|---|---|---|---|
+| training | 0.2 | 8 to 32 slots (4 h to 16 h) | 4 or 8 (probability 0.6, 0.4) | host 0.30-0.60 kW + 0.30-0.40 kW per GPU |
+| batch | 0.5 | 2 to 8 slots (1 h to 4 h) | 1 or 2 (probability 0.6, 0.4) | host 0.10-0.30 kW + 0.20-0.35 kW per GPU |
+| ETL | 0.3 | 1 to 4 slots (0.5 h to 2 h) | 0 (CPU only) | host 0.10-0.30 kW |
+
+All ranges are uniform. Power is rounded to 0.01 kW. Releases are uniform
+over the first 24 h, and slack is set as above.
+
+**Two resources.** Every job demands `gpu` (an integer count, 0 for ETL) and
+`power_w` (its power draw in whole watts). The target contention sets the
+capacity of **each** resource the same way as before: `ceil(peak / contention)`
+of that resource's all-at-release peak, never below the largest single-job
+demand. CP-SAT enforces both with one `AddCumulative` each (plus the redundant
+time-indexed rows); greedy and ASAP check both before placing a job.
+
+Job ids are `j<i>.<class>`, so results can be broken down by class.
