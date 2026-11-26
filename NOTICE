@@ -12,7 +12,7 @@ published by the National Energy System Operator (NESO), and used under the
 Creative Commons Attribution 4.0 International licence (CC BY 4.0,
 https://creativecommons.org/licenses/by/4.0/).
 
-Attribution: <FILL>
+Attribution: Contains carbon intensity data from the National Energy System Operator (NESO), Carbon Intensity API (carbonintensity.org.uk), licensed under CC BY 4.0.
 
 Changes made: national half-hourly values were downloaded for two 90-day
 windows (see DATASETS.md). Values are kept as returned; one summer day whose

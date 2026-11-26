@@ -8,8 +8,8 @@ This study uses **one** data source. No other data is used.
 | Publisher | National Energy System Operator (NESO) |
 | URL | https://api.carbonintensity.org.uk/ (endpoint `/intensity/{from}/{to}`) |
 | Licence | CC BY 4.0 |
-| Attribution line | <FILL> |
-| Licence confirmed by human | NO |
+| Attribution line | Contains carbon intensity data from the National Energy System Operator (NESO), Carbon Intensity API (carbonintensity.org.uk), licensed under CC BY 4.0. |
+| Licence confirmed by human | YES |
 
 ## Fields used
 
