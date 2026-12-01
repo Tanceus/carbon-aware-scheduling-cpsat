@@ -68,7 +68,7 @@ Figures: `results/fig_b_gap_heatmap.pdf`, `results/fig_b_runtime.pdf`,
 | med (1) | med (0.9) | 0.24 [0.00, 0.73] | 0.68 [0.28, 1.14] n=28 | 1.35 [0.81, 2.06] n=29 | 1.94 [1.39, 2.49] n=22 | 1.81 [1.15, 2.46] n=20 |
 | med (1) | high (1.3) | 1.63 [0.31, 3.42] n=24 | 1.71 [1.16, 2.37] n=18 | 2.10 [1.12, 3.63] n=5 | n/a n=0 | 5.41 [2.80, 7.61] n=3 |
 
-Tight slack (0.25): largest cell mean 0.34 %. Crossover cells (CI lower bound > 0) by minimum paired instances: n >= 2: 23 of 45; n >= 10: 21 of 45. Negative gaps: 0 of 1087 paired instances. Greedy left jobs unscheduled in 135 instances where CP-SAT found a complete schedule; 128 instances have no deadline-respecting schedule (proven). CP-SAT hit its time limit in 137 of 1350 solves, at most 0.62 % above its proven bound.
+Tight slack (0.25): largest cell mean 0.34 %. Crossover cells (CI lower bound > 0) by minimum paired instances: n >= 2: 23 of 45; n >= 10: 21 of 45. Negative gaps: 0 of 1087 paired instances. Greedy left jobs unscheduled in 135 instances where CP-SAT found a complete schedule; 128 instances have no deadline-respecting schedule (proven). CP-SAT hit its time limit in 137 of 1350 solves; relative gap between incumbent and proven bound, (incumbent - bound) / incumbent, at most 0.62 %.
 
 Crossover cells, with the status of the CP-SAT solves behind each gap. Gaps use CP-SAT's best schedule found. Where CP-SAT hit its time limit (FEASIBLE), the reported gap is a lower bound.
 

@@ -94,7 +94,7 @@ Gaps use CP-SAT's best schedule found. Where CP-SAT hit its time limit (FEASIBLE
 
 Paired instances: 1087; negative gaps: 0.
 Greedy incomplete where CP-SAT found a complete schedule: 135 instances.
-CP-SAT status over 1350 solves: FEASIBLE 137, INFEASIBLE 128, OPTIMAL 1085; largest FEASIBLE incumbent above its proven bound: 0.62 %.
+CP-SAT status over 1350 solves: FEASIBLE 137, INFEASIBLE 128, OPTIMAL 1085; largest relative gap between a FEASIBLE incumbent and its proven bound, (incumbent - bound) / incumbent: 0.62 %.
 
 ### Wiesner-style shifting (re-implemented; ignores capacity, as in the paper)
 
@@ -215,7 +215,7 @@ Code fingerprint: `0879769d503abb4abc1bff8bc6feba7467afbf0fc5b3ac9da3b1a4c6da226
 
 summer: Crossover cells (CI lower bound > 0) by minimum paired instances: n >= 2: 22 of 45; n >= 10: 21 of 45.
 summer: paired instances 1088; negative gaps 0; greedy incomplete where CP-SAT found a complete schedule: 134 instances; 128 instances proven infeasible.
-summer: CP-SAT status over 1350 solves: FEASIBLE 144, INFEASIBLE 128, OPTIMAL 1078; largest FEASIBLE incumbent above its proven bound: 0.27 %.
+summer: CP-SAT status over 1350 solves: FEASIBLE 144, INFEASIBLE 128, OPTIMAL 1078; largest relative gap between a FEASIBLE incumbent and its proven bound, (incumbent - bound) / incumbent: 0.27 %.
 
 ### Wiesner-style shifting (re-implemented; ignores capacity, as in the paper)
 
@@ -505,7 +505,7 @@ Gaps use CP-SAT's best schedule found. Where CP-SAT hit its time limit (FEASIBLE
 
 Paired instances: 399; negative gaps: 16.
 Greedy incomplete where CP-SAT found a complete schedule: 81 instances.
-CP-SAT status over 480 solves: FEASIBLE 208, OPTIMAL 272; largest FEASIBLE incumbent above its proven bound: 28.74 %.
+CP-SAT status over 480 solves: FEASIBLE 208, OPTIMAL 272; largest relative gap between a FEASIBLE incumbent and its proven bound, (incumbent - bound) / incumbent: 28.74 %.
 
 ### Wiesner-style shifting (re-implemented; ignores capacity, as in the paper)
 

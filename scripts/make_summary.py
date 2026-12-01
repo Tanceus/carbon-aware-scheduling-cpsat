@@ -100,6 +100,11 @@ FEASIBLE_NOTE = (
     "Gaps use CP-SAT's best schedule found. "
     "Where CP-SAT hit its time limit (FEASIBLE), the reported gap is a lower bound."
 )
+# feasible_max_rel_gap is (incumbent - bound) / incumbent, CP-SAT's relative gap. It is not how far
+# the incumbent lies above the bound, (incumbent - bound) / bound, which is larger.
+REL_GAP_TEXT = (
+    "largest relative gap between a FEASIBLE incumbent and its proven bound, (incumbent - bound) / incumbent"
+)
 
 
 def cell_label(c: dict) -> str:
@@ -191,7 +196,7 @@ def exp_b_section(res: dict, heading: str = "## Experiment B: CP-SAT vs greedy c
         f"Greedy incomplete where CP-SAT found a complete schedule: {f['greedy_fail_cpsat_ok']} instances.",
         f"CP-SAT status over {f['n_instances']} solves: "
         + ", ".join(f"{k} {v}" for k, v in f["status"].items())
-        + f"; largest FEASIBLE incumbent above its proven bound: {fmt(f['feasible_max_rel_gap'], 2)} %.",
+        + f"; {REL_GAP_TEXT}: {fmt(f['feasible_max_rel_gap'], 2)} %.",
         "",
         *wiesner_lines(res),
         *long_limit_lines(res),
@@ -346,7 +351,7 @@ def season_lines(bw: dict, bs: dict) -> list[str]:
         f"{f['proven_infeasible']} instances proven infeasible.",
         f"{w2}: CP-SAT status over {f['n_instances']} solves: "
         + ", ".join(f"{k} {v}" for k, v in f["status"].items())
-        + f"; largest FEASIBLE incumbent above its proven bound: {fmt(f['feasible_max_rel_gap'], 2)} %.",
+        + f"; {REL_GAP_TEXT}: {fmt(f['feasible_max_rel_gap'], 2)} %.",
         "",
         *wiesner_lines(bs),
         *long_limit_lines(bs),
@@ -885,7 +890,8 @@ def readme_block(
             f"Greedy left jobs unscheduled in {f['greedy_fail_cpsat_ok']} instances where CP-SAT found a "
             f"complete schedule; {f['proven_infeasible']} instances have no deadline-respecting schedule "
             f"(proven). CP-SAT hit its time limit in {f['status'].get('FEASIBLE', 0)} of {f['n_instances']} "
-            f"solves, at most {fmt(f['feasible_max_rel_gap'])} % above its proven bound.",
+            f"solves; relative gap between incumbent and proven bound, (incumbent - bound) / incumbent, "
+            f"at most {fmt(f['feasible_max_rel_gap'])} %.",
             "",
             "Crossover cells, with the status of the CP-SAT solves behind each gap. " + FEASIBLE_NOTE,
             "",
