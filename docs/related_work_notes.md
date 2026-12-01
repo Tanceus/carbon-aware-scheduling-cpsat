@@ -132,5 +132,7 @@ CarbonScaler's proof). Our question starts where they stop: many fixed-size,
 non-preemptive jobs sharing a capacity limit. There, greedy is no longer
 optimal, and we measure when an exact CP-SAT scheduler helps: only when
 capacity is contended and jobs have slack; about zero otherwise; and never
-worse than greedy (a property of the exact method, confirmed in every paired
-instance).
+worse than greedy when CP-SAT proves optimality (confirmed in every paired
+instance of Experiment B, both seasons). At larger scale with the job mix and
+two resources (Experiment D), time-limited CP-SAT schedules were sometimes
+worse than greedy; see `results/SUMMARY.md`.

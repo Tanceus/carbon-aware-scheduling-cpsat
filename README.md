@@ -1,6 +1,6 @@
 # carbon-aware-scheduling-cpsat
 
-Status: research code, version 0.1.1. **Paper: in preparation, not submitted.**
+Status: research code, version 0.2.0. **Paper: in preparation, not submitted.**
 
 ## 1. Problem
 
@@ -112,6 +112,39 @@ Greedy failed, CP-SAT complete: % of the N instances per cell where CP-SAT place
 | loose (3) | med (0.9) | 0.00 (0/30) | 0.00 (0/30) | 0.00 (0/30) | 0.00 (0/30) | 0.00 (0/30) |
 | loose (3) | high (1.3) | 0.00 (0/30) | 0.00 (0/30) | 3.33 (1/30) | 3.33 (1/30) | 0.00 (0/30) |
 
+**Experiment B on the summer window (same jobs).** Window `summer` 2026-06-01T00:00Z to 2026-08-30T00:00Z (end exclusive, 89 of 90 days used), SHA-256 `556744bb1cb4616e7be09c720e253016f2d9929037c1affbeea5ca14c4b1604a`; same layout as above:
+
+| slack | contention | 4 jobs | 25 jobs | 100 jobs | 250 jobs | 500 jobs |
+|---|---|---|---|---|---|---|
+| loose (3) | low (0.5) | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.59 [0.20, 1.04] | 3.54 [2.28, 4.87] | 2.71 [1.86, 3.71] |
+| loose (3) | med (0.9) | 1.17 [0.16, 2.56] | 3.94 [2.55, 5.65] | 6.01 [4.69, 7.48] | 5.96 [5.13, 6.81] | 6.14 [5.17, 7.17] |
+| loose (3) | high (1.3) | 5.97 [2.99, 9.47] | 7.26 [5.70, 8.91] | 7.68 [6.32, 9.17] | 6.74 [5.88, 7.60] | 6.87 [5.72, 8.21] |
+| med (1) | low (0.5) | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| med (1) | med (0.9) | 0.59 [0.00, 1.68] n=28 | 1.60 [0.66, 2.84] n=29 | 2.27 [1.40, 3.28] n=28 | 2.40 [1.75, 3.11] n=23 | 2.19 [1.23, 3.24] n=18 |
+| med (1) | high (1.3) | 2.80 [0.65, 5.79] n=23 | 4.47 [2.41, 6.88] n=19 | 3.15 [1.42, 5.16] n=7 | 3.24 (n<2) n=1 | 2.06 (n<2) n=1 |
+
+summer: Crossover cells (CI lower bound > 0) by minimum paired instances: n >= 2: 22 of 45; n >= 10: 21 of 45. Negative gaps: 0 of 1088 paired instances. Greedy left jobs unscheduled in 134 instances where CP-SAT found a complete schedule. CP-SAT hit its time limit in 144 of 1350 solves.
+
+**Experiment B: longer time limit.** In 500-job cells where more than 50 % of CP-SAT solves stopped at the deterministic limit (30), the first 10 instances were solved again with a limit of 300; gap on the instances paired at both limits, % [bootstrap 95% CI]:
+
+| window | cell | status at longer limit | paired | gap, standard limit | gap, longer limit | change, pp |
+|---|---|---|---|---|---|---|
+| winter | 500 jobs, high, loose | FEASIBLE 5, OPTIMAL 5 | 10 | 5.26 [3.46, 7.69] | 5.27 [3.49, 7.72] | 0.01 [0.01, 0.02] |
+| winter | 500 jobs, high, med | FEASIBLE 6, OPTIMAL 4 | 1 | 2.80 (n<2) | 2.80 (n<2) | 0.00 (n<2) |
+| summer | 500 jobs, high, loose | FEASIBLE 5, OPTIMAL 5 | 10 | 7.51 [4.93, 10.65] | 7.53 [4.94, 10.66] | 0.02 [0.01, 0.03] |
+| summer | 500 jobs, high, med | FEASIBLE 3, OPTIMAL 7 | 0 | n/a | n/a | n/a |
+
+**Experiment B: Wiesner-style baseline** (re-implemented from the paper; each job shifted on its own, capacity ignored as in the paper). Instances whose schedule exceeds capacity in some slot, and mean carbon vs CP-SAT, % (negative = less carbon than CP-SAT, reached only by exceeding capacity or splitting jobs), over all cells of each contention level:
+
+| window | contention | non-interrupting: over capacity | non-interrupting: carbon vs CP-SAT, % | interrupting: over capacity | interrupting: carbon vs CP-SAT, % |
+|---|---|---|---|---|---|
+| winter | low (0.5) | 48 of 450 (10.67 %) | -0.07 | 67 of 450 (14.89 %) | -1.32 |
+| winter | med (0.9) | 232 of 450 (51.56 %) | -1.09 | 279 of 450 (62.00 %) | -2.32 |
+| winter | high (1.3) | 419 of 450 (93.11 %) | -4.98 | 424 of 450 (94.22 %) | -6.41 |
+| summer | low (0.5) | 54 of 450 (12.00 %) | -0.13 | 66 of 450 (14.67 %) | -1.55 |
+| summer | med (0.9) | 238 of 450 (52.89 %) | -1.87 | 275 of 450 (61.11 %) | -3.26 |
+| summer | high (1.3) | 412 of 450 (91.56 %) | -6.86 | 420 of 450 (93.33 %) | -8.46 |
+
 **Experiment A: savings vs ASAP** (25 jobs, contention 0.9, N = 30 per cell; scheduled on the CI shown, scored on actual CI), % [bootstrap 95% CI]:
 
 | window | CI used | slack 1: CP-SAT | slack 1: greedy | slack 3: CP-SAT | slack 3: greedy |
@@ -125,6 +158,19 @@ Greedy failed, CP-SAT complete: % of the N instances per cell where CP-SAT place
 
 Data: `winter` 2025-12-01T00:00Z to 2026-03-01T00:00Z (end exclusive, 90 of 90 days used), SHA-256 `519883800db8ddee268737b4c0f8e59db59b0f87c2766b8644d34c119c7e0fae`; `summer` 2026-06-01T00:00Z to 2026-08-30T00:00Z (end exclusive, 89 of 90 days used), SHA-256 `556744bb1cb4616e7be09c720e253016f2d9929037c1affbeea5ca14c4b1604a`. Negative-savings instances across all Experiment A cells: 103 (listed in results/SUMMARY.md). ASAP met every deadline in all 420 Experiment A instances, so the savings are measured against a valid schedule and no deadline-respecting ASAP variant is needed.
 
+Wiesner-style strategies on the same instances (capacity ignored, as in their paper), savings vs ASAP, % [bootstrap 95% CI]:
+
+| window | CI used | slack 1: wiesner_ni | slack 1: wiesner_int | slack 3: wiesner_ni | slack 3: wiesner_int |
+|---|---|---|---|---|---|
+| winter | oracle | 9.83 [8.15, 11.59] | 11.06 [9.27, 12.91] | 23.12 [18.84, 27.51] | 24.27 [20.01, 28.60] |
+| winter | forecast | 9.00 [7.31, 10.84] | 9.69 [7.97, 11.53] | 21.36 [17.10, 25.75] | 22.02 [17.95, 26.34] |
+| winter | persistence | 5.31 [3.20, 7.34] | 6.10 [3.96, 8.13] | 11.00 [6.08, 16.00] | 11.24 [6.74, 16.05] |
+| summer | oracle | 14.92 [12.42, 17.52] | 16.13 [13.75, 18.71] | 29.26 [25.31, 33.31] | 30.38 [26.46, 34.34] |
+| summer | forecast | 13.96 [11.47, 16.71] | 14.44 [12.07, 17.00] | 28.10 [24.21, 32.10] | 28.38 [24.56, 32.33] |
+| summer | persistence | 13.15 [10.59, 15.90] | 13.67 [11.21, 16.37] | 23.88 [18.26, 29.19] | 24.69 [19.43, 29.66] |
+
+Schedules over capacity in some slot, all Experiment A cells: wiesner_ni 569 of 1260; wiesner_int 683 of 1260.
+
 **Experiment C: the counterfactual matters.** CP-SAT savings at slack 1 against three carbon-unaware baselines, % [bootstrap 95% CI]:
 
 | window | CI used | vs asap | vs random_start | vs latest_start |
@@ -137,6 +183,57 @@ Data: `winter` 2025-12-01T00:00Z to 2026-03-01T00:00Z (end exclusive, 90 of 90 d
 | summer | persistence | 12.76 [10.29, 15.54] | 12.15 [10.94, 13.41] | 11.16 [9.52, 12.77] |
 
 ASAP met every deadline in all 60 Experiment C instances, so the savings are measured against a valid schedule and no deadline-respecting ASAP variant is needed.
+
+**Experiment D: scale with a job mix and two resources (GPU count + power).** Window `winter` 2025-12-01T00:00Z to 2026-03-01T00:00Z (end exclusive, 90 of 90 days used), SHA-256 `519883800db8ddee268737b4c0f8e59db59b0f87c2766b8644d34c119c7e0fae`; oracle CI; N = 30 instances per cell. Job mix (assumed, docs/workloads.md): training (share 0.2, 8-32 slots, GPUs 4/8, host 0.3-0.6 kW + 0.3-0.4 kW per GPU); batch (share 0.5, 2-8 slots, GPUs 1/2, host 0.1-0.3 kW + 0.2-0.35 kW per GPU); etl (share 0.3, 1-4 slots, GPUs 0, host 0.1-0.3 kW + 0-0 kW per GPU). Resources: `gpu` (count) and `power_w` (watts); contention sets the capacity of each.
+
+Mean carbon gap of greedy over CP-SAT, % [bootstrap 95% CI] (n = paired instances if below N):
+
+| slack | contention | 25 jobs | 100 jobs | 250 jobs | 500 jobs |
+|---|---|---|---|---|---|
+| loose (3) | med (0.9) | 3.74 [2.01, 5.83] | 2.33 [1.25, 3.55] | 0.42 [-0.07, 0.90] | 1.49 [0.29, 2.81] |
+| loose (3) | high (1.3) | 5.11 [3.10, 7.61] | 4.54 [2.37, 6.98] | 2.98 [1.48, 4.82] | 2.79 [1.78, 3.78] |
+| med (1) | med (0.9) | 1.84 [0.74, 3.13] | 1.14 [0.44, 1.98] n=28 | 1.92 [0.73, 3.42] n=28 | 1.01 [0.49, 1.62] n=25 |
+| med (1) | high (1.3) | 6.04 [2.98, 9.72] n=19 | 4.52 [2.14, 7.44] n=18 | 3.31 [1.13, 5.61] n=6 | 4.69 [2.23, 7.47] n=5 |
+
+Crossover cells (CI lower bound > 0) by minimum paired instances: n >= 2: 15 of 16; n >= 10: 13 of 16. Negative gaps: 16 of 399 paired instances. Greedy left jobs unscheduled in 81 instances where CP-SAT found a complete schedule. CP-SAT status by job count: 25 jobs: OPTIMAL 120; 100 jobs: FEASIBLE 43, OPTIMAL 77; 250 jobs: FEASIBLE 73, OPTIMAL 47; 500 jobs: FEASIBLE 92, OPTIMAL 28. Gaps use CP-SAT's best schedule found. Where CP-SAT hit its time limit (FEASIBLE), the reported gap is a lower bound.
+
+**Experiment D: longer time limit.** In 500-job cells where more than 50 % of CP-SAT solves stopped at the deterministic limit (30), the first 10 instances were solved again with a limit of 300; gap on the instances paired at both limits, % [bootstrap 95% CI]:
+
+| window | cell | status at longer limit | paired | gap, standard limit | gap, longer limit | change, pp |
+|---|---|---|---|---|---|---|
+| winter | 500 jobs, high, loose | FEASIBLE 10 | 10 | 2.67 [1.40, 4.07] | 3.13 [1.85, 4.63] | 0.46 [0.25, 0.69] |
+| winter | 500 jobs, high, med | FEASIBLE 10 | 1 | 9.60 (n<2) | 9.95 (n<2) | 0.35 (n<2) |
+| winter | 500 jobs, med, loose | FEASIBLE 3, OPTIMAL 7 | 10 | 2.16 [0.55, 4.55] | 2.35 [0.58, 5.05] | 0.19 [0.02, 0.49] |
+| winter | 500 jobs, med, med | FEASIBLE 5, OPTIMAL 5 | 7 | 0.57 [0.22, 0.95] | 0.59 [0.23, 1.00] | 0.02 [0.00, 0.05] |
+
+**Experiment D: Wiesner-style baseline** (re-implemented from the paper; each job shifted on its own, capacity ignored as in the paper). Instances whose schedule exceeds capacity in some slot, and mean carbon vs CP-SAT, % (negative = less carbon than CP-SAT, reached only by exceeding capacity or splitting jobs), over all cells of each contention level:
+
+| window | contention | non-interrupting: over capacity | non-interrupting: carbon vs CP-SAT, % | interrupting: over capacity | interrupting: carbon vs CP-SAT, % |
+|---|---|---|---|---|---|
+| winter | med (0.9) | 152 of 240 (63.33 %) | -1.54 | 205 of 240 (85.42 %) | -6.18 |
+| winter | high (1.3) | 223 of 240 (92.92 %) | -5.25 | 236 of 240 (98.33 %) | -9.73 |
+
+**Experiment E: greener-grid sensitivity. Stylized sensitivity, not a forecast.** Each window's CI is rescaled around its window mean, ci' = mean + factor x (ci - mean): the mean is kept and the variation shrinks (25 jobs, oracle CI, N = 30 per cell). CP-SAT savings vs ASAP, % [bootstrap 95% CI] (cells where ASAP met every deadline):
+
+| window | contention | slack | factor 1 | factor 0.75 | factor 0.5 | factor 0.25 |
+|---|---|---|---|---|---|---|
+| winter | med (0.9) | med (1) | 10.75 [8.42, 13.17] | 7.88 [6.18, 9.68] | 5.19 [4.05, 6.40] | 2.59 [2.00, 3.18] |
+| winter | med (0.9) | loose (3) | 21.37 [17.42, 25.57] | 15.76 [12.78, 19.06] | 10.46 [8.40, 12.72] | 5.26 [4.19, 6.52] |
+| summer | med (0.9) | med (1) | 11.80 [9.58, 14.26] | 8.64 [6.99, 10.40] | 5.71 [4.61, 6.88] | 2.85 [2.29, 3.45] |
+| summer | med (0.9) | loose (3) | 26.15 [21.91, 30.63] | 19.35 [16.07, 22.81] | 12.90 [10.52, 15.35] | 6.51 [5.26, 7.82] |
+
+Gap of greedy over CP-SAT, % [bootstrap 95% CI]:
+
+| window | contention | slack | factor 1 | factor 0.75 | factor 0.5 | factor 0.25 |
+|---|---|---|---|---|---|---|
+| winter | med (0.9) | med (1) | 0.52 [0.17, 0.96] | 0.35 [0.11, 0.64] | 0.21 [0.07, 0.39] | 0.10 [0.03, 0.18] |
+| winter | med (0.9) | loose (3) | 3.54 [2.14, 5.11] | 2.46 [1.47, 3.59] | 1.54 [0.92, 2.26] | 0.74 [0.44, 1.07] |
+| winter | high (1.3) | med (1) | 1.96 [0.81, 3.24] | 1.37 [0.57, 2.28] | 0.86 [0.36, 1.45] | 0.41 [0.17, 0.69] |
+| winter | high (1.3) | loose (3) | 5.98 [4.41, 7.70] | 4.27 [3.12, 5.55] | 2.76 [1.99, 3.63] | 1.35 [0.96, 1.80] |
+| summer | med (0.9) | med (1) | 1.42 [0.61, 2.37] | 0.98 [0.42, 1.65] | 0.61 [0.27, 1.04] | 0.29 [0.12, 0.51] |
+| summer | med (0.9) | loose (3) | 4.79 [3.30, 6.37] | 3.26 [2.23, 4.38] | 2.04 [1.39, 2.74] | 0.96 [0.65, 1.31] |
+| summer | high (1.3) | med (1) | 2.07 [0.98, 3.31] | 1.58 [0.74, 2.56] | 0.94 [0.45, 1.50] | 0.47 [0.22, 0.77] |
+| summer | high (1.3) | loose (3) | 8.17 [6.24, 10.32] | 5.73 [4.34, 7.29] | 3.60 [2.69, 4.62] | 1.71 [1.28, 2.20] |
 
 <!-- RESULTS:END -->
 
@@ -188,9 +285,10 @@ used here: compare its SHA-256 with `DATASETS.md`.
 - **Forecast-mode results** use the forecast exactly as returned by the API and a 24-hour persistence forecast; no other forecaster was tried.
 - **Null and weak findings.** With tight slack, or when capacity does not bind, CP-SAT and greedy give the same or practically the same carbon (Experiment B). Persistence forecasts in winter give the weakest savings, with confidence intervals that reach zero at the largest slack and individual instances that emit more than ASAP (Experiment A). Some tight-slack Experiment B cells clear the crossover rule with mean gaps far below any practical significance (see the crossover table above).
 - **Time-limited solves.** In the larger cells under medium or high contention, many CP-SAT solves stop at the deterministic time limit with a feasible, not proven optimal, schedule. Where CP-SAT hit its time limit (FEASIBLE), the reported gap is a lower bound. The OPTIMAL and FEASIBLE counts behind every crossover cell are listed in the results above.
+- **"Never worse than greedy" holds only where CP-SAT proves optimality.** In Experiment B (one resource) no paired instance had CP-SAT above greedy in either season. In Experiment D (job mix, two resources) most larger solves stop at the time limit, some far above their proven bound, and in some of those time-limited instances CP-SAT's schedule emitted more than greedy's (negative gaps, counted in the results above). A tenfold longer limit on a subset left most of those cells unproven and moved the gap only slightly.
 - **Selection in some cells.** Where greedy fails to place every job, those instances have no gap value; the gap in those cells uses the remaining instances only and is shown with its smaller n.
 - **Wiesner-style baseline.** A re-implementation from the paper text, not the authors' code. It ignores capacity as the paper does, so its lower carbon under contention comes from exceeding capacity (and, when interrupting, from splitting jobs with no checkpoint cost); it is a reference point, not a feasible schedule.
-- **Greener-grid sensitivity is stylized, not a forecast.** Experiment E rescales one observed trace around its mean. A real greener grid would also change the mean and the daily shape. Because the rescaling is affine, it cannot change which schedule is cheapest; it only changes how much is saved.
+- **Greener-grid sensitivity is stylized, not a forecast.** Experiment E rescales one observed trace around its mean. A real greener grid would also change the mean and the daily shape. Because the rescaling is affine, it can change which schedule is cheapest only through cost rounding and ties; most CP-SAT and greedy schedules are identical across factors (counts in `results/SUMMARY.md`), and the change is mainly in how much is saved.
 - **Runtime** is single-thread CP-SAT only; wall times were measured with several solves running at once (the worker count is recorded in each results file) and depend on the machine.
 
 ## 7. Related work
@@ -215,7 +313,7 @@ repository" button), or:
 @software{nalawade_carbon_aware_scheduling_cpsat,
   author  = {Nalawade, Tanishq},
   title   = {carbon-aware-scheduling-cpsat: CP-SAT vs greedy carbon-aware scheduling on GB grid data},
-  version = {0.1.1},
+  version = {0.2.0},
   year    = {2026},
   note    = {Paper in preparation, not submitted}
 }

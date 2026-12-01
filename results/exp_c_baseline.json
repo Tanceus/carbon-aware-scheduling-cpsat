@@ -1,7 +1,7 @@
 {
  "experiment": "C_baseline",
  "description": "savings % = (baseline - CP-SAT) / baseline * 100 on actual CI, for three capacity-aware counterfactual baselines; same instances as exp_a at exp_c.slack",
- "created_utc": "2026-11-25T22:13:23Z",
+ "created_utc": "2026-11-26T11:47:22Z",
  "datasets": [
   {
    "name": "NESO GB Carbon Intensity API, national half-hourly",
@@ -36,13 +36,13 @@
   "requests": "2.34.2"
  },
  "git": {
-  "commit": "c4fa556f80e730162c23659452980ad885389fca",
+  "commit": "eef8105ed2766e809e07a9bbae055f4e4667e271",
   "dirty": false,
   "dirty_scope": "tracked and untracked files outside results/",
   "note": null,
-  "code_sha256": "ebce71f533add9253dd2eb55ff18634e29b95d2c1d024a9ef7c8d09589d12258"
+  "code_sha256": "0879769d503abb4abc1bff8bc6feba7467afbf0fc5b3ac9da3b1a4c6da22678d"
  },
- "finished_utc": "2026-11-25T22:13:40Z",
+ "finished_utc": "2026-11-26T11:47:34Z",
  "config": {
   "exp_a": {
    "windows": [
@@ -56,7 +56,9 @@
    ],
    "methods": [
     "cpsat",
-    "greedy"
+    "greedy",
+    "wiesner_ni",
+    "wiesner_int"
    ],
    "n_instances": 30,
    "n_jobs": 25,
