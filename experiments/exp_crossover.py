@@ -36,6 +36,11 @@ Design (all settings in experiments/config.yaml):
   ones, is in the JSON with its CP-SAT status.
 * Per-instance results are appended to results/tmp/<output>_partial.jsonl so an
   interrupted run resumes where it stopped (only if the code fingerprint matches).
+* Warm start (``--warm-start``): CP-SAT gets greedy's schedule as a complete
+  hint whenever greedy placed every job (cpsat.py, ``hint``); everything else
+  (instances, seeds, limits, long-limit rule) is unchanged. Output and figures
+  get the suffix ``_warm``. Each hinted solve records the hint's objective, the
+  first solution's objective, and whether the incumbent is at most the hint.
 """
 
 from __future__ import annotations
@@ -63,20 +68,31 @@ WIESNER = ("wiesner_ni", "wiesner_int")
 _STATE: dict = {}
 
 
-def output_name(sec: dict, window: str) -> str:
+WARM_SUFFIX = "_warm"
+
+
+def output_name(sec: dict, window: str, warm: bool = False) -> str:
     """File stem for a section and window: no suffix for the section's first window."""
-    return sec["output"] if window == sec["windows"][0] else f"{sec['output']}_{window}"
+    stem = sec["output"] if window == sec["windows"][0] else f"{sec['output']}_{window}"
+    return stem + (WARM_SUFFIX if warm else "")
 
 
-def figure_prefix(sec: dict, window: str) -> str:
-    return sec["figure_prefix"] if window == sec["windows"][0] else f"{sec['figure_prefix']}_{window}"
+def figure_prefix(sec: dict, window: str, warm: bool = False) -> str:
+    prefix = sec["figure_prefix"] if window == sec["windows"][0] else f"{sec['figure_prefix']}_{window}"
+    return prefix + (WARM_SUFFIX if warm else "")
 
 
-def _init_worker(cfg: dict, section: str, window: str) -> None:
+def _init_worker(cfg: dict, section: str, window: str, warm: bool = False) -> None:
     _STATE["cfg"] = cfg
     _STATE["section"] = section
     _STATE["series"] = common.load_window(cfg, window)
     _STATE["params"] = SolverParams.from_config(cfg["solver"])
+    _STATE["warm"] = warm
+
+
+def greedy_hint(g_sched) -> dict[str, int] | None:
+    """Warm-start hint: greedy's starts, only when greedy placed every job."""
+    return dict(g_sched.starts) if g_sched.is_complete else None
 
 
 def task_key(t: tuple) -> str:
@@ -130,7 +146,7 @@ def build_instance(cfg: dict, section: str, series, n: int, c_val: float, s_val:
 
 def _cpsat_record(res, ci_actual) -> dict:
     c_sched = res.schedule
-    return {
+    rec = {
         "status": res.status,
         "wall_s": res.wall_time_s,
         "solve_wall_s": res.solve_wall_time_s,
@@ -142,6 +158,11 @@ def _cpsat_record(res, ci_actual) -> dict:
         "capacity_violations": M.capacity_violations(c_sched),
         "carbon_g": M.carbon_g(c_sched, ci_actual) if c_sched.is_complete else None,
     }
+    if res.hint_objective_scaled is not None:  # warm start only; cold records are unchanged
+        rec["hint_objective_scaled"] = res.hint_objective_scaled
+        rec["first_solution_objective_scaled"] = res.first_solution_objective_scaled
+        rec["incumbent_le_hint"] = res.incumbent_le_hint
+    return rec
 
 
 def run_instance(task: tuple) -> dict:
@@ -171,7 +192,8 @@ def run_instance(task: tuple) -> dict:
         if name == "greedy":
             g_sched = sched
 
-    res = cpsat.solve(inst, params)
+    hint = greedy_hint(g_sched) if _STATE.get("warm") else None
+    res = cpsat.solve(inst, params) if hint is None else cpsat.solve(inst, params, hint=hint)
     rec["cpsat"] = _cpsat_record(res, ci_actual)
     if g_sched.is_complete and res.schedule.is_complete:
         g, c = rec["greedy"]["carbon_g"], rec["cpsat"]["carbon_g"]
@@ -199,7 +221,9 @@ def run_long(task: tuple) -> dict:
     cfg, section, series = _STATE["cfg"], _STATE["section"], _STATE["series"]
     params = replace(_STATE["params"], max_deterministic_time=float(det_limit))
     inst, ci_actual, _ = build_instance(cfg, section, series, n, c_val, s_val, i)
-    return {"key": task_key(task), "cpsat": _cpsat_record(cpsat.solve(inst, params), ci_actual)}
+    hint = greedy_hint(greedy.schedule(inst)) if _STATE.get("warm") else None
+    res = cpsat.solve(inst, params) if hint is None else cpsat.solve(inst, params, hint=hint)
+    return {"key": task_key(task), "cpsat": _cpsat_record(res, ci_actual)}
 
 
 def _status_counts(recs: list[dict]) -> dict[str, int]:
@@ -237,6 +261,27 @@ def cell_summary(
     greedy_fail_cpsat_ok = sum(
         1 for r in cell_recs if r["greedy"]["unscheduled"] > 0 and r["cpsat"]["unscheduled"] == 0
     )
+    hinted = [x for x in cp if x.get("hint_objective_scaled") is not None]
+    warm = (
+        {
+            "warm_start": {
+                "hinted": len(hinted),
+                "with_solution": sum(1 for x in hinted if x["objective_scaled"] is not None),
+                "first_solution_is_hint": sum(
+                    1 for x in hinted if x["first_solution_objective_scaled"] == x["hint_objective_scaled"]
+                ),
+                "incumbent_le_hint": sum(1 for x in hinted if x["incumbent_le_hint"]),
+                "incumbent_below_hint": sum(
+                    1
+                    for x in hinted
+                    if x["objective_scaled"] is not None
+                    and x["objective_scaled"] < x["hint_objective_scaled"]
+                ),
+            }
+        }
+        if hinted
+        else {}
+    )
     return {
         "n_instances": len(cell_recs),
         "realised_contention_mean": sum(r["realised_contention"] for r in cell_recs) / len(cell_recs),
@@ -258,6 +303,7 @@ def cell_summary(
         "cpsat_det_time": common.quantiles([x["det_time"] for x in cp]),
         "cpsat_wall_s": common.quantiles([x["wall_s"] for x in cp]),
         "greedy_wall_s": common.quantiles([r["greedy"]["wall_s"] for r in cell_recs]),
+        **warm,
     }
 
 
@@ -423,6 +469,11 @@ def main() -> int:
     ap.add_argument("--out", help="output JSON (default: results/<output>[_<window>].json)")
     ap.add_argument("--figures-only", action="store_true")
     ap.add_argument("--fresh", action="store_true", help="ignore the partial-results file")
+    ap.add_argument(
+        "--warm-start",
+        action="store_true",
+        help="hint CP-SAT with greedy's schedule where greedy is complete; output suffix _warm",
+    )
     args = ap.parse_args()
 
     cfg = common.load_config()
@@ -431,7 +482,8 @@ def main() -> int:
     window = args.window or sec["windows"][0]
     if window not in sec["windows"]:
         raise SystemExit(f"{section}: window {window!r} not in {sec['windows']}")
-    stem = output_name(sec, window)
+    warm = bool(args.warm_start)
+    stem = output_name(sec, window, warm)
     out = Path(args.out) if args.out else common.RESULTS / f"{stem}.json"
 
     if not args.figures_only:
@@ -451,13 +503,13 @@ def main() -> int:
                     done[row["key"]] = row
         todo = [t for t in tasks if task_key(t) not in done]
         print(
-            f"{section} [{window}]: {len(tasks)} instances, {len(done)} already done, {len(todo)} to run, "
-            f"{args.workers} workers",
+            f"{section} [{window}]{' warm start' if warm else ''}: {len(tasks)} instances, "
+            f"{len(done)} already done, {len(todo)} to run, {args.workers} workers",
             flush=True,
         )
         partial.parent.mkdir(parents=True, exist_ok=True)
         t0 = time.perf_counter()
-        with Pool(args.workers, initializer=_init_worker, initargs=(cfg, section, window)) as pool:
+        with Pool(args.workers, initializer=_init_worker, initargs=(cfg, section, window, warm)) as pool:
             with open(partial, "w" if args.fresh else "a", encoding="utf-8") as fh:
                 for k, rec in enumerate(pool.imap_unordered(run_instance, todo), 1):
                     rec["_code"] = fingerprint
@@ -484,7 +536,8 @@ def main() -> int:
             "experiment": sec["experiment"],
             "section": section,
             "window": window,
-            "figure_prefix": figure_prefix(sec, window),
+            **({"warm_start": True} if warm else {}),
+            "figure_prefix": figure_prefix(sec, window, warm),
             "description": (
                 "gap% = (greedy - cpsat) / greedy * 100 on actual CI; "
                 "crossover = bootstrap 95% CI lower bound > 0"

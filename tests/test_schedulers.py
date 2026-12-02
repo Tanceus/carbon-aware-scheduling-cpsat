@@ -124,3 +124,56 @@ def test_empty_instance():
     res = cpsat.solve(inst, TEST_PARAMS)
     assert res.status == "OPTIMAL" and res.schedule.starts == {}
     assert greedy.schedule(inst).starts == {} and asap.schedule(inst).starts == {}
+
+
+# --- warm start (complete greedy hint) ---------------------------------------
+
+
+@pytest.mark.parametrize("limit", [0.01, 10.0])
+def test_warm_start_reports_the_hint_first_and_never_ends_above_it(limit):
+    from dataclasses import replace
+
+    params = replace(TEST_PARAMS, max_deterministic_time=limit)
+    hinted = 0
+    for seed in range(3000, 3040):
+        inst = random_instance(seed, contention=1.2, n_range=(6, 14))
+        g = greedy.schedule(inst)
+        if not g.is_complete:  # no hint when greedy left a job unscheduled
+            continue
+        hinted += 1
+        res = cpsat.solve(inst, params, hint=g.starts)
+        assert res.hint_objective_scaled == cpsat.scaled_cost(inst, g.starts)
+        assert res.objective_scaled is not None
+        assert res.first_solution_objective_scaled == res.hint_objective_scaled
+        assert res.incumbent_le_hint is True
+        assert res.objective_scaled <= res.hint_objective_scaled
+    assert hinted >= 10
+
+
+def test_warm_start_does_not_change_the_optimum():
+    for seed in range(3100, 3130):
+        inst = random_instance(seed, contention=1.1)
+        g = greedy.schedule(inst)
+        if not g.is_complete:
+            continue
+        cold, warm = cpsat.solve(inst, TEST_PARAMS), cpsat.solve(inst, TEST_PARAMS, hint=g.starts)
+        assert cold.status == warm.status == "OPTIMAL"
+        assert cold.objective_scaled == warm.objective_scaled
+
+
+def test_cold_solve_records_no_hint():
+    res = cpsat.solve(random_instance(7, contention=0.8), TEST_PARAMS)
+    assert res.hint_objective_scaled is None
+    assert res.first_solution_objective_scaled is None
+    assert res.incumbent_le_hint is None
+
+
+def test_hint_must_cover_every_job_inside_its_window():
+    inst = random_instance(11, contention=0.8, n_range=(3, 6))
+    g = greedy.schedule(inst)
+    assert g.is_complete
+    first = inst.jobs[0]
+    with pytest.raises(ValueError):
+        cpsat.solve(inst, TEST_PARAMS, hint={k: v for k, v in g.starts.items() if k != first.id})
+    with pytest.raises(ValueError):
+        cpsat.solve(inst, TEST_PARAMS, hint={**g.starts, first.id: first.latest_start + 1})

@@ -230,3 +230,42 @@ def test_wiesner_facts_compare_within_capacity_schedules_with_cpsat():
         ]
     }
     assert S.wiesner_facts(res) == {"within": 3, "equal": 1, "lower": 1, "higher": 1}
+
+
+def test_warm_output_names_get_the_warm_suffix():
+    sec = {"output": "exp_d_scale", "figure_prefix": "fig_d", "windows": ["winter"]}
+    assert XB.output_name(sec, "winter") == "exp_d_scale"
+    assert XB.output_name(sec, "winter", warm=True) == "exp_d_scale_warm"
+    assert XB.figure_prefix(sec, "winter", warm=True) == "fig_d_warm"
+
+
+def test_greedy_hint_only_when_greedy_placed_every_job():
+    from types import SimpleNamespace
+
+    assert XB.greedy_hint(SimpleNamespace(is_complete=True, starts={"a": 3})) == {"a": 3}
+    assert XB.greedy_hint(SimpleNamespace(is_complete=False, starts={"a": 3})) is None
+
+
+def _warm_rec(obj, hint_obj, first):
+    r = _rec(gap=1.0)
+    r["cpsat"].update(
+        objective_scaled=obj,
+        hint_objective_scaled=hint_obj,
+        first_solution_objective_scaled=first,
+        incumbent_le_hint=None if obj is None else obj <= hint_obj,
+    )
+    return r
+
+
+def test_cell_summary_counts_warm_start_facts_and_cold_cells_have_none():
+    cold = XB.cell_summary([_rec(gap=1.0), _rec(gap=2.0)], 1, 200)
+    assert "warm_start" not in cold
+    recs = [_warm_rec(90, 100, 100), _warm_rec(100, 100, 100), _warm_rec(None, 100, None), _rec(gap=0.5)]
+    w = XB.cell_summary(recs, 1, 200)["warm_start"]
+    assert w == {
+        "hinted": 3,
+        "with_solution": 2,
+        "first_solution_is_hint": 2,
+        "incumbent_le_hint": 2,
+        "incumbent_below_hint": 1,
+    }

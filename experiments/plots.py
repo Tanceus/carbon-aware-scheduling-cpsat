@@ -70,6 +70,8 @@ def exp_b_figures(json_path: Path, out_dir: Path, fmt: str = "pdf") -> list[Path
     prefix = res.get("figure_prefix", "fig_b")
     resources = "job mix, GPU + power capacity" if sec.get("workload") == "mix" else "GPU capacity"
     where = f"{res.get('window', 'winter')}, {resources}"
+    if res.get("warm_start"):
+        where += ", CP-SAT warm-started with greedy"
     jobs = sorted({c["n_jobs"] for c in cells})
     conts = list(sec["contention"])
     slacks = list(sec["slack"])

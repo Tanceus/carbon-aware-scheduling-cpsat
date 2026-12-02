@@ -56,6 +56,9 @@ exp_d:
   bootstrap_resamples: 10000
   crossover_min_paired: [2, 10]
   long_limit: {jobs: 500, feasible_share_above: 0.5, n_instances: 10, max_deterministic_time: 300.0}
+  # Warm start: `exp_crossover.py --section exp_d --warm-start` reruns this grid (same
+  # seeds, instances, limits and long-limit rule) with CP-SAT hinted by greedy's
+  # schedule where greedy placed every job -> <output>_warm.json, <figure_prefix>_warm_*.
 
 exp_e:
   # Stylized greener-grid sensitivity, not a forecast: every CI series of a

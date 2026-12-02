@@ -595,4 +595,4 @@ Code fingerprint: `0879769d503abb4abc1bff8bc6feba7467afbf0fc5b3ac9da3b1a4c6da226
 
 ## Test suite
 
-61 test functions, 952 parametrized cases (results/test_counts.json).
+68 test functions, 960 parametrized cases (results/test_counts.json).
