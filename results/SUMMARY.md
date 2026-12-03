@@ -553,6 +553,7 @@ Negative gaps (CP-SAT emitted more than greedy): cold 16 of 399 paired instances
 FEASIBLE (time-limited) solves: cold 208 of 480, warm 202 of 480. Largest relative gap between a FEASIBLE incumbent and its proven bound, (incumbent - bound) / incumbent: cold 28.74 %, warm 26.04 %.
 Crossover cells (CI lower bound > 0): cold n >= 2: 15 of 16; n >= 10: 13 of 16; warm n >= 2: 16 of 16; n >= 10: 14 of 16.
 Warm start: 399 solves were hinted with greedy's complete schedule and 399 of them returned a schedule; the first solution CP-SAT reported was the hint in 399, the incumbent's objective was at most the hint's in 399 and strictly below it in 290. Without a complete greedy schedule (greedy left a job unscheduled) CP-SAT ran without a hint.
+Warm vs cold, per instance (integer objective, 480 instances with a schedule in both runs): warm lower in 89, higher in 56, equal in 335; a warm start changes the search path, so a time-limited warm incumbent can be above the cold one while never above greedy's. The 81 instances without a hint are identical to the cold run in 81.
 
 | jobs | contention | slack | cold gap % [95% CI] | warm gap % [95% CI] | cold OPTIMAL / FEASIBLE | warm OPTIMAL / FEASIBLE |
 |---|---|---|---|---|---|---|
@@ -635,4 +636,4 @@ Code fingerprint: `0879769d503abb4abc1bff8bc6feba7467afbf0fc5b3ac9da3b1a4c6da226
 
 ## Test suite
 
-69 test functions, 961 parametrized cases (results/test_counts.json).
+70 test functions, 962 parametrized cases (results/test_counts.json).

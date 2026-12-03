@@ -124,3 +124,24 @@ def test_warm_facts_sum_the_cells_and_cold_warm_rows_pair_cells():
 
     with pytest.raises(ValueError):
         S.cold_warm_rows(cold, {"cells": warm["cells"][::-1]})
+
+
+def test_cold_warm_compare_counts_per_instance_and_unhinted():
+    def inst(key, obj, hinted=True, status="FEASIBLE"):
+        c = {"objective_scaled": obj, "status": status}
+        if hinted:
+            c["hint_objective_scaled"] = 100
+        return {"key": key, "cpsat": c}
+
+    cold = {
+        "instances": [inst("a", 90, False), inst("b", 95, False), inst("c", 80, False), inst("d", 70, False)]
+    }
+    warm = {"instances": [inst("a", 85), inst("b", 97), inst("c", 80), inst("d", 70, hinted=False)]}
+    assert S.cold_warm_compare(cold, warm) == {
+        "both_solved": 4,
+        "warm_lower": 1,
+        "warm_higher": 1,
+        "equal": 2,
+        "unhinted": 1,
+        "unhinted_same_as_cold": 1,
+    }

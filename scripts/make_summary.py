@@ -397,6 +397,36 @@ def negative_gaps(res: dict) -> list[float]:
     return sorted(r["gap_pct"] for r in res["instances"] if r["gap_pct"] is not None and r["gap_pct"] < 0)
 
 
+def cold_warm_compare(d: dict, dw: dict) -> dict:
+    """Per instance (same key), the warm incumbent's integer objective against the cold one's.
+
+    A warm start changes CP-SAT's search path, so a time-limited warm incumbent can be above the cold
+    one even though it is never above greedy's. Instances that got no hint (greedy incomplete) are
+    counted separately; they should equal the cold run exactly.
+    """
+    cold = {r["key"]: r["cpsat"] for r in d["instances"]}
+    both = [
+        (cold[r["key"]], r["cpsat"])
+        for r in dw["instances"]
+        if r["cpsat"]["objective_scaled"] is not None and cold[r["key"]]["objective_scaled"] is not None
+    ]
+    unhinted = [
+        (cold[r["key"]], r["cpsat"]) for r in dw["instances"] if "hint_objective_scaled" not in r["cpsat"]
+    ]
+    return {
+        "both_solved": len(both),
+        "warm_lower": sum(1 for c, w in both if w["objective_scaled"] < c["objective_scaled"]),
+        "warm_higher": sum(1 for c, w in both if w["objective_scaled"] > c["objective_scaled"]),
+        "equal": sum(1 for c, w in both if w["objective_scaled"] == c["objective_scaled"]),
+        "unhinted": len(unhinted),
+        "unhinted_same_as_cold": sum(
+            1
+            for c, w in unhinted
+            if (w["status"], w["objective_scaled"]) == (c["status"], c["objective_scaled"])
+        ),
+    }
+
+
 def _n_extra(c: dict) -> str:
     return f" n={c['gap_pct']['n']}" if c["gap_pct"]["n"] < c["n_instances"] else ""
 
@@ -423,6 +453,7 @@ def cold_warm_rows(d: dict, dw: dict) -> list[str]:
 def cold_warm_lines(d: dict, dw: dict) -> list[str]:
     fc, fw, h = b_facts(d), b_facts(dw), warm_facts(dw)
     nc, nw = negative_gaps(d), negative_gaps(dw)
+    cmp = cold_warm_compare(d, dw)
 
     def neg(f: dict, gs: list[float]) -> str:
         rng = f" (from {fmt(gs[0], 6)} to {fmt(gs[-1], 6)} %)" if gs else ""
@@ -443,6 +474,11 @@ def cold_warm_lines(d: dict, dw: dict) -> list[str]:
         f"in {h['first_solution_is_hint']}, the incumbent's objective was at most the hint's in "
         f"{h['incumbent_le_hint']} and strictly below it in {h['incumbent_below_hint']}. Without a complete "
         "greedy schedule (greedy left a job unscheduled) CP-SAT ran without a hint.",
+        f"Warm vs cold, per instance (integer objective, {cmp['both_solved']} instances with a schedule in "
+        f"both runs): warm lower in {cmp['warm_lower']}, higher in {cmp['warm_higher']}, equal in "
+        f"{cmp['equal']}; a warm start changes the search path, so a time-limited warm incumbent can be "
+        f"above the cold one while never above greedy's. The {cmp['unhinted']} instances without a hint are "
+        f"identical to the cold run in {cmp['unhinted_same_as_cold']}.",
     ]
 
 
