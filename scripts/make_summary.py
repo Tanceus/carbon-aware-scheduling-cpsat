@@ -383,6 +383,101 @@ def exp_d_section(res: dict) -> list[str]:
     return out[:2] + [mix_line(res), ""] + out[2:]
 
 
+# ---- Experiment D warm start: CP-SAT hinted with greedy's schedule ------------------------
+
+WARM_KEYS = ("hinted", "with_solution", "first_solution_is_hint", "incumbent_le_hint", "incumbent_below_hint")
+
+
+def warm_facts(dw: dict) -> dict:
+    """Warm-start counts summed over the cells of a warm run (main grid only)."""
+    return {k: sum(c.get("warm_start", {}).get(k, 0) for c in dw["cells"]) for k in WARM_KEYS}
+
+
+def negative_gaps(res: dict) -> list[float]:
+    return sorted(r["gap_pct"] for r in res["instances"] if r["gap_pct"] is not None and r["gap_pct"] < 0)
+
+
+def _n_extra(c: dict) -> str:
+    return f" n={c['gap_pct']['n']}" if c["gap_pct"]["n"] < c["n_instances"] else ""
+
+
+def cold_warm_rows(d: dict, dw: dict) -> list[str]:
+    """Per cell: gap and CP-SAT status, cold next to warm (same instances, same order)."""
+    out = [
+        "| jobs | contention | slack | cold gap % [95% CI] | warm gap % [95% CI] | cold OPTIMAL / FEASIBLE "
+        "| warm OPTIMAL / FEASIBLE |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for c, w in zip(d["cells"], dw["cells"], strict=True):
+        if (c["n_jobs"], c["contention"], c["slack"]) != (w["n_jobs"], w["contention"], w["slack"]):
+            raise ValueError("cold and warm cells are not in the same order")
+        sc, sw = c["cpsat_status_counts"], w["cpsat_status_counts"]
+        out.append(
+            f"{cell_label(c)} {ci(c['gap_pct'])}{_n_extra(c)} | {ci(w['gap_pct'])}{_n_extra(w)} | "
+            f"{sc.get('OPTIMAL', 0)} / {sc.get('FEASIBLE', 0)} | "
+            f"{sw.get('OPTIMAL', 0)} / {sw.get('FEASIBLE', 0)} |"
+        )
+    return out
+
+
+def cold_warm_lines(d: dict, dw: dict) -> list[str]:
+    fc, fw, h = b_facts(d), b_facts(dw), warm_facts(dw)
+    nc, nw = negative_gaps(d), negative_gaps(dw)
+
+    def neg(f: dict, gs: list[float]) -> str:
+        rng = f" (from {fmt(gs[0], 6)} to {fmt(gs[-1], 6)} %)" if gs else ""
+        return f"{f['negative_gaps']} of {f['paired']} paired instances{rng}"
+
+    def cross(f: dict) -> str:
+        return "; ".join(f"n >= {k}: {v} of {f['n_cells']}" for k, v in f["crossover_by_min_paired"].items())
+
+    rel = REL_GAP_TEXT[0].upper() + REL_GAP_TEXT[1:]
+    return [
+        f"Negative gaps (CP-SAT emitted more than greedy): cold {neg(fc, nc)}; warm {neg(fw, nw)}.",
+        f"FEASIBLE (time-limited) solves: cold {fc['status'].get('FEASIBLE', 0)} of {fc['n_instances']}, "
+        f"warm {fw['status'].get('FEASIBLE', 0)} of {fw['n_instances']}. {rel}: "
+        f"cold {fmt(fc['feasible_max_rel_gap'])} %, warm {fmt(fw['feasible_max_rel_gap'])} %.",
+        f"Crossover cells (CI lower bound > 0): cold {cross(fc)}; warm {cross(fw)}.",
+        f"Warm start: {h['hinted']} solves were hinted with greedy's complete schedule and "
+        f"{h['with_solution']} of them returned a schedule; the first solution CP-SAT reported was the hint "
+        f"in {h['first_solution_is_hint']}, the incumbent's objective was at most the hint's in "
+        f"{h['incumbent_le_hint']} and strictly below it in {h['incumbent_below_hint']}. Without a complete "
+        "greedy schedule (greedy left a job unscheduled) CP-SAT ran without a hint.",
+    ]
+
+
+def exp_d_warm_section(d: dict, dw: dict) -> list[str]:
+    return [
+        "## Experiment D warm start: CP-SAT hinted with greedy's schedule",
+        "",
+        "Same instances, seeds, deterministic limit and long-limit rule as Experiment D (cold); CP-SAT gets "
+        "greedy's schedule as a complete hint wherever greedy placed every job. A feasible complete hint is "
+        "CP-SAT's first solution, and CP-SAT then reports only improvements, so a returned incumbent is "
+        "never above greedy's objective.",
+        *provenance_lines(dw),
+        "",
+        *cold_warm_lines(d, dw),
+        "",
+        *cold_warm_rows(d, dw),
+        "",
+        *[x + " (warm start)" if x.startswith("### ") else x for x in long_limit_lines(dw)],
+    ]
+
+
+def readme_d_warm(d: dict, dw: dict) -> list[str]:
+    return [
+        "**Experiment D, warm start: CP-SAT hinted with greedy's schedule.** Same instances, seeds and "
+        "limits as above; wherever greedy placed every job, CP-SAT gets greedy's schedule as a complete "
+        "hint, so a returned incumbent is never above greedy's objective. Cold (above) next to warm:",
+        "",
+        *cold_warm_lines(d, dw),
+        "",
+        *cold_warm_rows(d, dw),
+        "",
+        *readme_long_limit([dw], "Experiment D, warm start"),
+    ]
+
+
 # ---- Experiment A --------------------------------------------------------------
 
 
@@ -856,6 +951,7 @@ def readme_block(
     bs: dict | None = None,
     d: dict | None = None,
     e: dict | None = None,
+    dw: dict | None = None,
 ) -> list[str]:
     out = [BEGIN, ""]
     if b:
@@ -970,6 +1066,10 @@ def readme_block(
         ]
     if d:
         out += readme_d(d)
+    if d and dw:
+        out += readme_d_warm(d, dw)
+    elif d:
+        out += ["**Experiment D, warm start:** PENDING (results/exp_d_scale_warm.json not found).", ""]
     if e:
         out += readme_e(e)
     if not (a or b or c or bs or d or e):
@@ -1010,6 +1110,7 @@ def update_readme(block: list[str], tests: dict | None = None) -> bool:
 def main() -> int:
     b, a, c = load("exp_b_crossover.json"), load("exp_a_slack.json"), load("exp_c_baseline.json")
     bs, d, e = load("exp_b_crossover_summer.json"), load("exp_d_scale.json"), load("exp_e_sensitivity.json")
+    dw = load("exp_d_scale_warm.json")
     lines = [
         "# Results summary",
         "",
@@ -1022,6 +1123,7 @@ def main() -> int:
         (a, exp_a_section, "A"),
         (c, exp_c_section, "C"),
         (d, exp_d_section, "D"),
+        (dw if d else None, lambda r: exp_d_warm_section(d, r), "D warm start"),
         (e, exp_e_section, "E"),
     )
     for res, section, name in sections:
@@ -1038,7 +1140,7 @@ def main() -> int:
     out = RESULTS / "SUMMARY.md"
     out.write_text("\n".join(lines), encoding="utf-8", newline="\n")
     print(f"wrote {out}")
-    if update_readme(readme_block(b, a, c, bs, d, e), tests):
+    if update_readme(readme_block(b, a, c, bs, d, e, dw), tests):
         print(f"updated results block in {README}")
     return 0
 

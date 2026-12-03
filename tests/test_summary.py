@@ -63,3 +63,64 @@ def test_collected_count_parsed_from_pytest_output():
     assert C.parse_collected("tests/test_a.py::test_x\n\n887 tests collected in 5.2s\n") == 887
     assert C.parse_collected("1 test collected in 0.1s\n") == 1
     assert C.count_functions() >= 1
+
+
+def _wcell(n, cont, slack, mean, n_paired, status, warm=None):
+    c = {
+        "n_jobs": n,
+        "contention": cont,
+        "contention_target": 1.3,
+        "slack": slack,
+        "slack_ratio": 3.0,
+        "n_instances": 30,
+        "gap_pct": {"mean": mean, "lo": mean - 1, "hi": mean + 1, "n": n_paired},
+        "cpsat_status_counts": status,
+    }
+    if warm is not None:
+        c["warm_start"] = warm
+    return c
+
+
+def test_warm_facts_sum_the_cells_and_cold_warm_rows_pair_cells():
+    w1 = {
+        "hinted": 3,
+        "with_solution": 3,
+        "first_solution_is_hint": 3,
+        "incumbent_le_hint": 3,
+        "incumbent_below_hint": 1,
+    }
+    w2 = {
+        "hinted": 2,
+        "with_solution": 2,
+        "first_solution_is_hint": 2,
+        "incumbent_le_hint": 2,
+        "incumbent_below_hint": 2,
+    }
+    cold = {
+        "cells": [
+            _wcell(500, "high", "loose", 2.0, 30, {"FEASIBLE": 30}),
+            _wcell(500, "med", "loose", 1.0, 29, {"OPTIMAL": 1, "FEASIBLE": 29}),
+        ]
+    }
+    warm = {
+        "cells": [
+            _wcell(500, "high", "loose", 2.5, 30, {"FEASIBLE": 30}, w1),
+            _wcell(500, "med", "loose", 1.5, 29, {"OPTIMAL": 2, "FEASIBLE": 28}, w2),
+        ]
+    }
+    assert S.warm_facts(warm) == {
+        "hinted": 5,
+        "with_solution": 5,
+        "first_solution_is_hint": 5,
+        "incumbent_le_hint": 5,
+        "incumbent_below_hint": 3,
+    }
+    rows = S.cold_warm_rows(cold, warm)
+    assert rows[2].startswith(
+        "| 500 | high (1.3) | loose (3) | 2.00 [1.00, 3.00] | 2.50 [1.50, 3.50] | 0 / 30 | 0 / 30 |"
+    )
+    assert "n=29" in rows[3] and rows[3].endswith("| 1 / 29 | 2 / 28 |")
+    import pytest
+
+    with pytest.raises(ValueError):
+        S.cold_warm_rows(cold, {"cells": warm["cells"][::-1]})

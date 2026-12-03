@@ -1,6 +1,6 @@
 # carbon-aware-scheduling-cpsat
 
-Status: research code, version 0.2.0. **Paper: in preparation, not submitted.**
+Status: research code, version 0.3.0. **Paper: in preparation, not submitted.**
 
 ## 1. Problem
 
@@ -213,6 +213,40 @@ Crossover cells (CI lower bound > 0) by minimum paired instances: n >= 2: 15 of 
 | winter | med (0.9) | 152 of 240 (63.33 %) | -1.54 | 205 of 240 (85.42 %) | -6.18 |
 | winter | high (1.3) | 223 of 240 (92.92 %) | -5.25 | 236 of 240 (98.33 %) | -9.73 |
 
+**Experiment D, warm start: CP-SAT hinted with greedy's schedule.** Same instances, seeds and limits as above; wherever greedy placed every job, CP-SAT gets greedy's schedule as a complete hint, so a returned incumbent is never above greedy's objective. Cold (above) next to warm:
+
+Negative gaps (CP-SAT emitted more than greedy): cold 16 of 399 paired instances (from -6.564806 to -0.057943 %); warm 0 of 399 paired instances.
+FEASIBLE (time-limited) solves: cold 208 of 480, warm 202 of 480. Largest relative gap between a FEASIBLE incumbent and its proven bound, (incumbent - bound) / incumbent: cold 28.74 %, warm 26.04 %.
+Crossover cells (CI lower bound > 0): cold n >= 2: 15 of 16; n >= 10: 13 of 16; warm n >= 2: 16 of 16; n >= 10: 14 of 16.
+Warm start: 399 solves were hinted with greedy's complete schedule and 399 of them returned a schedule; the first solution CP-SAT reported was the hint in 399, the incumbent's objective was at most the hint's in 399 and strictly below it in 290. Without a complete greedy schedule (greedy left a job unscheduled) CP-SAT ran without a hint.
+
+| jobs | contention | slack | cold gap % [95% CI] | warm gap % [95% CI] | cold OPTIMAL / FEASIBLE | warm OPTIMAL / FEASIBLE |
+|---|---|---|---|---|---|---|
+| 25 | med (0.9) | med (1) | 1.84 [0.74, 3.13] | 1.84 [0.74, 3.13] | 30 / 0 | 30 / 0 |
+| 25 | med (0.9) | loose (3) | 3.74 [2.01, 5.83] | 3.74 [2.01, 5.83] | 30 / 0 | 30 / 0 |
+| 25 | high (1.3) | med (1) | 6.04 [2.98, 9.72] n=19 | 6.04 [2.98, 9.72] n=19 | 30 / 0 | 30 / 0 |
+| 25 | high (1.3) | loose (3) | 5.11 [3.10, 7.61] | 5.11 [3.10, 7.61] | 30 / 0 | 30 / 0 |
+| 100 | med (0.9) | med (1) | 1.14 [0.44, 1.98] n=28 | 1.13 [0.44, 1.97] n=28 | 25 / 5 | 26 / 4 |
+| 100 | med (0.9) | loose (3) | 2.33 [1.25, 3.55] | 2.38 [1.29, 3.60] | 23 / 7 | 24 / 6 |
+| 100 | high (1.3) | med (1) | 4.52 [2.14, 7.44] n=18 | 4.54 [2.14, 7.46] n=18 | 17 / 13 | 17 / 13 |
+| 100 | high (1.3) | loose (3) | 4.54 [2.37, 6.98] | 4.71 [2.78, 6.93] | 12 / 18 | 12 / 18 |
+| 250 | med (0.9) | med (1) | 1.92 [0.73, 3.42] n=28 | 1.91 [0.73, 3.40] n=28 | 21 / 9 | 21 / 9 |
+| 250 | med (0.9) | loose (3) | 0.42 [-0.07, 0.90] | 0.73 [0.44, 1.07] | 14 / 16 | 15 / 15 |
+| 250 | high (1.3) | med (1) | 3.31 [1.13, 5.61] n=6 | 3.32 [1.13, 5.62] n=6 | 7 / 23 | 8 / 22 |
+| 250 | high (1.3) | loose (3) | 2.98 [1.48, 4.82] | 3.29 [1.92, 5.06] | 5 / 25 | 5 / 25 |
+| 500 | med (0.9) | med (1) | 1.01 [0.49, 1.62] n=25 | 1.00 [0.48, 1.61] n=25 | 14 / 16 | 15 / 15 |
+| 500 | med (0.9) | loose (3) | 1.49 [0.29, 2.81] | 2.01 [1.00, 3.19] | 10 / 20 | 11 / 19 |
+| 500 | high (1.3) | med (1) | 4.69 [2.23, 7.47] n=5 | 4.79 [2.32, 7.53] n=5 | 1 / 29 | 1 / 29 |
+| 500 | high (1.3) | loose (3) | 2.79 [1.78, 3.78] | 2.91 [1.92, 4.01] | 3 / 27 | 3 / 27 |
+
+**Experiment D, warm start: longer time limit.** In 500-job cells where more than 50 % of CP-SAT solves stopped at the deterministic limit (30), the first 10 instances were solved again with a limit of 300; gap on the instances paired at both limits, % [bootstrap 95% CI]:
+
+| window | cell | status at longer limit | paired | gap, standard limit | gap, longer limit | change, pp |
+|---|---|---|---|---|---|---|
+| winter | 500 jobs, high, loose | FEASIBLE 10 | 10 | 2.24 [1.00, 3.73] | 2.55 [1.27, 4.10] | 0.31 [0.20, 0.42] |
+| winter | 500 jobs, high, med | FEASIBLE 10 | 1 | 9.68 (n<2) | 9.82 (n<2) | 0.14 (n<2) |
+| winter | 500 jobs, med, loose | FEASIBLE 3, OPTIMAL 7 | 10 | 2.19 [0.56, 4.65] | 2.36 [0.58, 5.06] | 0.17 [0.00, 0.39] |
+
 **Experiment E: greener-grid sensitivity. Stylized sensitivity, not a forecast.** Each window's CI is rescaled around its window mean, ci' = mean + factor x (ci - mean): the mean is kept and the variation shrinks (25 jobs, oracle CI, N = 30 per cell). CP-SAT savings vs ASAP, % [bootstrap 95% CI] (cells where ASAP met every deadline):
 
 | window | contention | slack | factor 1 | factor 0.75 | factor 0.5 | factor 0.25 |
@@ -245,7 +279,7 @@ experiments then take most of the run time, almost all of it Experiment B
 (per-solve wall times and the worker count are recorded in
 `results/exp_b_crossover.json`).
 
-Test suite: <!-- TESTS:BEGIN (generated from results/test_counts.json) -->68 test functions, 960 parametrized cases<!-- TESTS:END -->.
+Test suite: <!-- TESTS:BEGIN (generated from results/test_counts.json) -->69 test functions, 961 parametrized cases<!-- TESTS:END -->.
 
 bash:
 
@@ -313,7 +347,7 @@ repository" button), or:
 @software{nalawade_carbon_aware_scheduling_cpsat,
   author  = {Nalawade, Tanishq},
   title   = {carbon-aware-scheduling-cpsat: CP-SAT vs greedy carbon-aware scheduling on GB grid data},
-  version = {0.2.0},
+  version = {0.3.0},
   year    = {2026},
   note    = {Paper in preparation, not submitted}
 }
@@ -323,7 +357,7 @@ repository" button), or:
 
 Code was developed with AI coding assistance; every reported number is generated by the scripts in this repository and reproducible with reproduce.sh.
 
-The results files and `results/SUMMARY.md` record git commit `eef8105` (eef8105ed2766e809e07a9bbae055f4e4667e271). Commit messages were edited before publication, which renamed that commit to `e10e82f` (e10e82f7ff43bcd3222d681a2636a5c3d84a4d20) with identical content; the code fingerprint recorded in every results file (`0879769d503abb4abc1bff8bc6feba7467afbf0fc5b3ac9da3b1a4c6da22678d`) still matches the code at that commit.
+The results files of Experiments A, B, C and E record git commit `eef8105` (eef8105ed2766e809e07a9bbae055f4e4667e271). Commit messages were edited before publication, which renamed that commit to `e10e82f` (e10e82f7ff43bcd3222d681a2636a5c3d84a4d20) with identical content; the code fingerprint recorded in those files (`0879769d503abb4abc1bff8bc6feba7467afbf0fc5b3ac9da3b1a4c6da22678d`) still matches the code at that commit. Experiment D (cold and warm start) was run at `9076b6b` (9076b6b803133dd6b8ede14e7287f99779d38fff), after the edit.
 
 ## Repository layout
 

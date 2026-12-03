@@ -5,7 +5,7 @@ title: "carbon-aware-scheduling-cpsat: CP-SAT vs greedy carbon-aware scheduling 
 authors:
   - family-names: Nalawade
     given-names: Tanishq
-version: 0.2.0
+version: 0.3.0
 license: Apache-2.0
 abstract: >-
   Code, data handling and experiments that compare an exact CP-SAT scheduler
