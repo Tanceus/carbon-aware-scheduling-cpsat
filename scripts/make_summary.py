@@ -609,7 +609,8 @@ def forecast_vintage_section(r: dict) -> list[str]:
         "",
         "So the stored value is the last version, published too late for scheduling. Savings in the forecast "
         "mode (synthetic and trace jobs) are therefore expected to overstate what the forecasts available "
-        "at decision time would give; by how much has not been measured. Windows checked: "
+        "at decision time would give; how much they do is measured in the section on Experiments A and C "
+        "with forecasts as they were issued. Windows checked: "
         f"{', '.join(opt['windows'])}; the archive has no data for the winter window of Experiments A to E.",
         "",
     ]
@@ -837,6 +838,7 @@ def exp_a_section(
         f"{ea['n_jobs']} jobs, contention {ea['contention']:g}, "
         f"N = {max(x['n_instances'] for x in cells)} instances "
         f"per slack and window; bootstrap {ea['bootstrap_resamples']} resamples.",
+        LATE_NOTE + ("." if "issued" in ea["modes"] else " (Experiments A and C with forecasts as issued)."),
         "Data: " + "; ".join(dataset_line(d) for d in res["datasets"]) + ".",
         *provenance_lines(res),
         "",
@@ -898,6 +900,12 @@ ISSUED_LABEL = {
     "persistence": "value 24 h before each slot (partly after the decision)",
     "last_day": "last day measured before the decision",
 }
+
+
+LATE_NOTE = (
+    "The `forecast` and `persistence` rows use information from after the decision, so they are not "
+    "achievable savings; the realistic case is the `issued` mode"
+)
 
 
 def issued_facts(synthetic: dict, trace: dict) -> dict:
@@ -1191,6 +1199,8 @@ def exp_c_section(
         f"Same instances as Experiment A at slack {ec['slack']:g}. CP-SAT savings % = "
         "(baseline - CP-SAT) / baseline x 100 on actual CI; mean [bootstrap 95% CI]. "
         f"random_start = mean carbon of {ec['random_draws']} seeded capacity-aware random schedules.",
+        LATE_NOTE
+        + ("." if "exp_c_issued" in res["config"] else " (Experiments A and C with forecasts as issued)."),
         "Consistency with Experiment A (CP-SAT carbon, same instances): "
         + (
             f"{cons['compared']} compared, {cons['mismatched']} mismatched."
@@ -1581,6 +1591,7 @@ def readme_block(
                     for meth in ("cpsat", "greedy")
                 ]
                 out.append(f"| {w} | {m} | " + " | ".join(row) + " |")
+        out += ["", LATE_NOTE + ", further below."]
         neg = sum(x["negative_savings_instances"] for x in a["cells"] if x["method"] in MAIN_METHODS)
         out += [
             "",
@@ -1613,6 +1624,8 @@ def readme_block(
                 + " |"
             )
         out += [
+            "",
+            LATE_NOTE + " (above; for Experiment C in `results/SUMMARY.md`).",
             "",
             asap_verdict(
                 sum(r["asap_late"] for r in c["instances"]),

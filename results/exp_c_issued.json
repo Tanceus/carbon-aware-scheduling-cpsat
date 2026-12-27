@@ -1,0 +1,4477 @@
+{
+ "experiment": "exp_c_issued",
+ "description": "savings % = (baseline - CP-SAT) / baseline * 100 on actual CI, for three capacity-aware counterfactual baselines; same instances as exp_a_issued at exp_c_issued.slack",
+ "created_utc": "2026-12-27T19:02:23Z",
+ "datasets": [
+  {
+   "name": "NESO GB Carbon Intensity API, national half-hourly",
+   "window": "summer_2023",
+   "start": "2023-06-01T00:00Z",
+   "end_exclusive": "2023-09-01T00:00Z",
+   "file": "gb_20230601_20230901.csv",
+   "sha256": "af534ba61512fe6fe72898de8885cd5dc8be9df33f75f21f8cd8d63cf643d871",
+   "fetched_at_utc": "2026-12-27T08:09:36Z",
+   "days_used": 91,
+   "days_total": 92
+  },
+  {
+   "name": "NESO GB Carbon Intensity API, national half-hourly",
+   "window": "winter_2023",
+   "start": "2023-11-01T00:00Z",
+   "end_exclusive": "2024-02-01T00:00Z",
+   "file": "gb_20231101_20240201.csv",
+   "sha256": "47bb7d2d71a999439f488f1ffdcb1daa73888ee340563c717cd884a66473cfbd",
+   "fetched_at_utc": "2026-12-27T08:10:03Z",
+   "days_used": 92,
+   "days_total": 92
+  }
+ ],
+ "python": "3.13.0",
+ "libraries": {
+  "ortools": "9.15.6755",
+  "numpy": "2.4.6",
+  "pandas": "3.1.1",
+  "matplotlib": "3.11.2",
+  "pyyaml": "6.0.4",
+  "requests": "2.34.2"
+ },
+ "git": {
+  "commit": "1afb6b4c74feca408e5fb3d73edcbb63c145256b",
+  "dirty": false,
+  "dirty_scope": "tracked and untracked files outside results/",
+  "note": null,
+  "code_sha256": "8dba552eb26134d710149a648d5d335d83bd663d01784087d75d599eccd1c92e"
+ },
+ "finished_utc": "2026-12-27T19:04:18Z",
+ "config": {
+  "exp_a_issued": {
+   "windows": [
+    "summer_2023",
+    "winter_2023"
+   ],
+   "modes": [
+    "oracle",
+    "forecast",
+    "issued",
+    "persistence",
+    "last_day"
+   ],
+   "methods": [
+    "cpsat",
+    "greedy",
+    "wiesner_ni",
+    "wiesner_int"
+   ],
+   "max_age_slots": 6,
+   "paired_modes": [
+    [
+     "forecast",
+     "issued"
+    ],
+    [
+     "oracle",
+     "issued"
+    ],
+    [
+     "issued",
+     "last_day"
+    ],
+    [
+     "persistence",
+     "last_day"
+    ]
+   ],
+   "n_instances": 30,
+   "n_jobs": 25,
+   "contention": 0.9,
+   "slack": [
+    0,
+    0.25,
+    0.5,
+    1,
+    2,
+    3,
+    5
+   ],
+   "tail_slots": 48,
+   "bootstrap_resamples": 10000
+  },
+  "exp_c_issued": {
+   "slack": 1.0,
+   "random_draws": 100,
+   "bootstrap_resamples": 10000
+  },
+  "solver": {
+   "num_workers": 1,
+   "random_seed": 0,
+   "max_deterministic_time": 30.0,
+   "time_indexed_capacity_rows": true
+  },
+  "seeds": {
+   "base": 20260101,
+   "bootstrap": 20260102
+  }
+ },
+ "solver_params": {
+  "num_workers": 1,
+  "random_seed": 0,
+  "max_deterministic_time": 30.0,
+  "log_search_progress": false,
+  "time_indexed_capacity_rows": true,
+  "cost_scale": 1000
+ },
+ "run": {
+  "workers": 2,
+  "smoke": false,
+  "os": "win32"
+ },
+ "consistency_with_exp_a": {
+  "checked": true,
+  "compared": 300,
+  "mismatched": 0
+ },
+ "cells": [
+  {
+   "window": "summer_2023",
+   "mode": "oracle",
+   "n_instances": 30,
+   "savings_pct": {
+    "asap": {
+     "n": 30,
+     "mean": 8.17373736102973,
+     "lo": 6.739941925088264,
+     "hi": 9.630964569017157,
+     "negative_instances": 0
+    },
+    "latest_start": {
+     "n": 30,
+     "mean": 7.864464293247118,
+     "lo": 6.088744404264662,
+     "hi": 9.84501799412244,
+     "negative_instances": 0
+    },
+    "random_start": {
+     "n": 30,
+     "mean": 8.135085291688235,
+     "lo": 7.189156758968054,
+     "hi": 9.0688704336139,
+     "negative_instances": 0
+    }
+   },
+   "range_of_means": [
+    7.864464293247118,
+    8.17373736102973
+   ],
+   "lowest_baseline": "latest_start",
+   "highest_baseline": "asap",
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "latest_start_instances_incomplete": 0,
+   "random_complete_draws_min": 59
+  },
+  {
+   "window": "summer_2023",
+   "mode": "forecast",
+   "n_instances": 30,
+   "savings_pct": {
+    "asap": {
+     "n": 30,
+     "mean": 7.5383498796738495,
+     "lo": 6.073411569313313,
+     "hi": 9.050642182257986,
+     "negative_instances": 0
+    },
+    "latest_start": {
+     "n": 30,
+     "mean": 7.232520133458745,
+     "lo": 5.422045669267945,
+     "hi": 9.248279660412608,
+     "negative_instances": 0
+    },
+    "random_start": {
+     "n": 30,
+     "mean": 7.501273215947466,
+     "lo": 6.5444339018198505,
+     "hi": 8.485405842781574,
+     "negative_instances": 0
+    }
+   },
+   "range_of_means": [
+    7.232520133458745,
+    7.5383498796738495
+   ],
+   "lowest_baseline": "latest_start",
+   "highest_baseline": "asap",
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "latest_start_instances_incomplete": 0,
+   "random_complete_draws_min": 59
+  },
+  {
+   "window": "summer_2023",
+   "mode": "issued",
+   "n_instances": 30,
+   "savings_pct": {
+    "asap": {
+     "n": 30,
+     "mean": 6.366984858196384,
+     "lo": 4.791272054317383,
+     "hi": 7.968625615537283,
+     "negative_instances": 2
+    },
+    "latest_start": {
+     "n": 30,
+     "mean": 6.049659990603375,
+     "lo": 4.066526045613113,
+     "hi": 8.185363510997623,
+     "negative_instances": 3
+    },
+    "random_start": {
+     "n": 30,
+     "mean": 6.327188704346046,
+     "lo": 5.187936486359737,
+     "hi": 7.485344984219553,
+     "negative_instances": 0
+    }
+   },
+   "range_of_means": [
+    6.049659990603375,
+    6.366984858196384
+   ],
+   "lowest_baseline": "latest_start",
+   "highest_baseline": "asap",
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "latest_start_instances_incomplete": 0,
+   "random_complete_draws_min": 59
+  },
+  {
+   "window": "summer_2023",
+   "mode": "persistence",
+   "n_instances": 30,
+   "savings_pct": {
+    "asap": {
+     "n": 30,
+     "mean": 4.3884010426410125,
+     "lo": 1.9325765570337445,
+     "hi": 6.643552027053283,
+     "negative_instances": 6
+    },
+    "latest_start": {
+     "n": 30,
+     "mean": 4.222311542697034,
+     "lo": 2.4935316075746,
+     "hi": 6.034675507304109,
+     "negative_instances": 7
+    },
+    "random_start": {
+     "n": 30,
+     "mean": 4.436496089637093,
+     "lo": 3.0729640863838252,
+     "hi": 5.773326226706326,
+     "negative_instances": 3
+    }
+   },
+   "range_of_means": [
+    4.222311542697034,
+    4.436496089637093
+   ],
+   "lowest_baseline": "latest_start",
+   "highest_baseline": "random_start",
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "latest_start_instances_incomplete": 0,
+   "random_complete_draws_min": 59
+  },
+  {
+   "window": "summer_2023",
+   "mode": "last_day",
+   "n_instances": 30,
+   "savings_pct": {
+    "asap": {
+     "n": 30,
+     "mean": 4.988025238421515,
+     "lo": 2.49549546809356,
+     "hi": 7.2731702024700775,
+     "negative_instances": 6
+    },
+    "latest_start": {
+     "n": 30,
+     "mean": 4.836720421055532,
+     "lo": 3.1842504918177985,
+     "hi": 6.587396446998991,
+     "negative_instances": 3
+    },
+    "random_start": {
+     "n": 30,
+     "mean": 5.043911859002571,
+     "lo": 3.6983096946268077,
+     "hi": 6.382800946258478,
+     "negative_instances": 3
+    }
+   },
+   "range_of_means": [
+    4.836720421055532,
+    5.043911859002571
+   ],
+   "lowest_baseline": "latest_start",
+   "highest_baseline": "random_start",
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "latest_start_instances_incomplete": 0,
+   "random_complete_draws_min": 59
+  },
+  {
+   "window": "winter_2023",
+   "mode": "oracle",
+   "n_instances": 30,
+   "savings_pct": {
+    "asap": {
+     "n": 30,
+     "mean": 8.867397855029058,
+     "lo": 6.583241230097245,
+     "hi": 11.410863327739694,
+     "negative_instances": 0
+    },
+    "latest_start": {
+     "n": 30,
+     "mean": 9.114565564621403,
+     "lo": 7.01766770165559,
+     "hi": 11.224905708306055,
+     "negative_instances": 0
+    },
+    "random_start": {
+     "n": 30,
+     "mean": 9.087097008319386,
+     "lo": 7.376348634614642,
+     "hi": 10.890942678100213,
+     "negative_instances": 0
+    }
+   },
+   "range_of_means": [
+    8.867397855029058,
+    9.114565564621403
+   ],
+   "lowest_baseline": "asap",
+   "highest_baseline": "latest_start",
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "latest_start_instances_incomplete": 0,
+   "random_complete_draws_min": 86
+  },
+  {
+   "window": "winter_2023",
+   "mode": "forecast",
+   "n_instances": 30,
+   "savings_pct": {
+    "asap": {
+     "n": 30,
+     "mean": 8.048163336113204,
+     "lo": 5.79097192691394,
+     "hi": 10.618171298616295,
+     "negative_instances": 0
+    },
+    "latest_start": {
+     "n": 30,
+     "mean": 8.303696569669379,
+     "lo": 6.34193716473292,
+     "hi": 10.378579756578686,
+     "negative_instances": 1
+    },
+    "random_start": {
+     "n": 30,
+     "mean": 8.269586920739092,
+     "lo": 6.5503671403227415,
+     "hi": 10.132185488449842,
+     "negative_instances": 0
+    }
+   },
+   "range_of_means": [
+    8.048163336113204,
+    8.303696569669379
+   ],
+   "lowest_baseline": "asap",
+   "highest_baseline": "latest_start",
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "latest_start_instances_incomplete": 0,
+   "random_complete_draws_min": 86
+  },
+  {
+   "window": "winter_2023",
+   "mode": "issued",
+   "n_instances": 30,
+   "savings_pct": {
+    "asap": {
+     "n": 30,
+     "mean": 6.717655687806985,
+     "lo": 4.309433734401839,
+     "hi": 9.372290797960511,
+     "negative_instances": 5
+    },
+    "latest_start": {
+     "n": 30,
+     "mean": 7.00683657151452,
+     "lo": 5.033585077217898,
+     "hi": 9.080640845341795,
+     "negative_instances": 2
+    },
+    "random_start": {
+     "n": 30,
+     "mean": 6.956928099263857,
+     "lo": 5.216797074116143,
+     "hi": 8.840047814889944,
+     "negative_instances": 1
+    }
+   },
+   "range_of_means": [
+    6.717655687806985,
+    7.00683657151452
+   ],
+   "lowest_baseline": "asap",
+   "highest_baseline": "latest_start",
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "latest_start_instances_incomplete": 0,
+   "random_complete_draws_min": 86
+  },
+  {
+   "window": "winter_2023",
+   "mode": "persistence",
+   "n_instances": 30,
+   "savings_pct": {
+    "asap": {
+     "n": 30,
+     "mean": 5.03232233452889,
+     "lo": 2.6828729594489986,
+     "hi": 7.703162829807195,
+     "negative_instances": 4
+    },
+    "latest_start": {
+     "n": 30,
+     "mean": 5.197575840379494,
+     "lo": 2.3443322484038447,
+     "hi": 7.737200430698444,
+     "negative_instances": 5
+    },
+    "random_start": {
+     "n": 30,
+     "mean": 5.214266804037956,
+     "lo": 3.0304436528561314,
+     "hi": 7.399119871431575,
+     "negative_instances": 6
+    }
+   },
+   "range_of_means": [
+    5.03232233452889,
+    5.214266804037956
+   ],
+   "lowest_baseline": "asap",
+   "highest_baseline": "random_start",
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "latest_start_instances_incomplete": 0,
+   "random_complete_draws_min": 86
+  },
+  {
+   "window": "winter_2023",
+   "mode": "last_day",
+   "n_instances": 30,
+   "savings_pct": {
+    "asap": {
+     "n": 30,
+     "mean": 5.094450413219798,
+     "lo": 2.7246183248942937,
+     "hi": 7.686739143022768,
+     "negative_instances": 7
+    },
+    "latest_start": {
+     "n": 30,
+     "mean": 5.246809544588357,
+     "lo": 2.1707005447900793,
+     "hi": 7.855501939904179,
+     "negative_instances": 5
+    },
+    "random_start": {
+     "n": 30,
+     "mean": 5.276363337006857,
+     "lo": 3.0992437317300174,
+     "hi": 7.436321131076688,
+     "negative_instances": 4
+    }
+   },
+   "range_of_means": [
+    5.094450413219798,
+    5.276363337006857
+   ],
+   "lowest_baseline": "asap",
+   "highest_baseline": "random_start",
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "latest_start_instances_incomplete": 0,
+   "random_complete_draws_min": 86
+  }
+ ],
+ "instances": [
+  {
+   "key": "summer_2023|1.0|0",
+   "window": "summer_2023",
+   "i": 0,
+   "jobs_seed": 2012679562300249442,
+   "offset_slot": 2662,
+   "start_utc": "2023-07-26T11:00Z",
+   "horizon": 123,
+   "capacity": 20,
+   "realised_contention": 0.9,
+   "baseline_carbon_g": {
+    "asap": 23570.899999999998,
+    "latest_start": 23250.66,
+    "random_start": 23178.442027027028
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 74,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 21545.685,
+     "savings_pct": {
+      "asap": 8.59201388152339,
+      "latest_start": 7.333017643370117,
+      "random_start": 7.04429152366308
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 21784.52,
+     "savings_pct": {
+      "asap": 7.578751765948681,
+      "latest_start": 6.305799491283255,
+      "random_start": 6.013872828042782
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 21690.125,
+     "savings_pct": {
+      "asap": 7.9792243826073594,
+      "latest_start": 6.7117879664491245,
+      "random_start": 6.421126257285057
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 23679.495,
+     "savings_pct": {
+      "asap": -0.46071639182212465,
+      "latest_start": -1.8443992557630584,
+      "random_start": -2.1617198101094233
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 23044.29,
+     "savings_pct": {
+      "asap": 2.2341531294944064,
+      "latest_start": 0.8875877071876626,
+      "random_start": 0.5787793108380614
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|1",
+   "window": "summer_2023",
+   "i": 1,
+   "jobs_seed": 2049498770193940037,
+   "offset_slot": 511,
+   "start_utc": "2023-06-11T15:30Z",
+   "horizon": 116,
+   "capacity": 37,
+   "realised_contention": 0.8918918918918919,
+   "baseline_carbon_g": {
+    "asap": 50192.21,
+    "latest_start": 51554.435,
+    "random_start": 50905.252193877546
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 98,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 48541.5,
+     "savings_pct": {
+      "asap": 3.2887772823711074,
+      "latest_start": 5.844181979688067,
+      "random_start": 4.643434797012632
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 48843.95,
+     "savings_pct": {
+      "asap": 2.6861937340475786,
+      "latest_start": 5.257520521755307,
+      "random_start": 4.04929178236242
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 48628.15,
+     "savings_pct": {
+      "asap": 3.116140931032919,
+      "latest_start": 5.676107205907691,
+      "random_start": 4.4732166048504824
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 49596.07,
+     "savings_pct": {
+      "asap": 1.187714189114206,
+      "latest_start": 3.7986353647363185,
+      "random_start": 2.571801803262658
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 51697.195,
+     "savings_pct": {
+      "asap": -2.998443383943446,
+      "latest_start": -0.276911191054663,
+      "random_start": -1.5557192470165224
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|2",
+   "window": "summer_2023",
+   "i": 2,
+   "jobs_seed": 9164320930242684265,
+   "offset_slot": 3174,
+   "start_utc": "2023-08-06T03:00Z",
+   "horizon": 121,
+   "capacity": 24,
+   "realised_contention": 0.875,
+   "baseline_carbon_g": {
+    "asap": 7844.1449999999995,
+    "latest_start": 9720.975,
+    "random_start": 8868.687750000001
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 7676.64,
+     "savings_pct": {
+      "asap": 2.1354143759453605,
+      "latest_start": 21.03014358127657,
+      "random_start": 13.441083772511897
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 7714.8099999999995,
+     "savings_pct": {
+      "asap": 1.6488093986023977,
+      "latest_start": 20.637487494824345,
+      "random_start": 13.010693154689108
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 7738.535,
+     "savings_pct": {
+      "asap": 1.346354510274857,
+      "latest_start": 20.39342761399963,
+      "random_start": 12.743178944370895
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 8679.705,
+     "savings_pct": {
+      "asap": -10.652021348407002,
+      "latest_start": 10.711579856958798,
+      "random_start": 2.1308986777666292
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 8528.805,
+     "savings_pct": {
+      "asap": -8.728293523385924,
+      "latest_start": 12.263893282309645,
+      "random_start": 3.832390536018146
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|3",
+   "window": "summer_2023",
+   "i": 3,
+   "jobs_seed": 9086080258907937097,
+   "offset_slot": 3655,
+   "start_utc": "2023-08-16T03:30Z",
+   "horizon": 124,
+   "capacity": 37,
+   "realised_contention": 0.8918918918918919,
+   "baseline_carbon_g": {
+    "asap": 41648.409999999996,
+    "latest_start": 37494.015,
+    "random_start": 39074.40605
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 36554.645,
+     "savings_pct": {
+      "asap": 12.230394869816157,
+      "latest_start": 2.50538652635628,
+      "random_start": 6.448622780793365
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 36644.81,
+     "savings_pct": {
+      "asap": 12.013904012181975,
+      "latest_start": 2.264908146006774,
+      "random_start": 6.217870712842225
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 37459.505,
+     "savings_pct": {
+      "asap": 10.057778916410012,
+      "latest_start": 0.09204135646716426,
+      "random_start": 4.132887005201198
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 37746.735,
+     "savings_pct": {
+      "asap": 9.368124737534988,
+      "latest_start": -0.6740275748009413,
+      "random_start": 3.3978022552693345
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 36999.505,
+     "savings_pct": {
+      "asap": 11.162262857093461,
+      "latest_start": 1.3189038303846683,
+      "random_start": 5.31012818811612
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|4",
+   "window": "summer_2023",
+   "i": 4,
+   "jobs_seed": 7909309177582850494,
+   "offset_slot": 1163,
+   "start_utc": "2023-06-25T05:30Z",
+   "horizon": 120,
+   "capacity": 24,
+   "realised_contention": 0.875,
+   "baseline_carbon_g": {
+    "asap": 12692.295,
+    "latest_start": 12976.55,
+    "random_start": 12723.051950000001
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 11722.59,
+     "savings_pct": {
+      "asap": 7.640107640107639,
+      "latest_start": 9.663277219291716,
+      "random_start": 7.863380216725443
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 11998.555,
+     "savings_pct": {
+      "asap": 5.465835768866071,
+      "latest_start": 7.53663338868959,
+      "random_start": 5.694364472040064
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 12386.495,
+     "savings_pct": {
+      "asap": 2.4093357426690702,
+      "latest_start": 4.547086860529173,
+      "random_start": 2.6452532876752115
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 11966.289999999999,
+     "savings_pct": {
+      "asap": 5.720045113984516,
+      "latest_start": 7.785274206164199,
+      "random_start": 5.94795928660813
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 11948.345,
+     "savings_pct": {
+      "asap": 5.861430103854352,
+      "latest_start": 7.9235621178202225,
+      "random_start": 6.0890024896896024
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|5",
+   "window": "summer_2023",
+   "i": 5,
+   "jobs_seed": 6166475592759052200,
+   "offset_slot": 3500,
+   "start_utc": "2023-08-12T22:00Z",
+   "horizon": 121,
+   "capacity": 27,
+   "realised_contention": 0.8888888888888888,
+   "baseline_carbon_g": {
+    "asap": 17772.435,
+    "latest_start": 19338.32,
+    "random_start": 18395.337755102042
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 98,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 16488.255,
+     "savings_pct": {
+      "asap": 7.2256840438578065,
+      "latest_start": 14.737914151798082,
+      "random_start": 10.367207063502283
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 16644.725,
+     "savings_pct": {
+      "asap": 6.345275703638824,
+      "latest_start": 13.928795262463343,
+      "random_start": 9.51661110226966
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 17180.670000000002,
+     "savings_pct": {
+      "asap": 3.3296787975311175,
+      "latest_start": 11.157380785921413,
+      "random_start": 6.60312831040651
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 17091.925,
+     "savings_pct": {
+      "asap": 3.8290194900136196,
+      "latest_start": 11.616288281505325,
+      "random_start": 7.08556033302805
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 16544.385,
+     "savings_pct": {
+      "asap": 6.909857878225481,
+      "latest_start": 14.447661430775794,
+      "random_start": 10.062075400538228
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|6",
+   "window": "summer_2023",
+   "i": 6,
+   "jobs_seed": 7077304203475377063,
+   "offset_slot": 101,
+   "start_utc": "2023-06-03T02:30Z",
+   "horizon": 121,
+   "capacity": 18,
+   "realised_contention": 0.8888888888888888,
+   "baseline_carbon_g": {
+    "asap": 11837.74,
+    "latest_start": 11554.78,
+    "random_start": 11661.5529
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 10326.87,
+     "savings_pct": {
+      "asap": 12.763162563124371,
+      "latest_start": 10.626857456394667,
+      "random_start": 11.445155816254966
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 10393.1,
+     "savings_pct": {
+      "asap": 12.203680770146999,
+      "latest_start": 10.053674756248066,
+      "random_start": 10.877221163229471
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 10765.195,
+     "savings_pct": {
+      "asap": 9.060386526482251,
+      "latest_start": 6.833405742039234,
+      "random_start": 7.6864368552493625
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 10436.79,
+     "savings_pct": {
+      "asap": 11.834606943555096,
+      "latest_start": 9.67556284065988,
+      "random_start": 10.502571231315168
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 10479.84,
+     "savings_pct": {
+      "asap": 11.470939554340607,
+      "latest_start": 9.302989758351094,
+      "random_start": 10.133409419254964
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|7",
+   "window": "summer_2023",
+   "i": 7,
+   "jobs_seed": 3790125983041312814,
+   "offset_slot": 68,
+   "start_utc": "2023-06-02T10:00Z",
+   "horizon": 120,
+   "capacity": 15,
+   "realised_contention": 0.8666666666666667,
+   "baseline_carbon_g": {
+    "asap": 11072.51,
+    "latest_start": 10676.765,
+    "random_start": 10819.327967032967
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 91,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 9341.925,
+     "savings_pct": {
+      "asap": 15.629563667136006,
+      "latest_start": 12.502288848728996,
+      "random_start": 13.655219358676327
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 9367.695,
+     "savings_pct": {
+      "asap": 15.396825110115056,
+      "latest_start": 12.260923603732026,
+      "random_start": 13.417034509501564
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 9378.44,
+     "savings_pct": {
+      "asap": 15.299782976037047,
+      "latest_start": 12.160284505653154,
+      "random_start": 13.317721501958568
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 9541.855,
+     "savings_pct": {
+      "asap": 13.823920682844276,
+      "latest_start": 10.629717896759926,
+      "random_start": 11.807322699944867
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 9387.805,
+     "savings_pct": {
+      "asap": 15.215204140705223,
+      "latest_start": 12.07257067098507,
+      "random_start": 13.23116344559374
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|8",
+   "window": "summer_2023",
+   "i": 8,
+   "jobs_seed": 5428124759692220052,
+   "offset_slot": 657,
+   "start_utc": "2023-06-14T16:30Z",
+   "horizon": 108,
+   "capacity": 32,
+   "realised_contention": 0.875,
+   "baseline_carbon_g": {
+    "asap": 26710.780000000002,
+    "latest_start": 24793.845,
+    "random_start": 25460.80025
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 23237.73,
+     "savings_pct": {
+      "asap": 13.002428233095412,
+      "latest_start": 6.27621492350219,
+      "random_start": 8.731344765960374
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 23451.12,
+     "savings_pct": {
+      "asap": 12.203537298424095,
+      "latest_start": 5.415557772503628,
+      "random_start": 7.893232853118986
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 23802.37,
+     "savings_pct": {
+      "asap": 10.888525157258618,
+      "latest_start": 3.998875527373839,
+      "random_start": 6.513661132862472
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 23630.325,
+     "savings_pct": {
+      "asap": 11.532628399470182,
+      "latest_start": 4.6927775825008196,
+      "random_start": 7.18938616236149
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 23630.325,
+     "savings_pct": {
+      "asap": 11.532628399470182,
+      "latest_start": 4.6927775825008196,
+      "random_start": 7.18938616236149
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|9",
+   "window": "summer_2023",
+   "i": 9,
+   "jobs_seed": 6661609022332503993,
+   "offset_slot": 2470,
+   "start_utc": "2023-07-22T11:00Z",
+   "horizon": 125,
+   "capacity": 22,
+   "realised_contention": 0.8636363636363636,
+   "baseline_carbon_g": {
+    "asap": 12106.765000000001,
+    "latest_start": 11300.26,
+    "random_start": 11697.362727272728
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 99,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 10434.6,
+     "savings_pct": {
+      "asap": 13.811823389650337,
+      "latest_start": 7.660531704580246,
+      "random_start": 10.79527716387354
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 10471.82,
+     "savings_pct": {
+      "asap": 13.504391965979362,
+      "latest_start": 7.331158752099514,
+      "random_start": 10.477085782894816
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 10508.0,
+     "savings_pct": {
+      "asap": 13.205550780906385,
+      "latest_start": 7.010989127683789,
+      "random_start": 10.167785294882714
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 10982.9,
+     "savings_pct": {
+      "asap": 9.282950482643395,
+      "latest_start": 2.808430956455874,
+      "random_start": 6.107895804640978
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 10897.655,
+     "savings_pct": {
+      "asap": 9.987060953111754,
+      "latest_start": 3.562794130400535,
+      "random_start": 6.8366498151603565
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|10",
+   "window": "summer_2023",
+   "i": 10,
+   "jobs_seed": 8195861594457818642,
+   "offset_slot": 4088,
+   "start_utc": "2023-08-25T04:00Z",
+   "horizon": 116,
+   "capacity": 23,
+   "realised_contention": 0.8695652173913043,
+   "baseline_carbon_g": {
+    "asap": 22460.62,
+    "latest_start": 21665.55,
+    "random_start": 22071.202908163265
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 98,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 21150.235,
+     "savings_pct": {
+      "asap": 5.834144382479194,
+      "latest_start": 2.3784995072822923,
+      "random_start": 4.172712796830092
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 21504.975,
+     "savings_pct": {
+      "asap": 4.2547578829079535,
+      "latest_start": 0.7411535825307953,
+      "random_start": 2.5654601179614036
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 21765.585,
+     "savings_pct": {
+      "asap": 3.094460437868589,
+      "latest_start": -0.46172379653412843,
+      "random_start": 1.3846907639557309
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 21561.985,
+     "savings_pct": {
+      "asap": 4.000935860185509,
+      "latest_start": 0.4780169439501822,
+      "random_start": 2.3071597424122468
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 21569.075,
+     "savings_pct": {
+      "asap": 3.9693695009309553,
+      "latest_start": 0.44529218044313923,
+      "random_start": 2.2750364366300424
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|11",
+   "window": "summer_2023",
+   "i": 11,
+   "jobs_seed": 1848197762639667645,
+   "offset_slot": 2676,
+   "start_utc": "2023-07-26T18:00Z",
+   "horizon": 125,
+   "capacity": 25,
+   "realised_contention": 0.88,
+   "baseline_carbon_g": {
+    "asap": 26967.07,
+    "latest_start": 31374.655,
+    "random_start": 29586.96675
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 26757.43,
+     "savings_pct": {
+      "asap": 0.7773925754633314,
+      "latest_start": 14.716416802033358,
+      "random_start": 9.563456686549321
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 26888.72,
+     "savings_pct": {
+      "asap": 0.2905395358116345,
+      "latest_start": 14.297958017386957,
+      "random_start": 9.119714003802024
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 27288.88,
+     "savings_pct": {
+      "asap": -1.1933443269884392,
+      "latest_start": 13.022533634234378,
+      "random_start": 7.7672265947978545
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 31074.09,
+     "savings_pct": {
+      "asap": -15.229759851552283,
+      "latest_start": 0.9579866296537721,
+      "random_start": -5.026278166889144
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 30611.010000000002,
+     "savings_pct": {
+      "asap": -13.512554385774955,
+      "latest_start": 2.4339550506611047,
+      "random_start": -3.461129552930607
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|12",
+   "window": "summer_2023",
+   "i": 12,
+   "jobs_seed": 7581197985103530674,
+   "offset_slot": 1312,
+   "start_utc": "2023-06-28T08:00Z",
+   "horizon": 113,
+   "capacity": 27,
+   "realised_contention": 0.8888888888888888,
+   "baseline_carbon_g": {
+    "asap": 26996.585000000003,
+    "latest_start": 25185.675000000003,
+    "random_start": 26483.887783505157
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 97,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 24462.115,
+     "savings_pct": {
+      "asap": 9.388113348410553,
+      "latest_start": 2.8729029497919005,
+      "random_start": 7.633972776324657
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 24515.625,
+     "savings_pct": {
+      "asap": 9.18990309329866,
+      "latest_start": 2.660440905395638,
+      "random_start": 7.431925401568276
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 24849.170000000002,
+     "savings_pct": {
+      "asap": 7.954394972549308,
+      "latest_start": 1.3360968089995642,
+      "random_start": 6.172499282840563
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 25429.37,
+     "savings_pct": {
+      "asap": 5.805234254628886,
+      "latest_start": -0.9675936817258066,
+      "random_start": 3.981733316971456
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 24513.34,
+     "savings_pct": {
+      "asap": 9.19836712680512,
+      "latest_start": 2.669513523064213,
+      "random_start": 7.440553288903695
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|13",
+   "window": "summer_2023",
+   "i": 13,
+   "jobs_seed": 8840531831143919669,
+   "offset_slot": 3490,
+   "start_utc": "2023-08-12T17:00Z",
+   "horizon": 124,
+   "capacity": 28,
+   "realised_contention": 0.8928571428571429,
+   "baseline_carbon_g": {
+    "asap": 14303.195,
+    "latest_start": 17065.575,
+    "random_start": 15267.868894736841
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 95,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 13557.03,
+     "savings_pct": {
+      "asap": 5.216771497557008,
+      "latest_start": 20.559195925129973,
+      "random_start": 11.20548589021879
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 13578.68,
+     "savings_pct": {
+      "asap": 5.065406715073097,
+      "latest_start": 20.432332341570678,
+      "random_start": 11.063684829774378
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 13684.5,
+     "savings_pct": {
+      "asap": 4.3255720138053055,
+      "latest_start": 19.812253615831878,
+      "random_start": 10.370595304775389
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 14124.36,
+     "savings_pct": {
+      "asap": 1.2503150519866306,
+      "latest_start": 17.23478406089452,
+      "random_start": 7.4896431363189935
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 14019.32,
+     "savings_pct": {
+      "asap": 1.9846964262180584,
+      "latest_start": 17.850292181775306,
+      "random_start": 8.177623893320453
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|14",
+   "window": "summer_2023",
+   "i": 14,
+   "jobs_seed": 4150889714924627835,
+   "offset_slot": 2300,
+   "start_utc": "2023-07-18T22:00Z",
+   "horizon": 112,
+   "capacity": 17,
+   "realised_contention": 0.8823529411764706,
+   "baseline_carbon_g": {
+    "asap": 21399.274999999998,
+    "latest_start": 21255.81,
+    "random_start": 21491.598906249998
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 96,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 20110.935,
+     "savings_pct": {
+      "asap": 6.020484338838567,
+      "latest_start": 5.386174415371609,
+      "random_start": 6.424202835129608
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 20170.17,
+     "savings_pct": {
+      "asap": 5.743675895561881,
+      "latest_start": 5.107497667696516,
+      "random_start": 6.148583509371716
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 20344.465,
+     "savings_pct": {
+      "asap": 4.929185685029038,
+      "latest_start": 4.287510097239301,
+      "random_start": 5.337592197090548
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 20374.125,
+     "savings_pct": {
+      "asap": 4.790582858531413,
+      "latest_start": 4.147971778069155,
+      "random_start": 5.199584782521805
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 20365.625,
+     "savings_pct": {
+      "asap": 4.830303830386767,
+      "latest_start": 4.187960844587909,
+      "random_start": 5.239135120479807
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|15",
+   "window": "summer_2023",
+   "i": 15,
+   "jobs_seed": 7278476161230885459,
+   "offset_slot": 960,
+   "start_utc": "2023-06-21T00:00Z",
+   "horizon": 124,
+   "capacity": 26,
+   "realised_contention": 0.8846153846153846,
+   "baseline_carbon_g": {
+    "asap": 31795.36,
+    "latest_start": 30019.32,
+    "random_start": 31294.994049999998
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 28888.305,
+     "savings_pct": {
+      "asap": 9.143016465295565,
+      "latest_start": 3.7676236503691602,
+      "random_start": 7.690332345661517
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 28935.455,
+     "savings_pct": {
+      "asap": 8.99472438745779,
+      "latest_start": 3.6105581338950983,
+      "random_start": 7.539669271801622
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 29000.03,
+     "savings_pct": {
+      "asap": 8.791628715636502,
+      "latest_start": 3.3954466656806384,
+      "random_start": 7.333326366297868
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 29142.545000000002,
+     "savings_pct": {
+      "asap": 8.34340293678071,
+      "latest_start": 2.9207024009870906,
+      "random_start": 6.877934044534499
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 29142.545000000002,
+     "savings_pct": {
+      "asap": 8.34340293678071,
+      "latest_start": 2.9207024009870906,
+      "random_start": 6.877934044534499
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|16",
+   "window": "summer_2023",
+   "i": 16,
+   "jobs_seed": 1649360689645604196,
+   "offset_slot": 1131,
+   "start_utc": "2023-06-24T13:30Z",
+   "horizon": 120,
+   "capacity": 29,
+   "realised_contention": 0.896551724137931,
+   "baseline_carbon_g": {
+    "asap": 18232.805,
+    "latest_start": 15890.05,
+    "random_start": 17041.086565656566
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 99,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 15071.1,
+     "savings_pct": {
+      "asap": 17.340749270339916,
+      "latest_start": 5.15385414142812,
+      "random_start": 11.560216879754256
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 15186.98,
+     "savings_pct": {
+      "asap": 16.70519154896902,
+      "latest_start": 4.424592748292168,
+      "random_start": 10.880213292227534
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 15167.835,
+     "savings_pct": {
+      "asap": 16.810194591561757,
+      "latest_start": 4.5450769506703885,
+      "random_start": 10.992559414795702
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 15173.85,
+     "savings_pct": {
+      "asap": 16.777204604557554,
+      "latest_start": 4.507223073558604,
+      "random_start": 10.957262369757956
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 15183.05,
+     "savings_pct": {
+      "asap": 16.72674610406902,
+      "latest_start": 4.449325206654478,
+      "random_start": 10.90327520195294
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|17",
+   "window": "summer_2023",
+   "i": 17,
+   "jobs_seed": 8385958420774279463,
+   "offset_slot": 3909,
+   "start_utc": "2023-08-21T10:30Z",
+   "horizon": 112,
+   "capacity": 26,
+   "realised_contention": 0.8846153846153846,
+   "baseline_carbon_g": {
+    "asap": 17942.655,
+    "latest_start": 17852.685,
+    "random_start": 17731.41415
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 16723.36,
+     "savings_pct": {
+      "asap": 6.795510474899051,
+      "latest_start": 6.325799172505428,
+      "random_start": 5.685131154640589
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 16967.79,
+     "savings_pct": {
+      "asap": 5.4332260192262405,
+      "latest_start": 4.956649377950714,
+      "random_start": 4.306617303843188
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 17153.89,
+     "savings_pct": {
+      "asap": 4.39603280562436,
+      "latest_start": 3.914229148164558,
+      "random_start": 3.2570676264983693
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 17001.59,
+     "savings_pct": {
+      "asap": 5.24484810079667,
+      "latest_start": 4.767322114292618,
+      "random_start": 4.1159951700750295
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 17049.07,
+     "savings_pct": {
+      "asap": 4.980227285203885,
+      "latest_start": 4.501367721437989,
+      "random_start": 3.8482218295036597
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|18",
+   "window": "summer_2023",
+   "i": 18,
+   "jobs_seed": 6704569859498959654,
+   "offset_slot": 1350,
+   "start_utc": "2023-06-29T03:00Z",
+   "horizon": 119,
+   "capacity": 17,
+   "realised_contention": 0.8823529411764706,
+   "baseline_carbon_g": {
+    "asap": 22395.47,
+    "latest_start": 21176.835,
+    "random_start": 22064.938559322032
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 59,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 20320.755,
+     "savings_pct": {
+      "asap": 9.263994013074965,
+      "latest_start": 4.042530434788759,
+      "random_start": 7.904774149416998
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 20374.06,
+     "savings_pct": {
+      "asap": 9.025977128410343,
+      "latest_start": 3.7908167108068693,
+      "random_start": 7.663191786263396
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 20765.025,
+     "savings_pct": {
+      "asap": 7.280244620898777,
+      "latest_start": 1.9446248695803585,
+      "random_start": 5.891308311723538
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 20549.445,
+     "savings_pct": {
+      "asap": 8.24285000493404,
+      "latest_start": 2.962624018178351,
+      "random_start": 6.868333465998999
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 20507.42,
+     "savings_pct": {
+      "asap": 8.430499560848702,
+      "latest_start": 3.1610719921083623,
+      "random_start": 7.058794000874347
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|19",
+   "window": "summer_2023",
+   "i": 19,
+   "jobs_seed": 874772892677620067,
+   "offset_slot": 3970,
+   "start_utc": "2023-08-22T17:00Z",
+   "horizon": 119,
+   "capacity": 26,
+   "realised_contention": 0.8846153846153846,
+   "baseline_carbon_g": {
+    "asap": 39578.195,
+    "latest_start": 37417.755,
+    "random_start": 38544.1387
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 36670.445,
+     "savings_pct": {
+      "asap": 7.346848435104228,
+      "latest_start": 1.9972069409295072,
+      "random_start": 4.861163754581454
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 36773.895,
+     "savings_pct": {
+      "asap": 7.08546713663926,
+      "latest_start": 1.7207339136193518,
+      "random_start": 4.592770158332805
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 36841.090000000004,
+     "savings_pct": {
+      "asap": 6.915689308216294,
+      "latest_start": 1.5411533909503485,
+      "random_start": 4.418437556110183
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 37945.055,
+     "savings_pct": {
+      "asap": 4.126363013775639,
+      "latest_start": -1.4092240435055576,
+      "random_start": 1.5542796394098768
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 36973.78,
+     "savings_pct": {
+      "asap": 6.580428945786944,
+      "latest_start": 1.1865356433062288,
+      "random_start": 4.074182879587874
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|20",
+   "window": "summer_2023",
+   "i": 20,
+   "jobs_seed": 83867823945643064,
+   "offset_slot": 3629,
+   "start_utc": "2023-08-15T14:30Z",
+   "horizon": 123,
+   "capacity": 28,
+   "realised_contention": 0.8928571428571429,
+   "baseline_carbon_g": {
+    "asap": 37750.23,
+    "latest_start": 36628.575,
+    "random_start": 37556.4005
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 35274.245,
+     "savings_pct": {
+      "asap": 6.55886070098116,
+      "latest_start": 3.6974684382343423,
+      "random_start": 6.076608699494512
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 35301.41,
+     "savings_pct": {
+      "asap": 6.486900874511227,
+      "latest_start": 3.6233050289289,
+      "random_start": 6.004277486603115
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 36050.94,
+     "savings_pct": {
+      "asap": 4.501403037809308,
+      "latest_start": 1.5770064765009144,
+      "random_start": 4.008532447085819
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 37400.365,
+     "savings_pct": {
+      "asap": 0.9267890553249747,
+      "latest_start": -2.1070707773916975,
+      "random_start": 0.41546979455607147
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 36539.44,
+     "savings_pct": {
+      "asap": 3.207371186877539,
+      "latest_start": 0.24334826020393852,
+      "random_start": 2.707822066174848
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|21",
+   "window": "summer_2023",
+   "i": 21,
+   "jobs_seed": 473892248431421526,
+   "offset_slot": 2262,
+   "start_utc": "2023-07-18T03:00Z",
+   "horizon": 123,
+   "capacity": 36,
+   "realised_contention": 0.8888888888888888,
+   "baseline_carbon_g": {
+    "asap": 40128.765,
+    "latest_start": 37575.305,
+    "random_start": 38378.21285
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 36547.275,
+     "savings_pct": {
+      "asap": 8.924994327635046,
+      "latest_start": 2.735919242704747,
+      "random_start": 4.7707741294681
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 36646.025,
+     "savings_pct": {
+      "asap": 8.67891149902071,
+      "latest_start": 2.4731136580261928,
+      "random_start": 4.5134666816566
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 37930.24,
+     "savings_pct": {
+      "asap": 5.478675957259092,
+      "latest_start": -0.9445964577000711,
+      "random_start": 1.167258235162989
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 36890.435,
+     "savings_pct": {
+      "asap": 8.069847153282693,
+      "latest_start": 1.8226598559878693,
+      "random_start": 3.8766209771542446
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 36810.405,
+     "savings_pct": {
+      "asap": 8.269280153525784,
+      "latest_start": 2.035645485778496,
+      "random_start": 4.085150749795804
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|22",
+   "window": "summer_2023",
+   "i": 22,
+   "jobs_seed": 9010371940038098943,
+   "offset_slot": 4210,
+   "start_utc": "2023-08-27T17:00Z",
+   "horizon": 109,
+   "capacity": 27,
+   "realised_contention": 0.8888888888888888,
+   "baseline_carbon_g": {
+    "asap": 23108.76,
+    "latest_start": 25140.905,
+    "random_start": 23852.474242424243
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 99,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 21608.755,
+     "savings_pct": {
+      "asap": 6.4910665911974395,
+      "latest_start": 14.049414688930243,
+      "random_start": 9.406651987631292
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 22007.415,
+     "savings_pct": {
+      "asap": 4.765919936855104,
+      "latest_start": 12.463712026277488,
+      "random_start": 7.735294978927603
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 21664.055,
+     "savings_pct": {
+      "asap": 6.251763400545933,
+      "latest_start": 13.82945442894756,
+      "random_start": 9.174810211227056
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 23350.68,
+     "savings_pct": {
+      "asap": -1.0468757302425655,
+      "latest_start": 7.120765939014522,
+      "random_start": 2.1037408418274137
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 23481.91,
+     "savings_pct": {
+      "asap": -1.6147556164848371,
+      "latest_start": 6.59878791157279,
+      "random_start": 1.5535673098648781
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|23",
+   "window": "summer_2023",
+   "i": 23,
+   "jobs_seed": 654984945632648074,
+   "offset_slot": 3718,
+   "start_utc": "2023-08-17T11:00Z",
+   "horizon": 111,
+   "capacity": 37,
+   "realised_contention": 0.8918918918918919,
+   "baseline_carbon_g": {
+    "asap": 17849.57,
+    "latest_start": 18394.53,
+    "random_start": 18600.610549999998
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 17181.925,
+     "savings_pct": {
+      "asap": 3.7403982280805668,
+      "latest_start": 6.592204312912586,
+      "random_start": 7.627091305344267
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 17457.975,
+     "savings_pct": {
+      "asap": 2.1938623731552145,
+      "latest_start": 5.091486436456927,
+      "random_start": 6.1430002360863325
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 18449.06,
+     "savings_pct": {
+      "asap": -3.3585683016453705,
+      "latest_start": -0.2964468241374065,
+      "random_start": 0.8147611584717379
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 18312.21,
+     "savings_pct": {
+      "asap": -2.5918831658129546,
+      "latest_start": 0.44752434555272524,
+      "random_start": 1.550489696156767
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 18602.335,
+     "savings_pct": {
+      "asap": -4.2172724609052175,
+      "latest_start": -1.1297108433865954,
+      "random_start": -0.009270932238305076
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|24",
+   "window": "summer_2023",
+   "i": 24,
+   "jobs_seed": 5412598667315191254,
+   "offset_slot": 2306,
+   "start_utc": "2023-07-19T01:00Z",
+   "horizon": 121,
+   "capacity": 17,
+   "realised_contention": 0.8823529411764706,
+   "baseline_carbon_g": {
+    "asap": 21082.885000000002,
+    "latest_start": 20003.015,
+    "random_start": 20549.883402061856
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 97,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 19388.475,
+     "savings_pct": {
+      "asap": 8.036898175937512,
+      "latest_start": 3.072236860293315,
+      "random_start": 5.651654461189442
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 19425.76,
+     "savings_pct": {
+      "asap": 7.860048565459629,
+      "latest_start": 2.8858399596260917,
+      "random_start": 5.470217908628473
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 19543.44,
+     "savings_pct": {
+      "asap": 7.301870688001206,
+      "latest_start": 2.2975286475563848,
+      "random_start": 4.897562591332643
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 19471.04,
+     "savings_pct": {
+      "asap": 7.64527719996576,
+      "latest_start": 2.659474084281787,
+      "random_start": 5.2498760258348245
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 19555.11,
+     "savings_pct": {
+      "asap": 7.246517732274313,
+      "latest_start": 2.2391874424930385,
+      "random_start": 4.84077394795362
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|25",
+   "window": "summer_2023",
+   "i": 25,
+   "jobs_seed": 6267436070594029465,
+   "offset_slot": 3134,
+   "start_utc": "2023-08-05T07:00Z",
+   "horizon": 121,
+   "capacity": 23,
+   "realised_contention": 0.8695652173913043,
+   "baseline_carbon_g": {
+    "asap": 10712.86,
+    "latest_start": 9775.145,
+    "random_start": 10125.4365
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 9150.44,
+     "savings_pct": {
+      "asap": 14.58452738111018,
+      "latest_start": 6.390749190932716,
+      "random_start": 9.629179937082212
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 9205.31,
+     "savings_pct": {
+      "asap": 14.072339225939675,
+      "latest_start": 5.829427594168689,
+      "random_start": 9.087277373177939
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 9573.75,
+     "savings_pct": {
+      "asap": 10.633108245603887,
+      "latest_start": 2.060276343726875,
+      "random_start": 5.4485206637758266
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 10137.435,
+     "savings_pct": {
+      "asap": 5.371348080717951,
+      "latest_start": -3.706236582679838,
+      "random_start": -0.11849859509760093
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 9762.91,
+     "savings_pct": {
+      "asap": 8.867379952692378,
+      "latest_start": 0.12516438375083522,
+      "random_start": 3.580354288923741
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|26",
+   "window": "summer_2023",
+   "i": 26,
+   "jobs_seed": 2734925225161109548,
+   "offset_slot": 1777,
+   "start_utc": "2023-07-08T00:30Z",
+   "horizon": 115,
+   "capacity": 37,
+   "realised_contention": 0.8918918918918919,
+   "baseline_carbon_g": {
+    "asap": 21105.2,
+    "latest_start": 24310.295,
+    "random_start": 22779.201999999997
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 90,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 20595.095,
+     "savings_pct": {
+      "asap": 2.416963591910996,
+      "latest_start": 15.282414302253416,
+      "random_start": 9.58816292159838
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 20633.005,
+     "savings_pct": {
+      "asap": 2.237339612986372,
+      "latest_start": 15.12647213865565,
+      "random_start": 9.421739181205718
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 21016.76,
+     "savings_pct": {
+      "asap": 0.41904364801092775,
+      "latest_start": 13.547902236480471,
+      "random_start": 7.73706646966825
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 21682.285,
+     "savings_pct": {
+      "asap": -2.734326137634323,
+      "latest_start": 10.810276057941701,
+      "random_start": 4.815432077032364
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 21856.125,
+     "savings_pct": {
+      "asap": -3.5580094005268807,
+      "latest_start": 10.095188067442203,
+      "random_start": 4.052279794524837
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|27",
+   "window": "summer_2023",
+   "i": 27,
+   "jobs_seed": 673280198245204940,
+   "offset_slot": 4005,
+   "start_utc": "2023-08-23T10:30Z",
+   "horizon": 118,
+   "capacity": 29,
+   "realised_contention": 0.896551724137931,
+   "baseline_carbon_g": {
+    "asap": 38351.745,
+    "latest_start": 37027.915,
+    "random_start": 37573.74257575758
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 99,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 36428.920000000006,
+     "savings_pct": {
+      "asap": 5.013657136070333,
+      "latest_start": 1.6176849277092575,
+      "random_start": 3.0468686302657693
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 36601.565,
+     "savings_pct": {
+      "asap": 4.563495089988735,
+      "latest_start": 1.151428591104842,
+      "random_start": 2.5873855227422013
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 36546.11,
+     "savings_pct": {
+      "asap": 4.708090857404277,
+      "latest_start": 1.3011939775707064,
+      "random_start": 2.7349752920822965
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 37498.865000000005,
+     "savings_pct": {
+      "asap": 2.2238362296161425,
+      "latest_start": -1.2718782572553826,
+      "random_start": 0.19928165422063127
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 37480.98,
+     "savings_pct": {
+      "asap": 2.2704703527831636,
+      "latest_start": -1.2235768608629525,
+      "random_start": 0.24688138417551034
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|28",
+   "window": "summer_2023",
+   "i": 28,
+   "jobs_seed": 2799437580110170624,
+   "offset_slot": 945,
+   "start_utc": "2023-06-20T16:30Z",
+   "horizon": 122,
+   "capacity": 24,
+   "realised_contention": 0.875,
+   "baseline_carbon_g": {
+    "asap": 29395.575,
+    "latest_start": 29128.095,
+    "random_start": 29212.482222222225
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 99,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 26698.045,
+     "savings_pct": {
+      "asap": 9.17665328880283,
+      "latest_start": 8.34263277430262,
+      "random_start": 8.60740694027524
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 26793.16,
+     "savings_pct": {
+      "asap": 8.853084180186986,
+      "latest_start": 8.016092367180212,
+      "random_start": 8.281809823000328
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 26846.32,
+     "savings_pct": {
+      "asap": 8.67224063485746,
+      "latest_start": 7.833588156039732,
+      "random_start": 8.099832818801895
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 26840.43,
+     "savings_pct": {
+      "asap": 8.692277664240281,
+      "latest_start": 7.853809183195814,
+      "random_start": 8.119995432698222
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 26837.59,
+     "savings_pct": {
+      "asap": 8.701938982312816,
+      "latest_start": 7.863559220058851,
+      "random_start": 8.129717304254346
+     }
+    }
+   }
+  },
+  {
+   "key": "summer_2023|1.0|29",
+   "window": "summer_2023",
+   "i": 29,
+   "jobs_seed": 7717723413967222079,
+   "offset_slot": 3865,
+   "start_utc": "2023-08-20T12:30Z",
+   "horizon": 122,
+   "capacity": 30,
+   "realised_contention": 0.9,
+   "baseline_carbon_g": {
+    "asap": 26996.690000000002,
+    "latest_start": 27574.19,
+    "random_start": 27495.37715
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 25155.055,
+     "savings_pct": {
+      "asap": 6.821706661075864,
+      "latest_start": 8.773186084523239,
+      "random_start": 8.511693210216613
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 25484.195,
+     "savings_pct": {
+      "asap": 5.602520160804908,
+      "latest_start": 7.579533614586681,
+      "random_start": 7.3146192504582555
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 25267.525,
+     "savings_pct": {
+      "asap": 6.405100032633633,
+      "latest_start": 8.365304656274573,
+      "random_start": 8.102642629144654
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 25301.975000000002,
+     "savings_pct": {
+      "asap": 6.277491796216498,
+      "latest_start": 8.240368982733479,
+      "random_start": 7.977348839530278
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 25298.72,
+     "savings_pct": {
+      "asap": 6.2895488298750735,
+      "latest_start": 8.252173499928729,
+      "random_start": 7.989187193236952
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|0",
+   "window": "winter_2023",
+   "i": 0,
+   "jobs_seed": 7303216780246247575,
+   "offset_slot": 2194,
+   "start_utc": "2023-12-16T17:00Z",
+   "horizon": 118,
+   "capacity": 24,
+   "realised_contention": 0.875,
+   "baseline_carbon_g": {
+    "asap": 8595.58,
+    "latest_start": 8824.1,
+    "random_start": 8631.59974489796
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 98,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 7987.9800000000005,
+     "savings_pct": {
+      "asap": 7.0687492874244615,
+      "latest_start": 9.475413923232963,
+      "random_start": 7.456552248943141
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 8106.23,
+     "savings_pct": {
+      "asap": 5.693042237987435,
+      "latest_start": 8.1353339150735,
+      "random_start": 6.08658603764036
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 8216.96,
+     "savings_pct": {
+      "asap": 4.404822013174222,
+      "latest_start": 6.880475062612631,
+      "random_start": 4.803741567639873
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 8082.06,
+     "savings_pct": {
+      "asap": 5.974233268726479,
+      "latest_start": 8.409242868961138,
+      "random_start": 6.366603655629259
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 8050.9800000000005,
+     "savings_pct": {
+      "asap": 6.335814453474919,
+      "latest_start": 8.761460092247367,
+      "random_start": 6.726675958777594
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|1",
+   "window": "winter_2023",
+   "i": 1,
+   "jobs_seed": 918402511481404706,
+   "offset_slot": 298,
+   "start_utc": "2023-11-07T05:00Z",
+   "horizon": 118,
+   "capacity": 29,
+   "realised_contention": 0.896551724137931,
+   "baseline_carbon_g": {
+    "asap": 12842.53,
+    "latest_start": 15323.23,
+    "random_start": 14179.756199999998
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 12395.72,
+     "savings_pct": {
+      "asap": 3.4791431283399863,
+      "latest_start": 19.105045085141974,
+      "random_start": 12.581571748038932
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 12599.57,
+     "savings_pct": {
+      "asap": 1.891839069093091,
+      "latest_start": 17.774711989573998,
+      "random_start": 11.143958878503133
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 13136.975,
+     "savings_pct": {
+      "asap": -2.2927335968847236,
+      "latest_start": 14.267585881044658,
+      "random_start": 7.354013604267736
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 13096.875,
+     "savings_pct": {
+      "asap": -1.980489825602894,
+      "latest_start": 14.529280053878976,
+      "random_start": 7.636811132197027
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 13120.085,
+     "savings_pct": {
+      "asap": -2.1612174548161343,
+      "latest_start": 14.377810683517772,
+      "random_start": 7.473127076754669
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|2",
+   "window": "winter_2023",
+   "i": 2,
+   "jobs_seed": 2862192557752622361,
+   "offset_slot": 1924,
+   "start_utc": "2023-12-11T02:00Z",
+   "horizon": 115,
+   "capacity": 33,
+   "realised_contention": 0.8787878787878788,
+   "baseline_carbon_g": {
+    "asap": 21768.420000000002,
+    "latest_start": 25205.08,
+    "random_start": 23544.439343434344
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 99,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 20928.955,
+     "savings_pct": {
+      "asap": 3.8563432715833303,
+      "latest_start": 16.965330004903773,
+      "random_start": 11.1087136341758
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 21089.65,
+     "savings_pct": {
+      "asap": 3.118140866447819,
+      "latest_start": 16.327779955469293,
+      "random_start": 10.426195789278331
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 21055.505,
+     "savings_pct": {
+      "asap": 3.2749965316729504,
+      "latest_start": 16.463248678441015,
+      "random_start": 10.571219416734221
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 21230.975000000002,
+     "savings_pct": {
+      "asap": 2.4689205739323277,
+      "latest_start": 15.767079493498926,
+      "random_start": 9.825947900855322
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 21230.975000000002,
+     "savings_pct": {
+      "asap": 2.4689205739323277,
+      "latest_start": 15.767079493498926,
+      "random_start": 9.825947900855322
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|3",
+   "window": "winter_2023",
+   "i": 3,
+   "jobs_seed": 5911184772697565051,
+   "offset_slot": 329,
+   "start_utc": "2023-11-07T20:30Z",
+   "horizon": 125,
+   "capacity": 30,
+   "realised_contention": 0.9,
+   "baseline_carbon_g": {
+    "asap": 16582.955,
+    "latest_start": 15156.775,
+    "random_start": 15898.92445
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 13423.055,
+     "savings_pct": {
+      "asap": 19.055108091410737,
+      "latest_start": 11.438581096572321,
+      "random_start": 15.57255937523497
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 13660.640000000001,
+     "savings_pct": {
+      "asap": 17.62240203871988,
+      "latest_start": 9.871064260042116,
+      "random_start": 14.078213007672977
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 14437.19,
+     "savings_pct": {
+      "asap": 12.939581636686592,
+      "latest_start": 4.747612866193495,
+      "random_start": 9.193920347234558
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 13597.42,
+     "savings_pct": {
+      "asap": 18.00363686689134,
+      "latest_start": 10.288171461277216,
+      "random_start": 14.475849968580738
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 13805.84,
+     "savings_pct": {
+      "asap": 16.74680417332135,
+      "latest_start": 8.913076825380067,
+      "random_start": 13.164943682715597
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|4",
+   "window": "winter_2023",
+   "i": 4,
+   "jobs_seed": 6622257793796039430,
+   "offset_slot": 1770,
+   "start_utc": "2023-12-07T21:00Z",
+   "horizon": 126,
+   "capacity": 27,
+   "realised_contention": 0.8888888888888888,
+   "baseline_carbon_g": {
+    "asap": 22360.22,
+    "latest_start": 20150.335,
+    "random_start": 21689.549450000002
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 17315.93,
+     "savings_pct": {
+      "asap": 22.559214533667383,
+      "latest_start": 14.066292198119779,
+      "random_start": 20.164639473412397
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 17431.8,
+     "savings_pct": {
+      "asap": 22.041017485516697,
+      "latest_start": 13.49126453728933,
+      "random_start": 19.63041906340753
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 17364.895,
+     "savings_pct": {
+      "asap": 22.34023189396169,
+      "latest_start": 13.823293756654659,
+      "random_start": 19.938885590820796
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 17516.605,
+     "savings_pct": {
+      "asap": 21.661750197448868,
+      "latest_start": 13.070403047889773,
+      "random_start": 19.23942431178533
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 17936.735,
+     "savings_pct": {
+      "asap": 19.78283308482654,
+      "latest_start": 10.985425304343568,
+      "random_start": 17.30240851084162
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|5",
+   "window": "winter_2023",
+   "i": 5,
+   "jobs_seed": 7669860772645908950,
+   "offset_slot": 967,
+   "start_utc": "2023-11-21T03:30Z",
+   "horizon": 126,
+   "capacity": 24,
+   "realised_contention": 0.875,
+   "baseline_carbon_g": {
+    "asap": 27101.945,
+    "latest_start": 26910.445,
+    "random_start": 27231.4467
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 25878.81,
+     "savings_pct": {
+      "asap": 4.513089374212805,
+      "latest_start": 3.8335858065520596,
+      "random_start": 4.967186337551428
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 26046.02,
+     "savings_pct": {
+      "asap": 3.8961225845598877,
+      "latest_start": 3.2122285603229503,
+      "random_start": 4.3531535913587724
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 26188.985,
+     "savings_pct": {
+      "asap": 3.368614319009205,
+      "latest_start": 2.680966442583908,
+      "random_start": 3.8281539408627885
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 26408.24,
+     "savings_pct": {
+      "asap": 2.559613341404088,
+      "latest_start": 1.8662084554900455,
+      "random_start": 3.0230002433179535
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 26242.205,
+     "savings_pct": {
+      "asap": 3.1722446488619096,
+      "latest_start": 2.4831993673831776,
+      "random_start": 3.632718125107906
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|6",
+   "window": "winter_2023",
+   "i": 6,
+   "jobs_seed": 6035097490541369333,
+   "offset_slot": 3354,
+   "start_utc": "2024-01-09T21:00Z",
+   "horizon": 114,
+   "capacity": 25,
+   "realised_contention": 0.88,
+   "baseline_carbon_g": {
+    "asap": 24299.015,
+    "latest_start": 24613.525,
+    "random_start": 24444.96965
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 24111.885,
+     "savings_pct": {
+      "asap": 0.7701135210624834,
+      "latest_start": 2.038066469552829,
+      "random_start": 1.3625897465575323
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 24178.0,
+     "savings_pct": {
+      "asap": 0.4980243026311948,
+      "latest_start": 1.7694539892193477,
+      "random_start": 1.0921251031293429
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 24360.265,
+     "savings_pct": {
+      "asap": -0.2520678307330565,
+      "latest_start": 1.0289464836913933,
+      "random_start": 0.34651157768976687
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 24289.28,
+     "savings_pct": {
+      "asap": 0.04006335236222778,
+      "latest_start": 1.3173448337855005,
+      "random_start": 0.636898520346497
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 24352.765,
+     "savings_pct": {
+      "asap": -0.22120238207186588,
+      "latest_start": 1.0594175356841493,
+      "random_start": 0.3771927366659654
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|7",
+   "window": "winter_2023",
+   "i": 7,
+   "jobs_seed": 856982668701884256,
+   "offset_slot": 4216,
+   "start_utc": "2024-01-27T20:00Z",
+   "horizon": 114,
+   "capacity": 16,
+   "realised_contention": 0.875,
+   "baseline_carbon_g": {
+    "asap": 6586.9,
+    "latest_start": 6776.385,
+    "random_start": 6498.98485
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 5963.535,
+     "savings_pct": {
+      "asap": 9.463708269443893,
+      "latest_start": 11.995333795231533,
+      "random_start": 8.238976738036248
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 6174.17,
+     "savings_pct": {
+      "asap": 6.265921753784019,
+      "latest_start": 8.88696554283737,
+      "random_start": 4.997932100118678
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 6331.895,
+     "savings_pct": {
+      "asap": 3.8713962562054864,
+      "latest_start": 6.559397082662803,
+      "random_start": 2.5710146100740547
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 6349.07,
+     "savings_pct": {
+      "asap": 3.610651444533847,
+      "latest_start": 6.305943360656169,
+      "random_start": 2.3067425676488553
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 6305.415,
+     "savings_pct": {
+      "asap": 4.273406306456751,
+      "latest_start": 6.9501659070433615,
+      "random_start": 2.9784628594725815
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|8",
+   "window": "winter_2023",
+   "i": 8,
+   "jobs_seed": 7949351409583494398,
+   "offset_slot": 3646,
+   "start_utc": "2024-01-15T23:00Z",
+   "horizon": 118,
+   "capacity": 20,
+   "realised_contention": 0.9,
+   "baseline_carbon_g": {
+    "asap": 30460.16,
+    "latest_start": 30044.76,
+    "random_start": 30049.23835227273
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 88,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 29120.625,
+     "savings_pct": {
+      "asap": 4.397662389166701,
+      "latest_start": 3.0758608156630256,
+      "random_start": 3.090305788740547
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 29142.045000000002,
+     "savings_pct": {
+      "asap": 4.327341025129211,
+      "latest_start": 3.0045671857588365,
+      "random_start": 3.019022783997161
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 29252.155,
+     "savings_pct": {
+      "asap": 3.965852444635882,
+      "latest_start": 2.6380806503363634,
+      "random_start": 2.652590867456857
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 30169.28,
+     "savings_pct": {
+      "asap": 0.9549523049123873,
+      "latest_start": -0.4144483097884638,
+      "random_start": -0.3994831626678851
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 30161.78,
+     "savings_pct": {
+      "asap": 0.979574631256044,
+      "latest_start": -0.38948555421977227,
+      "random_start": -0.3745241273935925
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|9",
+   "window": "winter_2023",
+   "i": 9,
+   "jobs_seed": 2460604909612788087,
+   "offset_slot": 3388,
+   "start_utc": "2024-01-10T14:00Z",
+   "horizon": 119,
+   "capacity": 27,
+   "realised_contention": 0.8888888888888888,
+   "baseline_carbon_g": {
+    "asap": 40885.545,
+    "latest_start": 40832.98,
+    "random_start": 40721.32545
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 39913.375,
+     "savings_pct": {
+      "asap": 2.377784128840641,
+      "latest_start": 2.2521133652258616,
+      "random_start": 1.9840966399584536
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 40046.255,
+     "savings_pct": {
+      "asap": 2.0527792891106156,
+      "latest_start": 1.9266901411555213,
+      "random_start": 1.6577811319744242
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 40595.845,
+     "savings_pct": {
+      "asap": 0.7085633810188835,
+      "latest_start": 0.5807438007218724,
+      "random_start": 0.3081443165548912
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 40273.375,
+     "savings_pct": {
+      "asap": 1.497277338482337,
+      "latest_start": 1.3704730832772998,
+      "random_start": 1.1000389723316255
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 40270.83,
+     "savings_pct": {
+      "asap": 1.503502032319727,
+      "latest_start": 1.376705790270515,
+      "random_start": 1.106288768898594
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|10",
+   "window": "winter_2023",
+   "i": 10,
+   "jobs_seed": 8424976644465374504,
+   "offset_slot": 2033,
+   "start_utc": "2023-12-13T08:30Z",
+   "horizon": 114,
+   "capacity": 26,
+   "realised_contention": 0.8846153846153846,
+   "baseline_carbon_g": {
+    "asap": 17238.97,
+    "latest_start": 16952.595,
+    "random_start": 16898.112135416664
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 96,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 15101.244999999999,
+     "savings_pct": {
+      "asap": 12.400537851159331,
+      "latest_start": 10.92074694169242,
+      "random_start": 10.633537764556674
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 15111.59,
+     "savings_pct": {
+      "asap": 12.340528465447766,
+      "latest_start": 10.859723835790337,
+      "random_start": 10.572317908059693
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 15114.825,
+     "savings_pct": {
+      "asap": 12.321762843139702,
+      "latest_start": 10.840641211566727,
+      "random_start": 10.553173757671317
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 15114.494999999999,
+     "savings_pct": {
+      "asap": 12.323677110639453,
+      "latest_start": 10.842587816201602,
+      "random_start": 10.555126638545566
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 15151.025,
+     "savings_pct": {
+      "asap": 12.111773499228791,
+      "latest_start": 10.627104581923897,
+      "random_start": 10.338948643588145
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|11",
+   "window": "winter_2023",
+   "i": 11,
+   "jobs_seed": 2350066042137738796,
+   "offset_slot": 147,
+   "start_utc": "2023-11-04T01:30Z",
+   "horizon": 108,
+   "capacity": 40,
+   "realised_contention": 0.9,
+   "baseline_carbon_g": {
+    "asap": 22286.235,
+    "latest_start": 22151.615,
+    "random_start": 22408.234898989896
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 99,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 21458.545000000002,
+     "savings_pct": {
+      "asap": 3.7139068128824753,
+      "latest_start": 3.1287560748956667,
+      "random_start": 4.238128988163651
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 21719.225000000002,
+     "savings_pct": {
+      "asap": 2.5442161944357062,
+      "latest_start": 1.9519570017806802,
+      "random_start": 3.0748066596756045
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 21654.61,
+     "savings_pct": {
+      "asap": 2.834148522619455,
+      "latest_start": 2.243651309396633,
+      "random_start": 3.3631604737589895
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 21950.845,
+     "savings_pct": {
+      "asap": 1.504919965171324,
+      "latest_start": 0.9063447518386376,
+      "random_start": 2.0411687982194135
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 21655.8,
+     "savings_pct": {
+      "asap": 2.8288089037919653,
+      "latest_start": 2.238279240588112,
+      "random_start": 3.357849926072557
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|12",
+   "window": "winter_2023",
+   "i": 12,
+   "jobs_seed": 972774394976042062,
+   "offset_slot": 2189,
+   "start_utc": "2023-12-16T14:30Z",
+   "horizon": 113,
+   "capacity": 22,
+   "realised_contention": 0.8636363636363636,
+   "baseline_carbon_g": {
+    "asap": 7040.28,
+    "latest_start": 7492.155,
+    "random_start": 7267.907806122449
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 98,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 6677.485,
+     "savings_pct": {
+      "asap": 5.153133114023875,
+      "latest_start": 10.873640494624045,
+      "random_start": 8.123696968542724
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 6864.69,
+     "savings_pct": {
+      "asap": 2.494076940121702,
+      "latest_start": 8.374960208377965,
+      "random_start": 5.547921312138561
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 6903.8949999999995,
+     "savings_pct": {
+      "asap": 1.9372098836978107,
+      "latest_start": 7.851679523448196,
+      "random_start": 5.008495096976973
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 6755.535,
+     "savings_pct": {
+      "asap": 4.044512434164549,
+      "latest_start": 9.83188415082176,
+      "random_start": 7.049797820644188
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 6765.19,
+     "savings_pct": {
+      "asap": 3.907373002210142,
+      "latest_start": 9.70301602142508,
+      "random_start": 6.916953537838806
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|13",
+   "window": "winter_2023",
+   "i": 13,
+   "jobs_seed": 7397182012664385774,
+   "offset_slot": 827,
+   "start_utc": "2023-11-18T05:30Z",
+   "horizon": 119,
+   "capacity": 19,
+   "realised_contention": 0.8947368421052632,
+   "baseline_carbon_g": {
+    "asap": 10470.76,
+    "latest_start": 10499.475,
+    "random_start": 10348.199418604652
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 86,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 9436.44,
+     "savings_pct": {
+      "asap": 9.878175032184862,
+      "latest_start": 10.124649089597336,
+      "random_start": 8.810802553393323
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 9571.78,
+     "savings_pct": {
+      "asap": 8.585623202136231,
+      "latest_start": 8.835632257803363,
+      "random_start": 7.502942175706001
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 10091.34,
+     "savings_pct": {
+      "asap": 3.623614713736157,
+      "latest_start": 3.887194359717988,
+      "random_start": 2.482165333447806
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 10370.565,
+     "savings_pct": {
+      "asap": 0.9569028418185471,
+      "latest_start": 1.2277756744980093,
+      "random_start": -0.21613017386520406
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 9605.715,
+     "savings_pct": {
+      "asap": 8.261530204111258,
+      "latest_start": 8.512425621281066,
+      "random_start": 7.175010729593849
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|14",
+   "window": "winter_2023",
+   "i": 14,
+   "jobs_seed": 4277343764894645070,
+   "offset_slot": 387,
+   "start_utc": "2023-11-09T01:30Z",
+   "horizon": 119,
+   "capacity": 28,
+   "realised_contention": 0.8928571428571429,
+   "baseline_carbon_g": {
+    "asap": 24825.88,
+    "latest_start": 25784.675,
+    "random_start": 24443.27465
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 22332.34,
+     "savings_pct": {
+      "asap": 10.04411525392051,
+      "latest_start": 13.389096430340889,
+      "random_start": 8.636055030376214
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 22654.165,
+     "savings_pct": {
+      "asap": 8.747786584000245,
+      "latest_start": 12.140971332778088,
+      "random_start": 7.319435205053422
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 22751.3,
+     "savings_pct": {
+      "asap": 8.356521500949823,
+      "latest_start": 11.764255318323773,
+      "random_start": 6.92204573334449
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 22485.76,
+     "savings_pct": {
+      "asap": 9.426131118010732,
+      "latest_start": 12.794091839435637,
+      "random_start": 8.008397720965759
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 22748.165,
+     "savings_pct": {
+      "asap": 8.369149452104015,
+      "latest_start": 11.77641370310077,
+      "random_start": 6.934871347117144
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|15",
+   "window": "winter_2023",
+   "i": 15,
+   "jobs_seed": 6820696982649628430,
+   "offset_slot": 1883,
+   "start_utc": "2023-12-10T05:30Z",
+   "horizon": 123,
+   "capacity": 25,
+   "realised_contention": 0.88,
+   "baseline_carbon_g": {
+    "asap": 20211.125,
+    "latest_start": 22365.920000000002,
+    "random_start": 21989.707556818183
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 88,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 18407.41,
+     "savings_pct": {
+      "asap": 8.92436714928041,
+      "latest_start": 17.698847174629982,
+      "random_start": 16.290792169755104
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 18457.215,
+     "savings_pct": {
+      "asap": 8.67794345935716,
+      "latest_start": 17.476164629042763,
+      "random_start": 16.064299844328257
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 18765.155,
+     "savings_pct": {
+      "asap": 7.154327134189716,
+      "latest_start": 16.099337742422414,
+      "random_start": 14.663917419030756
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 18942.35,
+     "savings_pct": {
+      "asap": 6.277607010990241,
+      "latest_start": 15.307083276699561,
+      "random_start": 13.858108612605506
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 19926.125,
+     "savings_pct": {
+      "asap": 1.4101144790307318,
+      "latest_start": 10.908538526472427,
+      "random_start": 9.384311053187895
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|16",
+   "window": "winter_2023",
+   "i": 16,
+   "jobs_seed": 4416854629161727208,
+   "offset_slot": 2515,
+   "start_utc": "2023-12-23T09:30Z",
+   "horizon": 122,
+   "capacity": 26,
+   "realised_contention": 0.8846153846153846,
+   "baseline_carbon_g": {
+    "asap": 5101.375,
+    "latest_start": 5448.56,
+    "random_start": 5355.089569892473
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 93,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 4752.685,
+     "savings_pct": {
+      "asap": 6.83521599568743,
+      "latest_start": 12.77172317089286,
+      "random_start": 11.24919690007293
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 4772.465,
+     "savings_pct": {
+      "asap": 6.447477395800149,
+      "latest_start": 12.408691470773933,
+      "random_start": 10.879828661842005
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 4779.98,
+     "savings_pct": {
+      "asap": 6.30016417142438,
+      "latest_start": 12.270765119591246,
+      "random_start": 10.739494874667828
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 5078.335,
+     "savings_pct": {
+      "asap": 0.45164293940359146,
+      "latest_start": 6.794914619642628,
+      "random_start": 5.168066122524824
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 5336.655,
+     "savings_pct": {
+      "asap": -4.612089877729039,
+      "latest_start": 2.0538454197072373,
+      "random_start": 0.3442439132319438
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|17",
+   "window": "winter_2023",
+   "i": 17,
+   "jobs_seed": 5471547924152549423,
+   "offset_slot": 1477,
+   "start_utc": "2023-12-01T18:30Z",
+   "horizon": 119,
+   "capacity": 15,
+   "realised_contention": 0.8666666666666667,
+   "baseline_carbon_g": {
+    "asap": 28700.39,
+    "latest_start": 26727.155,
+    "random_start": 27836.245537634408
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 93,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 26680.315,
+     "savings_pct": {
+      "asap": 7.038493205144601,
+      "latest_start": 0.1752524726256878,
+      "random_start": 4.15260935987793
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 26761.43,
+     "savings_pct": {
+      "asap": 6.755866383697222,
+      "latest_start": -0.12824036078662865,
+      "random_start": 3.861208711430802
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 26995.635,
+     "savings_pct": {
+      "asap": 5.9398321764965605,
+      "latest_start": -1.0045214314804534,
+      "random_start": 3.019841653925311
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 28348.52,
+     "savings_pct": {
+      "asap": 1.2260112144817508,
+      "latest_start": -6.066358353517243,
+      "random_start": -1.8403144981351784
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 28330.32,
+     "savings_pct": {
+      "asap": 1.2894249869078425,
+      "latest_start": -5.998262815477371,
+      "random_start": -1.7749321175429593
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|18",
+   "window": "winter_2023",
+   "i": 18,
+   "jobs_seed": 8138960295382108823,
+   "offset_slot": 2944,
+   "start_utc": "2024-01-01T08:00Z",
+   "horizon": 122,
+   "capacity": 23,
+   "realised_contention": 0.8695652173913043,
+   "baseline_carbon_g": {
+    "asap": 11673.029999999999,
+    "latest_start": 13728.625,
+    "random_start": 13023.68455
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 10539.904999999999,
+     "savings_pct": {
+      "asap": 9.707205412819125,
+      "latest_start": 23.226798022380255,
+      "random_start": 19.071250846597028
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 10582.045,
+     "savings_pct": {
+      "asap": 9.34620231422346,
+      "latest_start": 22.919848127543727,
+      "random_start": 18.74768649859536
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 11125.529999999999,
+     "savings_pct": {
+      "asap": 4.690298919817734,
+      "latest_start": 18.961075854282576,
+      "random_start": 14.574635485930909
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 11893.22,
+     "savings_pct": {
+      "asap": -1.8863140075884368,
+      "latest_start": 13.36918300266779,
+      "random_start": 8.680067039860855
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 11363.289999999999,
+     "savings_pct": {
+      "asap": 2.6534670089942356,
+      "latest_start": 17.229219969224893,
+      "random_start": 12.749038443195406
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|19",
+   "window": "winter_2023",
+   "i": 19,
+   "jobs_seed": 1922729420553514722,
+   "offset_slot": 4213,
+   "start_utc": "2024-01-27T18:30Z",
+   "horizon": 115,
+   "capacity": 23,
+   "realised_contention": 0.8695652173913043,
+   "baseline_carbon_g": {
+    "asap": 9576.61,
+    "latest_start": 9683.985,
+    "random_start": 9584.0564
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 8883.765,
+     "savings_pct": {
+      "asap": 7.234762614328047,
+      "latest_start": 8.26333374122328,
+      "random_start": 7.30683721769417
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 9110.595,
+     "savings_pct": {
+      "asap": 4.8661791594311685,
+      "latest_start": 5.921012888805603,
+      "random_start": 4.94009405036473
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 9320.08,
+     "savings_pct": {
+      "asap": 2.678714075231221,
+      "latest_start": 3.757802185773735,
+      "random_start": 2.754328532540768
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 9251.715,
+     "savings_pct": {
+      "asap": 3.392588817963772,
+      "latest_start": 4.463761560968965,
+      "random_start": 3.4676486252731085
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 9169.135,
+     "savings_pct": {
+      "asap": 4.254898132011227,
+      "latest_start": 5.316509680673817,
+      "random_start": 4.329287962036609
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|20",
+   "window": "winter_2023",
+   "i": 20,
+   "jobs_seed": 1722073276979668200,
+   "offset_slot": 1116,
+   "start_utc": "2023-11-24T06:00Z",
+   "horizon": 119,
+   "capacity": 34,
+   "realised_contention": 0.8823529411764706,
+   "baseline_carbon_g": {
+    "asap": 18151.59,
+    "latest_start": 19454.38,
+    "random_start": 19168.683367346937
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 98,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 16745.76,
+     "savings_pct": {
+      "asap": 7.744941352245186,
+      "latest_start": 13.92293149409029,
+      "random_start": 12.640009336657357
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 16958.73,
+     "savings_pct": {
+      "asap": 6.571655706194337,
+      "latest_start": 12.828216576421358,
+      "random_start": 11.528978412317574
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 16826.920000000002,
+     "savings_pct": {
+      "asap": 7.297817987294768,
+      "latest_start": 13.505750376007866,
+      "random_start": 12.216610408078589
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 16891.055,
+     "savings_pct": {
+      "asap": 6.944488058621862,
+      "latest_start": 13.176081684433019,
+      "random_start": 11.882028221232884
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 16976.485,
+     "savings_pct": {
+      "asap": 6.473840583662366,
+      "latest_start": 12.736951781552536,
+      "random_start": 11.436353375637974
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|21",
+   "window": "winter_2023",
+   "i": 21,
+   "jobs_seed": 84090607991349425,
+   "offset_slot": 1226,
+   "start_utc": "2023-11-26T13:00Z",
+   "horizon": 118,
+   "capacity": 39,
+   "realised_contention": 0.8974358974358975,
+   "baseline_carbon_g": {
+    "asap": 38952.1,
+    "latest_start": 35521.345,
+    "random_start": 37049.106999999996
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 33880.615,
+     "savings_pct": {
+      "asap": 13.019798675809522,
+      "latest_start": 4.618997394383583,
+      "random_start": 8.552141351207194
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 34022.13,
+     "savings_pct": {
+      "asap": 12.65649348815597,
+      "latest_start": 4.220603133130245,
+      "random_start": 8.170175329731967
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 34255.515,
+     "savings_pct": {
+      "asap": 12.05733452111696,
+      "latest_start": 3.5635756472622355,
+      "random_start": 7.540241118362171
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 35492.26,
+     "savings_pct": {
+      "asap": 8.882293894295806,
+      "latest_start": 0.08188034546551975,
+      "random_start": 4.202117476137804
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 35726.57,
+     "savings_pct": {
+      "asap": 8.280760215752164,
+      "latest_start": -0.5777512084635268,
+      "random_start": 3.5696865784106397
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|22",
+   "window": "winter_2023",
+   "i": 22,
+   "jobs_seed": 8208328214599012857,
+   "offset_slot": 1701,
+   "start_utc": "2023-12-06T10:30Z",
+   "horizon": 124,
+   "capacity": 35,
+   "realised_contention": 0.8857142857142857,
+   "baseline_carbon_g": {
+    "asap": 33584.16,
+    "latest_start": 27287.455,
+    "random_start": 29936.08726804124
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 97,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 26180.445,
+     "savings_pct": {
+      "asap": 22.045258836308555,
+      "latest_start": 4.056845902265352,
+      "random_start": 12.545534873726258
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 26303.955,
+     "savings_pct": {
+      "asap": 21.67749617676905,
+      "latest_start": 3.604220327619413,
+      "random_start": 12.132955905425824
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 26188.49,
+     "savings_pct": {
+      "asap": 22.021304090976226,
+      "latest_start": 4.027363489926048,
+      "random_start": 12.518660954205751
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 33190.36,
+     "savings_pct": {
+      "asap": 1.172576595633188,
+      "latest_start": -21.63230319573591,
+      "random_start": -10.870735052382457
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 33904.200000000004,
+     "savings_pct": {
+      "asap": -0.9529492475023965,
+      "latest_start": -24.248303845118578,
+      "random_start": -13.255281815653271
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|23",
+   "window": "winter_2023",
+   "i": 23,
+   "jobs_seed": 7228074462851948097,
+   "offset_slot": 578,
+   "start_utc": "2023-11-13T01:00Z",
+   "horizon": 111,
+   "capacity": 24,
+   "realised_contention": 0.875,
+   "baseline_carbon_g": {
+    "asap": 8823.505,
+    "latest_start": 8722.985,
+    "random_start": 8658.459646464646
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 99,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 8090.6900000000005,
+     "savings_pct": {
+      "asap": 8.305259644551668,
+      "latest_start": 7.248608131276163,
+      "random_start": 6.557397847277286
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 8146.1050000000005,
+     "savings_pct": {
+      "asap": 7.677221240312085,
+      "latest_start": 6.613332477357235,
+      "random_start": 5.917387934860282
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 8457.15,
+     "savings_pct": {
+      "asap": 4.152034820629666,
+      "latest_start": 3.047523296211113,
+      "random_start": 2.325005309077616
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 8481.575,
+     "savings_pct": {
+      "asap": 3.8752173881014236,
+      "latest_start": 2.767515936345183,
+      "random_start": 2.0429112531219
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 8997.345,
+     "savings_pct": {
+      "asap": -1.970192117531527,
+      "latest_start": -3.1452536029810756,
+      "random_start": -3.91392196040002
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|24",
+   "window": "winter_2023",
+   "i": 24,
+   "jobs_seed": 2538686517190380506,
+   "offset_slot": 1622,
+   "start_utc": "2023-12-04T19:00Z",
+   "horizon": 125,
+   "capacity": 19,
+   "realised_contention": 0.8947368421052632,
+   "baseline_carbon_g": {
+    "asap": 22563.035,
+    "latest_start": 26295.785,
+    "random_start": 24504.01035
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 22240.28,
+     "savings_pct": {
+      "asap": 1.430459155871544,
+      "latest_start": 15.42264283040039,
+      "random_start": 9.238203533488148
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 22274.11,
+     "savings_pct": {
+      "asap": 1.2805236529571455,
+      "latest_start": 15.293991033163678,
+      "random_start": 9.10014449940844
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 22601.47,
+     "savings_pct": {
+      "asap": -0.1703449912655869,
+      "latest_start": 14.049076686624867,
+      "random_start": 7.764199911872789
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 22800.835,
+     "savings_pct": {
+      "asap": -1.0539362279941475,
+      "latest_start": 13.290913353604012,
+      "random_start": 6.9505983946011565
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 22692.42,
+     "savings_pct": {
+      "asap": -0.5734379262364234,
+      "latest_start": 13.703203764405595,
+      "random_start": 7.393036177035414
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|25",
+   "window": "winter_2023",
+   "i": 25,
+   "jobs_seed": 5692394789192436012,
+   "offset_slot": 1019,
+   "start_utc": "2023-11-22T05:30Z",
+   "horizon": 112,
+   "capacity": 27,
+   "realised_contention": 0.8888888888888888,
+   "baseline_carbon_g": {
+    "asap": 18133.95,
+    "latest_start": 13484.915,
+    "random_start": 15540.53862244898
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 98,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 13008.345,
+     "savings_pct": {
+      "asap": 28.265242818029172,
+      "latest_start": 3.534097174509453,
+      "random_start": 16.294117494686557
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 13161.195,
+     "savings_pct": {
+      "asap": 27.42234868850968,
+      "latest_start": 2.4006083835159595,
+      "random_start": 15.310560851551921
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 13248.86,
+     "savings_pct": {
+      "asap": 26.938918437516374,
+      "latest_start": 1.7505115901731698,
+      "random_start": 14.746455564535903
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 13139.715,
+     "savings_pct": {
+      "asap": 27.540800542628606,
+      "latest_start": 2.559897485449487,
+      "random_start": 15.448779999046403
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 13086.57,
+     "savings_pct": {
+      "asap": 27.833869620242695,
+      "latest_start": 2.9540045302473255,
+      "random_start": 15.790756562994002
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|26",
+   "window": "winter_2023",
+   "i": 26,
+   "jobs_seed": 4037689500064719662,
+   "offset_slot": 517,
+   "start_utc": "2023-11-11T18:30Z",
+   "horizon": 116,
+   "capacity": 26,
+   "realised_contention": 0.8846153846153846,
+   "baseline_carbon_g": {
+    "asap": 24215.875,
+    "latest_start": 21067.485,
+    "random_start": 22523.038950000002
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 20162.12,
+     "savings_pct": {
+      "asap": 16.740072369881332,
+      "latest_start": 4.297451736645364,
+      "random_start": 10.48223978674069
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 20206.355,
+     "savings_pct": {
+      "asap": 16.557402943317143,
+      "latest_start": 4.0874836270205055,
+      "random_start": 10.285840890045622
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 20633.26,
+     "savings_pct": {
+      "asap": 14.794489152260661,
+      "latest_start": 2.0611145563886826,
+      "random_start": 8.390426150730443
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 21165.645,
+     "savings_pct": {
+      "asap": 12.595993330821207,
+      "latest_start": -0.46593126801799006,
+      "random_start": 6.026690949713077
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 20584.505,
+     "savings_pct": {
+      "asap": 14.995824020399837,
+      "latest_start": 2.29253752880327,
+      "random_start": 8.606893387270906
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|27",
+   "window": "winter_2023",
+   "i": 27,
+   "jobs_seed": 4153483450683487285,
+   "offset_slot": 3602,
+   "start_utc": "2024-01-15T01:00Z",
+   "horizon": 123,
+   "capacity": 26,
+   "realised_contention": 0.8846153846153846,
+   "baseline_carbon_g": {
+    "asap": 33649.77,
+    "latest_start": 36649.65,
+    "random_start": 35040.38149484536
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 97,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 33559.485,
+     "savings_pct": {
+      "asap": 0.26830792602741776,
+      "latest_start": 8.431635772783643,
+      "random_start": 4.226256769102831
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 33583.695,
+     "savings_pct": {
+      "asap": 0.19636092609250252,
+      "latest_start": 8.365577843171767,
+      "random_start": 4.1571650555792194
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 33790.13,
+     "savings_pct": {
+      "asap": -0.41712023588868685,
+      "latest_start": 7.8023118911094755,
+      "random_start": 3.5680304879936315
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 35101.47,
+     "savings_pct": {
+      "asap": -4.314145386432075,
+      "latest_start": 4.224269535998298,
+      "random_start": -0.17433744311154087
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 34323.345,
+     "savings_pct": {
+      "asap": -2.0017224486229903,
+      "latest_start": 6.34741395893276,
+      "random_start": 2.0463147496006493
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|28",
+   "window": "winter_2023",
+   "i": 28,
+   "jobs_seed": 8210623987021851701,
+   "offset_slot": 1402,
+   "start_utc": "2023-11-30T05:00Z",
+   "horizon": 124,
+   "capacity": 20,
+   "realised_contention": 0.9,
+   "baseline_carbon_g": {
+    "asap": 32780.2,
+    "latest_start": 33013.62,
+    "random_start": 32782.1883
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 100,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 32190.645,
+     "savings_pct": {
+      "asap": 1.7985094660801237,
+      "latest_start": 2.492834775465405,
+      "random_start": 1.8044655670530731
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 32260.555,
+     "savings_pct": {
+      "asap": 1.5852404805339713,
+      "latest_start": 2.2810736901921156,
+      "random_start": 1.5912095166630513
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 33121.54,
+     "savings_pct": {
+      "asap": -1.0412993209315495,
+      "latest_start": -0.32689538438983134,
+      "random_start": -1.0351709803338518
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 32366.365,
+     "savings_pct": {
+      "asap": 1.2624541644041083,
+      "latest_start": 1.9605696073317649,
+      "random_start": 1.2684427781167982
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 32406.215,
+     "savings_pct": {
+      "asap": 1.1408868768341773,
+      "latest_start": 1.8398618509572788,
+      "random_start": 1.1468828638263953
+     }
+    }
+   }
+  },
+  {
+   "key": "winter_2023|1.0|29",
+   "window": "winter_2023",
+   "i": 29,
+   "jobs_seed": 4732336342026871791,
+   "offset_slot": 158,
+   "start_utc": "2023-11-04T07:00Z",
+   "horizon": 118,
+   "capacity": 22,
+   "realised_contention": 0.8636363636363636,
+   "baseline_carbon_g": {
+    "asap": 21436.845,
+    "latest_start": 20686.21,
+    "random_start": 20825.9090625
+   },
+   "asap_late": 0,
+   "latest_start_unscheduled": 0,
+   "random_complete_draws": 96,
+   "modes": {
+    "oracle": {
+     "status": "OPTIMAL",
+     "carbon_g": 19736.204999999998,
+     "savings_pct": {
+      "asap": 7.933256969484096,
+      "latest_start": 4.592455553723959,
+      "random_start": 5.2324441599630696
+     }
+    },
+    "forecast": {
+     "status": "OPTIMAL",
+     "carbon_g": 19806.01,
+     "savings_pct": {
+      "asap": 7.607626028923578,
+      "latest_start": 4.25500852983703,
+      "random_start": 4.897260712313747
+     }
+    },
+    "issued": {
+     "status": "OPTIMAL",
+     "carbon_g": 19779.63,
+     "savings_pct": {
+      "asap": 7.730685182451055,
+      "latest_start": 4.382533098136383,
+      "random_start": 5.02392985276197
+     }
+    },
+    "persistence": {
+     "status": "OPTIMAL",
+     "carbon_g": 21103.364999999998,
+     "savings_pct": {
+      "asap": 1.555639367640169,
+      "latest_start": -2.0165849616725287,
+      "random_start": -1.3322632720009218
+     }
+    },
+    "last_day": {
+     "status": "OPTIMAL",
+     "carbon_g": 20096.72,
+     "savings_pct": {
+      "asap": 6.25150296137328,
+      "latest_start": 2.8496761852461034,
+      "random_start": 3.501355260467386
+     }
+    }
+   }
+  }
+ ]
+}

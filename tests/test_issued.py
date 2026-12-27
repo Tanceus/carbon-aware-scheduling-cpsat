@@ -237,3 +237,59 @@ def test_paired_difference_is_taken_instance_by_instance():
     assert got["forecast", "issued"] == {"n": 4, "mean": 2.0, "lo": 2.0, "hi": 2.0}
     assert got["oracle", "issued"]["mean"] == 4.5
     assert got["persistence", "last_day"]["n"] == 0
+
+
+# ---- committed results of section 4 of docs/preregistration.md --------------------------
+
+
+@pytest.mark.parametrize("name", ["exp_a_issued", "exp_a_trace_issued"])
+def test_committed_issued_cells_and_differences_follow_from_the_instances(name):
+    r = S.load(f"{name}.json")
+    pairs = 0
+    for p in r["paired"]:
+        rows = [x for x in r["instances"] if (x["window"], x["slack"]) == (p["window"], p["slack_ratio"])]
+        both = [
+            (x["modes"][p["modes"][0]][p["method"]], x["modes"][p["modes"][1]][p["method"]]) for x in rows
+        ]
+        d = [
+            a["savings_pct"] - b["savings_pct"]
+            for a, b in both
+            if None not in (a["savings_pct"], b["savings_pct"])
+        ]
+        assert p["difference_pp"]["n"] == len(d) and p["difference_pp"]["mean"] == pytest.approx(
+            sum(d) / len(d), abs=1e-9
+        )
+        pairs += 1
+    assert pairs == len(r["paired"]) > 0
+    for c in r["cells"]:
+        rows = [x for x in r["instances"] if (x["window"], x["slack"]) == (c["window"], c["slack_ratio"])]
+        s = [x["modes"][c["mode"]][c["method"]]["savings_pct"] for x in rows]
+        s = [v for v in s if v is not None]
+        assert c["savings_pct"]["mean"] == pytest.approx(sum(s) / len(s), abs=1e-9)
+
+
+def test_committed_issued_verdict_is_what_the_readme_says():
+    f = S.issued_facts(S.load("exp_a_issued.json"), S.load("exp_a_trace_issued.json"))
+    assert len(f["cases"]) == 4
+    readme = (S.ROOT / "README.md").read_text(encoding="utf-8")
+    assert f"rows of Experiments A and C are {f['word']}." in readme
+    assert f["word"] == "optimistic"  # the README's limitations section uses this word
+
+
+@pytest.mark.parametrize(
+    ("above", "word"),
+    [
+        (4, "optimistic"),
+        (3, "partly optimistic"),
+        (1, "partly optimistic"),
+        (0, "not shown to be optimistic"),
+    ],
+)
+def test_issued_verdict_follows_the_pre_registered_rule(above, word, monkeypatch):
+    results = S.load("exp_a_issued.json"), S.load("exp_a_trace_issued.json")
+    calls = iter(range(4))
+    monkeypatch.setattr(
+        S, "paired_cell", lambda *a: {"mean": 1.0, "lo": 0.1 if next(calls) < above else -0.1, "hi": 2.0}
+    )
+    f = S.issued_facts(*results)
+    assert (f["h1_met"], f["word"]) == (above, word)

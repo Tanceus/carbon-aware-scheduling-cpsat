@@ -142,7 +142,8 @@ Nine monthly SQLite files, 26,738,688 bytes; names, sizes and SHA-256 are pinned
   therefore lets a decision at slot `t` use only snapshots labelled `t - 1` or earlier.
 * Snapshots are missing for some half-hours and cannot be recovered; the counts are in
   `results/forecast_vintage.json`. There are none between February 2024 and mid-July 2026.
-* Used so far for the data check only (`scripts/check_forecast_vintage.py`).
+* Used by the data check (`scripts/check_forecast_vintage.py`), by the `issued` and `last_day` modes of
+  Experiments A and C, and by the online experiment.
 
 ```bash
 python scripts/fetch_forecasts.py

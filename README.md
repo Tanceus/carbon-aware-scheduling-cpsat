@@ -19,7 +19,7 @@ The answer depends on slack, capacity contention and how good the carbon forecas
 
 ```
  NESO GB Carbon Intensity API --> data/raw/*.csv --> src/data.py --> CI per 30-min slot
-                                                     (oracle = actual | API forecast | persistence)
+                                                     (oracle = actual | forecast | persistence)
                                                                      |
  src/jobs.py: seeded synthetic jobs ----------------------------+    |
    (release, duration, deadline from slack, kW, GPU demand)     |    |
@@ -42,7 +42,7 @@ The answer depends on slack, capacity contention and how good the carbon forecas
 - **Greedy**: earliest deadline first; each job takes its cheapest window that still fits every resource; a job that does not fit is reported unscheduled, never placed late.
 - **ASAP** and the other counterfactuals in `src/baselines.py` (latest start, random start) ignore carbon; ASAP may run late and records it.
 - **Wiesner-style shifting** (`src/scheduler/wiesner.py`), re-implemented from the paper text of Wiesner et al. (Middleware 2021, section 5.2.1; their code was not consulted): every job is shifted on its own to its cheapest contiguous window (non-interrupting) or to its cheapest individual slots (interrupting). As in the paper, capacity is ignored, so these schedules are compared on carbon and on how often they exceed capacity, not offered as feasible alternatives.
-- **Experiments.** B: CP-SAT vs greedy over job count x contention x slack (winter, and the same jobs on the summer window). A: savings vs slack under three CI information modes. C: savings against three counterfactuals. D: scale with a training / batch / ETL job mix and two capacity-limited resources (GPU count and power). E: a stylized greener-grid sensitivity that shrinks the CI's variation around its mean.
+- **Experiments.** B: CP-SAT vs greedy over job count x contention x slack (winter, and the same jobs on the summer window). A: savings vs slack under three CI information modes, repeated on two 2023 windows with forecasts as they had been issued at the decision. C: savings against three counterfactuals. D: scale with a training / batch / ETL job mix and two capacity-limited resources (GPU count and power). E: a stylized greener-grid sensitivity that shrinks the CI's variation around its mean.
 - Every schedule is scored on the **actual** CI, whatever CI it was planned on. Means carry percentile bootstrap 95% confidence intervals over N seeded instances. Full model and the audit of the code it was extracted from: `docs/extraction_audit.md`.
 
 ## 4. Results
@@ -156,6 +156,8 @@ summer: Crossover cells (CI lower bound > 0) by minimum paired instances: n >= 2
 | summer | forecast | 13.52 [11.04, 16.24] | 12.26 [9.71, 15.12] | 26.39 [22.48, 30.39] | 22.70 [17.88, 27.50] |
 | summer | persistence | 12.76 [10.27, 15.41] | 11.28 [8.43, 14.12] | 21.95 [16.56, 27.12] | 19.08 [13.39, 24.46] |
 
+The `forecast` and `persistence` rows use information from after the decision, so they are not achievable savings; the realistic case is the `issued` mode, further below.
+
 Data: `winter` 2025-12-01T00:00Z to 2026-03-01T00:00Z (end exclusive, 90 of 90 days used), SHA-256 `519883800db8ddee268737b4c0f8e59db59b0f87c2766b8644d34c119c7e0fae`; `summer` 2026-06-01T00:00Z to 2026-08-30T00:00Z (end exclusive, 89 of 90 days used), SHA-256 `556744bb1cb4616e7be09c720e253016f2d9929037c1affbeea5ca14c4b1604a`. Negative-savings instances across all Experiment A cells: 103 (listed in results/SUMMARY.md). ASAP met every deadline in all 420 Experiment A instances, so the savings are measured against a valid schedule and no deadline-respecting ASAP variant is needed.
 
 Wiesner-style strategies on the same instances (capacity ignored, as in their paper), savings vs ASAP, % [bootstrap 95% CI]:
@@ -171,6 +173,17 @@ Wiesner-style strategies on the same instances (capacity ignored, as in their pa
 
 Schedules over capacity in some slot, all Experiment A cells: wiesner_ni 569 of 1260; wiesner_int 683 of 1260.
 
+**Experiment A with forecasts that existed at the decision.** The forecast rows above use the API's last version of each forecast. Here the same experiment runs on two periods for which an archive kept the forecasts by issue time. CP-SAT savings vs ASAP at slack 5, % [bootstrap 95% CI]:
+
+| jobs | window | actual intensity (upper bound) | stored forecast (published too late) | forecast issued before the decision | value 24 h before each slot (partly after the decision) | last day measured before the decision |
+|---|---|---|---|---|---|---|
+| synthetic | summer_2023 | 19.88 [16.46, 23.43] | 18.83 [15.30, 22.44] | 12.27 [8.45, 16.26] | 4.24 [-3.67, 11.48] | 5.84 [-0.46, 11.61] |
+| synthetic | winter_2023 | 25.14 [19.64, 30.97] | 23.56 [18.12, 29.18] | 17.96 [12.37, 24.05] | 1.95 [-13.60, 14.72] | 0.14 [-14.44, 12.47] |
+| trace | summer_2023 | 21.94 [17.14, 26.82] | 20.78 [15.82, 25.81] | 11.09 [5.14, 17.18] | 2.17 [-5.61, 9.26] | 6.60 [-0.34, 12.93] |
+| trace | winter_2023 | 28.22 [22.79, 33.77] | 26.63 [21.09, 32.17] | 16.83 [11.85, 21.74] | 9.70 [2.28, 16.94] | 10.35 [1.21, 18.45] |
+
+Stored minus issued forecast on the same instances, percentage points: synthetic summer_2023 6.56 [4.23, 9.20]; synthetic winter_2023 5.60 [4.15, 7.23]; trace summer_2023 9.69 [5.80, 14.12]; trace winter_2023 9.79 [6.66, 13.25]. By the pre-registered rule the forecast rows of Experiments A and C are optimistic. All slack values and Experiment C: `results/SUMMARY.md`.
+
 **Experiment C: the counterfactual matters.** CP-SAT savings at slack 1 against three carbon-unaware baselines, % [bootstrap 95% CI]:
 
 | window | CI used | vs asap | vs random_start | vs latest_start |
@@ -181,6 +194,8 @@ Schedules over capacity in some slot, all Experiment A cells: wiesner_ni 569 of 
 | summer | oracle | 14.46 [12.06, 17.10] | 13.86 [12.60, 15.13] | 12.90 [11.27, 14.54] |
 | summer | forecast | 13.52 [11.11, 16.18] | 12.92 [11.62, 14.24] | 11.95 [10.28, 13.61] |
 | summer | persistence | 12.76 [10.29, 15.54] | 12.15 [10.94, 13.41] | 11.16 [9.52, 12.77] |
+
+The `forecast` and `persistence` rows use information from after the decision, so they are not achievable savings; the realistic case is the `issued` mode (above; for Experiment C in `results/SUMMARY.md`).
 
 ASAP met every deadline in all 60 Experiment C instances, so the savings are measured against a valid schedule and no deadline-respecting ASAP variant is needed.
 
@@ -280,7 +295,7 @@ experiments then take most of the run time, almost all of it Experiment B
 (per-solve wall times and the worker count are recorded in
 `results/exp_b_crossover.json`).
 
-Test suite: <!-- TESTS:BEGIN (generated from results/test_counts.json) -->145 test functions, 1196 parametrized cases<!-- TESTS:END -->.
+Test suite: <!-- TESTS:BEGIN (generated from results/test_counts.json) -->148 test functions, 1203 parametrized cases<!-- TESTS:END -->.
 
 bash:
 
@@ -318,7 +333,7 @@ used here: compare its SHA-256 with `DATASETS.md`.
 - **No live execution.** Jobs are never run; carbon is computed from the data.
 - **Oracle mode is an upper bound.** Experiment B and the oracle rows of A and C schedule with perfect knowledge of the actual CI.
 - **The baseline is a modelling assumption.** Savings depend on which carbon-unaware counterfactual is assumed (Experiment C); there is no single "true" baseline.
-- **Forecast-mode results (Experiments A and C) are probably optimistic.** They use the forecast that the API returns for past slots. The API overwrites its forecasts, and a comparison with archived snapshots shows that this value is the last version, not one a scheduler could have had when it planned; forecasts issued hours ahead were clearly less accurate (`results/SUMMARY.md`, data check on forecast issue time). Savings with the forecasts available at decision time are therefore expected to be lower than these rows; by how much has not been measured. The persistence rows have a smaller version of the same problem: they use the intensity 24 hours before each slot, but all jobs are planned at the start, so for slots more than a day ahead those values were not known yet either. Both are being measured with archived forecasts (`docs/preregistration.md`, section 4). No other forecaster was tried.
+- **The forecast rows of Experiments A and C are optimistic.** They use the forecast that the API returns for past slots. The API overwrites its forecasts, and a comparison with archived snapshots shows that this value is the last version, not one a scheduler could have had when it planned. The persistence rows have the same kind of problem: they use the intensity 24 hours before each slot, but all jobs are planned at the start, so for slots more than a day ahead those values were not known yet either. The rerun with archived forecasts (`docs/preregistration.md`, section 4; results above) shows clearly smaller savings and is the realistic case. It covers two other windows, because no archive exists for winter 2025-26, so it corrects the size of the effect, not the individual rows. No other forecaster was tried.
 - **Null and weak findings.** With tight slack, or when capacity does not bind, CP-SAT and greedy give the same or practically the same carbon (Experiment B). Persistence forecasts in winter give the weakest savings, with confidence intervals that reach zero at the largest slack and individual instances that emit more than ASAP (Experiment A). Some tight-slack Experiment B cells clear the crossover rule with mean gaps far below any practical significance (see the crossover table above).
 - **Time-limited solves.** In the larger cells under medium or high contention, many CP-SAT solves stop at the deterministic time limit with a feasible, not proven optimal, schedule. Where CP-SAT hit its time limit (FEASIBLE), the reported gap is a lower bound. The OPTIMAL and FEASIBLE counts behind every crossover cell are listed in the results above.
 - **"Never worse than greedy" holds only where CP-SAT proves optimality.** In Experiment B (one resource) no paired instance had CP-SAT above greedy in either season. In Experiment D (job mix, two resources) most larger solves stop at the time limit, some far above their proven bound, and in some of those time-limited instances CP-SAT's schedule emitted more than greedy's (negative gaps, counted in the results above). A tenfold longer limit on a subset left most of those cells unproven and moved the gap only slightly.
