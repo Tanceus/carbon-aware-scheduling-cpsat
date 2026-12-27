@@ -403,56 +403,44 @@ def exp_c_figures(json_path: Path, out_dir: Path, fmt: str = "pdf") -> list[Path
 def exp_e_figures(json_path: Path, out_dir: Path, fmt: str = "pdf") -> list[Path]:
     """Two panels per window: CP-SAT savings vs ASAP (only cells where ASAP met
     every deadline) and the CP-SAT vs greedy gap, both against the variation
-    factor. Stylized sensitivity, not a forecast."""
+    factor. Stylized sensitivity, not a forecast. Drawn at the width of one text
+    column (3.3 in), so the font sizes below are the sizes in print."""
     res = json.loads(Path(json_path).read_text(encoding="utf-8"))
     cells = res["cells"]
     ee = res["config"]["exp_e"]
     windows, factors = ee["windows"], ee["factors"]
     n_inst = max(c["n_instances"] for c in cells)
     xs = list(range(len(factors)))
-    fig, axes = plt.subplots(len(windows), 2, figsize=(7.6, 2.9 * len(windows)), squeeze=False)
+    fig, axes = plt.subplots(len(windows), 2, figsize=(3.3, 1.45 * len(windows) + 0.85), sharex=True)
     fig.patch.set_facecolor(SURFACE)
-    panels = (
-        ("savings_pct", "cpsat", "CP-SAT savings vs ASAP, %"),
-        ("gap_pct", None, "gap % (greedy - CP-SAT) / greedy"),
-    )
+    panels = (("savings_pct", "cpsat", "savings vs ASAP, %"), ("gap_pct", None, "gap over greedy, %"))
+    # Colour and marker follow the (contention, slack) cell, never its rank among
+    # the series that survive the filter.
+    every = [(cl, sl) for cl in ee["contention"] for sl in ee["slack"]]
     for r, window in enumerate(windows):
-        for col, (field, method, ylab) in enumerate(panels):
+        for col, (field, method, title) in enumerate(panels):
             ax = axes[r][col]
             _style(ax)
+            ax.tick_params(labelsize=7, pad=2)
             ax.axhline(0, color=INK_2, linewidth=0.8)
-            # Colour and marker follow the (contention, slack) cell, never its rank among
-            # the series that survive the filter.
-            every = [(cl, sl) for cl in ee["contention"] for sl in ee["slack"]]
-            series = [
-                (k, cl, sl)
-                for k, (cl, sl) in enumerate(every)
-                if field == "gap_pct"
-                or all(
-                    c["savings_reported"]
-                    for c in cells
-                    if c["window"] == window and c["contention"] == cl and c["slack"] == sl
-                )
-            ]
-            for k, cl, sl in series:
-                pts = [
+            for k, (cl, sl) in enumerate(every):
+                here = [
                     next(
                         c
                         for c in cells
-                        if c["window"] == window
-                        and c["contention"] == cl
-                        and c["slack"] == sl
-                        and c["factor"] == f
+                        if (c["window"], c["contention"], c["slack"], c["factor"]) == (window, cl, sl, f)
                     )
                     for f in factors
                 ]
-                stats = [p[field][method] if method else p[field] for p in pts]
+                if field == "savings_pct" and not all(c["savings_reported"] for c in here):
+                    continue
+                stats = [c[field][method] if method else c[field] for c in here]
                 mean = [s["mean"] for s in stats]
                 if any(m is None for m in mean):
                     continue
                 lo = [s["lo"] if s["lo"] is not None else s["mean"] for s in stats]
                 hi = [s["hi"] if s["hi"] is not None else s["mean"] for s in stats]
-                shift = (k - (len(every) - 1) / 2) * 0.08
+                shift = (k - (len(every) - 1) / 2) * 0.1
                 ax.errorbar(
                     [x + shift for x in xs],
                     mean,
@@ -462,28 +450,117 @@ def exp_e_figures(json_path: Path, out_dir: Path, fmt: str = "pdf") -> list[Path
                     ],
                     color=SERIES[k],
                     marker=MARKERS[k],
-                    markersize=4.5,
-                    linewidth=1.6,
-                    elinewidth=1,
-                    capsize=2,
-                    label=f"contention {ee['contention'][cl]:g}, slack {ee['slack'][sl]:g}",
+                    markersize=3.5,
+                    linewidth=1.2,
+                    elinewidth=0.8,
+                    capsize=1.5,
                 )
             ax.set_xticks(xs, [f"{f:g}" for f in factors])
+            if r == 0:
+                ax.set_title(title, fontsize=7.5, color=INK, pad=4)
             if r == len(windows) - 1:
-                ax.set_xlabel("variation factor (1 = observed trace)", fontsize=8, color=INK_2)
-            ax.set_ylabel(f"{window}: {ylab}", fontsize=7.5, color=INK_2)
-            ax.legend(fontsize=6.5, frameon=False, loc="best")
+                ax.set_xlabel("variation factor", fontsize=7.5, color=INK_2, labelpad=2)
+            if col == 0:
+                ax.set_ylabel(window, fontsize=7.5, color=INK_2, labelpad=2)
+    handles = [
+        plt.Line2D(
+            [],
+            [],
+            color=SERIES[k],
+            marker=MARKERS[k],
+            markersize=3.5,
+            linewidth=1.2,
+            label=f"contention {ee['contention'][cl]:g}, slack {ee['slack'][sl]:g}",
+        )
+        for k, (cl, sl) in enumerate(every)
+    ]
+    fig.legend(
+        handles=handles,
+        loc="lower center",
+        ncol=2,
+        fontsize=7,
+        frameon=False,
+        columnspacing=1.2,
+        handlelength=1.8,
+        borderaxespad=0.1,
+    )
     fig.suptitle(
-        f"Stylized sensitivity, not a forecast: CI rescaled around its window mean "
-        f"(mean with bootstrap 95% CI; N={n_inst}, {ee['n_jobs']} jobs)",
-        fontsize=9,
+        f"Stylized sensitivity, not a forecast (N={n_inst}, {ee['n_jobs']} jobs)",
+        fontsize=7.5,
         color=INK,
+        y=0.99,
     )
-    fig.tight_layout(rect=(0, 0, 1, 0.95))
+    fig.tight_layout(rect=(0, 0.1, 1, 1.0), w_pad=0.8, h_pad=0.8, pad=0.3)
     p = out_dir / f"fig_e_sensitivity.{fmt}"
-    fig.savefig(
-        p, metadata=PDF_META if fmt == "pdf" else None, bbox_inches="tight", facecolor=SURFACE, dpi=150
-    )
+    # No tight bounding box: the page must stay exactly one column wide.
+    fig.savefig(p, metadata=PDF_META if fmt == "pdf" else None, facecolor=SURFACE, dpi=200)
+    plt.close(fig)
+    return [p]
+
+
+def payoff_figure(json_path: Path, out_dir: Path, fmt: str = "pdf") -> list[Path]:
+    """Solve wall time (dot: median, line to the 95th percentile) against the mean gap,
+    one dot per cell, one panel per run. Sized for a full text width, so no text is
+    smaller than 7 pt in print."""
+    res = json.loads(Path(json_path).read_text(encoding="utf-8"))
+    titles = {
+        "exp_b_crossover": "Experiment B, winter",
+        "exp_b_crossover_summer": "Experiment B, summer",
+        "exp_d_scale": "Experiment D, cold",
+        "exp_d_scale_warm": "Experiment D, warm start",
+    }
+    slacks = {"tight": "tight", "med": "medium", "loose": "loose"}
+    fig, axes = plt.subplots(1, len(titles), figsize=(7.0, 2.25), sharex=True, sharey=True)
+    fig.patch.set_facecolor(SURFACE)
+    for ax, (name, title) in zip(axes, titles.items(), strict=True):
+        _style(ax)
+        ax.axhline(0, color=INK_2, linewidth=0.8)
+        for k, s in enumerate(slacks):
+            for c in res["runs"][name]["cells"]:
+                if c["slack"] != s or c["gap_pct"]["mean"] is None:
+                    continue
+                y = c["gap_pct"]["mean"]
+                ax.plot(
+                    [c["wall_s"]["median"], c["wall_s"]["p95"]],
+                    [y, y],
+                    color=SERIES[k],
+                    linewidth=1,
+                    alpha=0.6,
+                )
+                ax.plot(
+                    c["wall_s"]["median"],
+                    y,
+                    color=SERIES[k],
+                    marker=MARKERS[k],
+                    markersize=5.5,
+                    markeredgecolor=SURFACE,
+                    markeredgewidth=0.7,
+                    linestyle="none",
+                )
+        ax.set_xscale("log")
+        ax.set_xticks([1e-2, 1, 1e2, 1e4])
+        ax.minorticks_off()
+        ax.set_title(title, fontsize=8, color=INK)
+        ax.tick_params(labelsize=7)
+        ax.set_xlabel("solve wall time, s", fontsize=7.5, color=INK_2)
+    axes[0].set_ylabel("mean gap, %", fontsize=7.5, color=INK_2)
+    handles = [
+        plt.Line2D(
+            [],
+            [],
+            color=SERIES[k],
+            marker=MARKERS[k],
+            markersize=5.5,
+            linestyle="none",
+            label=f"{slacks[s]} slack",
+        )
+        for k, s in enumerate(slacks)
+    ]
+    handles.append(plt.Line2D([], [], color=INK_2, linewidth=1, label="median to 95th percentile"))
+    fig.legend(handles=handles, loc="lower center", ncol=4, fontsize=7.5, frameon=False, borderaxespad=0.2)
+    fig.tight_layout(rect=(0, 0.08, 1, 1), w_pad=0.6)
+    p = out_dir / f"fig_payoff.{fmt}"
+    fig.savefig(p, metadata=PDF_META if fmt == "pdf" else None, facecolor=SURFACE, dpi=200)
     plt.close(fig)
     return [p]
 

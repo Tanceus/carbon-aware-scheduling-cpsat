@@ -634,6 +634,45 @@ Code fingerprint: `0879769d503abb4abc1bff8bc6feba7467afbf0fc5b3ac9da3b1a4c6da226
 | high (1.3) | loose (3) | 0.5 | n/a (ASAP late) | n/a (ASAP late) | n/a (ASAP late) | 3.60 [2.69, 4.62] (n=29) | OPTIMAL 30 | 30 of 30 | 25 of 30 | 1 |
 | high (1.3) | loose (3) | 0.25 | n/a (ASAP late) | n/a (ASAP late) | n/a (ASAP late) | 1.71 [1.28, 2.20] (n=29) | OPTIMAL 30 | 28 of 30 | 28 of 30 | 1 |
 
+## Crossover counts with a correction for multiple cells
+
+Secondary analysis of Experiments B and D, specified in `docs/preregistration.md` (section 1b). Test: one-sided sign-flip randomization test on the paired gaps of each cell (null: symmetric about zero; exact up to 16 non-zero gaps, otherwise 100000 seeded sign patterns), level 0.025. Correction: Holm, one family per run (its cells with at least two paired instances). Each column counts a subset of the one before.
+
+| run | cells tested | paired | crossover (CI rule) | and p unadjusted | and p Holm-adjusted |
+|---|---|---|---|---|---|
+| B, winter | 40 | n >= 2 | 23 | 20 | 17 |
+| B, winter | 40 | n >= 10 | 21 | 20 | 17 |
+| B, summer | 40 | n >= 2 | 22 | 22 | 16 |
+| B, summer | 40 | n >= 10 | 21 | 21 | 16 |
+| D, cold | 16 | n >= 2 | 15 | 14 | 12 |
+| D, cold | 16 | n >= 10 | 13 | 13 | 12 |
+| D, warm start | 16 | n >= 2 | 16 | 15 | 14 |
+| D, warm start | 16 | n >= 10 | 14 | 14 | 14 |
+
+Crossover cells (CI rule) that do not survive the correction:
+
+| run | jobs | contention | slack | paired | non-zero gaps | p | p Holm |
+|---|---|---|---|---|---|---|---|
+| B, winter | 4 | med | loose | 30 | 7 | 0.0078 | 0.1797 |
+| B, winter | 4 | high | med | 24 | 6 | 0.0156 | 0.3438 |
+| B, winter | 100 | high | med | 5 | 5 | 0.0312 | 0.6250 |
+| B, winter | 250 | med | tight | 29 | 6 | 0.0156 | 0.3438 |
+| B, winter | 500 | med | tight | 27 | 4 | 0.0625 | 1.0000 |
+| B, winter | 500 | high | med | 3 | 3 | 0.1250 | 1.0000 |
+| B, summer | 4 | med | loose | 30 | 6 | 0.0156 | 0.3281 |
+| B, summer | 4 | high | med | 23 | 7 | 0.0078 | 0.1797 |
+| B, summer | 100 | low | loose | 30 | 9 | 0.0020 | 0.0469 |
+| B, summer | 100 | high | med | 7 | 7 | 0.0078 | 0.1797 |
+| B, summer | 250 | med | tight | 29 | 6 | 0.0156 | 0.3281 |
+| B, summer | 500 | med | tight | 27 | 6 | 0.0156 | 0.3281 |
+| D, cold | 250 | high | med | 6 | 6 | 0.0156 | 0.0558 |
+| D, cold | 500 | med | loose | 30 | 26 | 0.0139 | 0.0558 |
+| D, cold | 500 | high | med | 5 | 5 | 0.0312 | 0.0625 |
+| D, warm start | 250 | high | med | 6 | 6 | 0.0156 | 0.0312 |
+| D, warm start | 500 | high | med | 5 | 5 | 0.0312 | 0.0312 |
+
+The solver's own carbon against the grams it saves is in `results/payoff.json` and `results/fig_payoff.pdf`. It depends on recorded wall times, so it is not repeated here.
+
 ## Test suite
 
-73 test functions, 968 parametrized cases (results/test_counts.json).
+83 test functions, 988 parametrized cases (results/test_counts.json).

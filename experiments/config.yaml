@@ -75,6 +75,14 @@ exp_e:
   tail_slots: 48
   bootstrap_resamples: 10000
 
+analysis_bd:
+  # Secondary analyses of the recorded exp_b / exp_d results (docs/preregistration.md, section 1).
+  watts_per_core: 15.0              # assumption, not a measurement
+  bootstrap_resamples: 10000
+  alpha: 0.025                      # one-sided; matches "95% CI lower bound > 0"
+  exact_max_nonzero: 16             # sign-flip test: enumerate up to this many non-zero gaps
+  sign_flip_draws: 100000           # above it: seeded random sign patterns
+
 exp_a:
   windows: [winter, summer]                    # reported separately
   modes: [oracle, forecast, persistence]       # CI used to schedule; scoring is always on actual

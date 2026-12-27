@@ -113,3 +113,38 @@ How each source was checked:
 | 6 | DOI 10.1145/3727200.3727222 | title, authors and year were missing; README now has them (year = issue date, December 2024) |
 | 7 | no DOI | "Perron, Didier" attribution not confirmed; README now cites "Google OR-Tools, Google LLC, v9.15" |
 | 8 | no DOI | year was missing; README now has January 2021 |
+
+# References cited in the paper only
+
+Checked 2026-12-27 in the same way (doi.org redirect and Crossref record). These entries are not in
+the README. Each carries `[VERIFY]` until the author has checked it.
+
+## 9. Federgruen and Groenevelt, Operations Research 1986 [VERIFY]
+
+- URL checked: https://doi.org/10.1287/opre.34.6.909 -> 302 to https://pubsonline.informs.org/doi/10.1287/opre.34.6.909 (page not read); Crossref record and abstract read.
+- Title: "The Greedy Procedure for Resource Allocation Problems: Necessary and Sufficient Conditions for Optimality"
+- Authors: Awi Federgruen; Henri Groenevelt.
+- Venue: Operations Research, vol. 34, no. 6, pp. 909-918, INFORMS.
+- Year: 1986 (December).
+- DOI: 10.1287/opre.34.6.909
+- Used for: greedy allocation is optimal when the constraints determine a polymatroid and the objective is weakly concave (from the abstract; full text not read).
+
+## 10. Aggoun and Beldiceanu, Mathematical and Computer Modelling 1993 [VERIFY]
+
+- URL checked: https://doi.org/10.1016/0895-7177(93)90068-a -> 302 to https://linkinghub.elsevier.com/retrieve/pii/089571779390068A (page not read); Crossref record read.
+- Title: "Extending chip in order to solve complex scheduling and placement problems"
+- Authors: Abderrahmane Aggoun; Nicolas Beldiceanu.
+- Venue: Mathematical and Computer Modelling, vol. 17, no. 7, pp. 57-73, Elsevier.
+- Year: 1993 (April).
+- DOI: 10.1016/0895-7177(93)90068-A
+- Used for: the origin of the cumulative constraint. **Neither the abstract nor the full text was available to this check**, so please confirm this statement when verifying.
+
+## 11. Terbrack and Claus, Computers & Industrial Engineering 2025 [VERIFY]
+
+- URL checked: https://doi.org/10.1016/j.cie.2025.111065 -> 302 to https://linkinghub.elsevier.com/retrieve/pii/S0360835225002116 (page not read); Crossref record read, abstract read in the OpenAlex record.
+- Title: "The generalized energy-aware flexible job shop scheduling model: A constraint programming approach"
+- Authors: Hajo Terbrack; Thorsten Claus.
+- Venue: Computers & Industrial Engineering, vol. 204, article 111065, Elsevier.
+- Year: 2025 (June).
+- DOI: 10.1016/j.cie.2025.111065
+- Used for: a constraint-programming model of flexible job shops with energy cost, peak demand and emissions as objectives (from the abstract; full text not read).

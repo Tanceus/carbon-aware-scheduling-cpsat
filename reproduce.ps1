@@ -31,6 +31,7 @@ Invoke-Step @('experiments/exp_baseline.py', '--workers', "$workers")
 Invoke-Step @('experiments/exp_crossover.py', '--section', 'exp_d', '--workers', "$workers", '--fresh')
 Invoke-Step @('experiments/exp_crossover.py', '--section', 'exp_d', '--warm-start', '--workers', "$workers", '--fresh')
 Invoke-Step @('experiments/exp_sensitivity.py', '--workers', "$workers")
+Invoke-Step @('experiments/analysis_bd.py')
 Invoke-Step @('scripts/count_tests.py')
 Invoke-Step @('scripts/make_summary.py')
 
@@ -42,4 +43,5 @@ Write-Output 'Results written to:'
   'results/fig_b_summer_runtime.pdf', 'results/fig_a_savings.pdf', 'results/fig_c_baselines.pdf',
   'results/fig_d_gap_heatmap.pdf', 'results/fig_d_runtime.pdf', 'results/fig_d_warm_gap_heatmap.pdf',
   'results/fig_d_warm_runtime.pdf', 'results/fig_e_sensitivity.pdf',
+  'results/payoff.json', 'results/fig_payoff.pdf', 'results/crossover_tests.json',
   'results/test_counts.json', 'results/SUMMARY.md', 'README.md') | ForEach-Object { "  $_" }

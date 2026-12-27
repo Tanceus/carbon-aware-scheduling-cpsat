@@ -153,6 +153,37 @@ def bootstrap_mean_ci(values, seed: int, resamples: int = 10_000, level: float =
     return out
 
 
+def sign_flip_p(values, seed: int, exact_max: int = 16, draws: int = 100_000) -> float | None:
+    """One-sided sign-flip randomization test. H0: symmetric about zero; statistic: the mean.
+    Zeros are unchanged by a flip and drop out. Exact up to ``exact_max`` non-zero values,
+    seeded Monte Carlo above, p = (1 + hits) / (1 + draws). ``None`` without data."""
+    x = np.asarray(values, dtype=float)
+    if x.size == 0:
+        return None
+    x = x[x != 0]
+    k = x.size
+    if k == 0:
+        return 1.0
+    observed = math.fsum(x)
+    tol = 1e-9 * math.fsum(abs(x))  # sums that tie with the observed one count as at least as large
+    if k <= exact_max:
+        bits = (np.arange(2**k)[:, None] >> np.arange(k)) & 1
+        return int(((1 - 2 * bits) @ x >= observed - tol).sum()) / 2**k
+    rng = np.random.Generator(np.random.PCG64(seed))
+    signs = 1 - 2 * rng.integers(0, 2, size=(draws, k), dtype=np.int8)
+    return (1 + int((signs @ x >= observed - tol).sum())) / (1 + draws)
+
+
+def holm(pvalues: list[float]) -> list[float]:
+    """Holm step-down adjusted p-values, in the input order."""
+    m = len(pvalues)
+    out, running = [0.0] * m, 0.0
+    for rank, i in enumerate(sorted(range(m), key=lambda i: pvalues[i])):
+        running = max(running, min(1.0, (m - rank) * pvalues[i]))
+        out[i] = running
+    return out
+
+
 def quantiles(values) -> dict:
     x = np.asarray(values, dtype=float)
     if x.size == 0:

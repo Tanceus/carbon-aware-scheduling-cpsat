@@ -31,6 +31,7 @@ $PYTHON experiments/exp_baseline.py --workers "$WORKERS"
 $PYTHON experiments/exp_crossover.py --section exp_d --workers "$WORKERS" --fresh
 $PYTHON experiments/exp_crossover.py --section exp_d --warm-start --workers "$WORKERS" --fresh
 $PYTHON experiments/exp_sensitivity.py --workers "$WORKERS"
+$PYTHON experiments/analysis_bd.py
 $PYTHON scripts/count_tests.py
 $PYTHON scripts/make_summary.py
 
@@ -42,6 +43,7 @@ for f in results/exp_b_crossover.json results/exp_b_crossover_summer.json result
          results/fig_b_summer_runtime.pdf results/fig_a_savings.pdf results/fig_c_baselines.pdf \
          results/fig_d_gap_heatmap.pdf results/fig_d_runtime.pdf results/fig_d_warm_gap_heatmap.pdf \
          results/fig_d_warm_runtime.pdf results/fig_e_sensitivity.pdf \
+         results/payoff.json results/fig_payoff.pdf results/crossover_tests.json \
          results/test_counts.json results/SUMMARY.md README.md; do
   echo "  $f"
 done

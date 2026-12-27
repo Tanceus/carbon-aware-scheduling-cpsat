@@ -518,6 +518,56 @@ def readme_d_warm(d: dict, dw: dict) -> list[str]:
 # ---- Experiment A --------------------------------------------------------------
 
 
+RUN_LABEL = {
+    "exp_b_crossover": "B, winter",
+    "exp_b_crossover_summer": "B, summer",
+    "exp_d_scale": "D, cold",
+    "exp_d_scale_warm": "D, warm start",
+}
+
+
+def crossover_tests_section(t: dict) -> list[str]:
+    """Holm-adjusted crossover counts beside the unadjusted ones (docs/preregistration.md, 1b)."""
+    an, alpha = t["config"]["analysis_bd"], t["alpha_one_sided"]
+    out = [
+        "## Crossover counts with a correction for multiple cells",
+        "",
+        "Secondary analysis of Experiments B and D, specified in `docs/preregistration.md` (section 1b). "
+        "Test: one-sided sign-flip randomization test on the paired gaps of each cell (null: symmetric "
+        f"about zero; exact up to {an['exact_max_nonzero']} non-zero gaps, otherwise "
+        f"{an['sign_flip_draws']} seeded sign patterns), level {alpha:g}. Correction: Holm, one family per "
+        "run (its cells with at least two paired instances). Each column counts a subset of the one before.",
+        "",
+        "| run | cells tested | paired | crossover (CI rule) | and p unadjusted | and p Holm-adjusted |",
+        "|---|---|---|---|---|---|",
+    ]
+    for name, r in t["runs"].items():
+        for k, v in r["counts_by_min_paired"].items():
+            out.append(
+                f"| {RUN_LABEL[name]} | {r['family_size']} | n >= {k} | {v['crossover']} | "
+                f"{v['p_unadjusted']} | {v['p_holm']} |"
+            )
+    out += ["", "Crossover cells (CI rule) that do not survive the correction:", ""]
+    out += [
+        "| run | jobs | contention | slack | paired | non-zero gaps | p | p Holm |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for name, r in t["runs"].items():
+        for c in r["cells"]:
+            if c["crossover"] and c["p_holm"] > alpha:
+                out.append(
+                    f"| {RUN_LABEL[name]} | {c['n_jobs']} | {c['contention']} | {c['slack']} | "
+                    f"{c['n_paired']} | {c['n_nonzero']} | {c['p']:.4f} | {c['p_holm']:.4f} |"
+                )
+    return [
+        *out,
+        "",
+        "The solver's own carbon against the grams it saves is in `results/payoff.json` and "
+        "`results/fig_payoff.pdf`. It depends on recorded wall times, so it is not repeated here.",
+        "",
+    ]
+
+
 def a_cell(cells, window, mode, slack, method):
     return next(
         c
@@ -1162,6 +1212,7 @@ def main() -> int:
         (d, exp_d_section, "D"),
         (dw if d else None, lambda r: exp_d_warm_section(d, r), "D warm start"),
         (e, exp_e_section, "E"),
+        (load("crossover_tests.json"), crossover_tests_section, "B and D, corrected crossover counts"),
     )
     for res, section, name in sections:
         lines += (
