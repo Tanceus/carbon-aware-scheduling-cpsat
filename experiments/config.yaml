@@ -163,6 +163,41 @@ exp_a_trace:
   tail_slots: 48
   bootstrap_resamples: 10000
 
+exp_a_issued:
+  # exp_a with forecasts by issue time (docs/preregistration.md, section 4). The modes issued and
+  # last_day hold only what was known at the instance's start slot (src/issued.py).
+  windows: [summer_2023, winter_2023]
+  modes: [oracle, forecast, issued, persistence, last_day]
+  methods: [cpsat, greedy, wiesner_ni, wiesner_int]
+  max_age_slots: 6
+  # Paired differences in savings between two modes on the same instances.
+  paired_modes: &pairs [[forecast, issued], [oracle, issued], [issued, last_day], [persistence, last_day]]
+  n_instances: 30
+  n_jobs: 25
+  contention: 0.9
+  slack: [0, 0.25, 0.5, 1, 2, 3, 5]
+  tail_slots: 48
+  bootstrap_resamples: 10000
+
+exp_a_trace_issued:
+  windows: [summer_2023, winter_2023]
+  workload: trace
+  modes: [oracle, forecast, issued, persistence, last_day]
+  methods: [cpsat, greedy, wiesner_ni, wiesner_int]
+  max_age_slots: 6
+  paired_modes: *pairs
+  n_instances: 30
+  n_jobs: 25
+  contention: 0.9
+  slack: [5]
+  tail_slots: 48
+  bootstrap_resamples: 10000
+
+exp_c_issued:
+  slack: 1.0              # same instances as exp_a_issued at this slack
+  random_draws: 100
+  bootstrap_resamples: 10000
+
 exp_c:
   slack: 1.0              # same instances as exp_a at this slack
   random_draws: 100       # random_start draws per instance

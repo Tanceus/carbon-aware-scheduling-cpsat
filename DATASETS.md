@@ -25,7 +25,8 @@ No other data is used.
 | `intensity.index` | categorical band (very low ... very high) | stored, not used |
 
 The **persistence** CI mode is derived, not fetched: `actual` lagged by 24 h
-(48 slots).
+(48 slots). All jobs of an instance are planned at its first slot, so for slots
+more than 24 h ahead this mode uses values from after the decision.
 
 These are *average* intensities of the GB grid mix, not *marginal* emission
 factors (see README limitations).

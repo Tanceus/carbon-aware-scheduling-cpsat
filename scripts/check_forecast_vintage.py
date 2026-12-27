@@ -19,8 +19,6 @@ import common  # noqa: E402
 
 from src import issued  # noqa: E402
 
-FOLDER = common.RAW / "gb_issued_forecasts"
-
 
 def _errors(pairs: list[tuple[float, float, float]]) -> dict:
     """pairs of (archived value, stored value, actual)."""
@@ -73,9 +71,7 @@ def compare(series, archive: issued.Issued, leads_h: list[int], max_age: int) ->
 def main() -> int:
     cfg = common.load_config()
     opt = cfg["forecast_vintage"]
-    files = sorted(FOLDER.glob("national_*.sqlite"))
-    if not files:
-        raise SystemExit(f"no files in {FOLDER}; run: python scripts/fetch_forecasts.py")
+    files = common.issued_files()
     archive = issued.load(files)
     out = {
         "check": "stored API forecast against forecasts by issue time",

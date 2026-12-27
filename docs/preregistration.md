@@ -190,3 +190,57 @@ between CP-SAT and either heuristic had been computed on an Experiment B instanc
 ### Deviations
 
 None.
+
+## 4. Forecasts as they were issued
+
+Written 2026-12-27.
+
+**What was already known.** All results of Experiments A and C (windows winter and summer) and of
+section 2b, and the data check `results/forecast_vintage.json`: the stored forecast is the last version,
+and its error is far below that of the forecasts available at decision time. The check covers the two
+2023 windows used here. For these windows the following had also been looked at: how many slots have an
+archived forecast, how far ahead it reaches, and how late measured values appear. **No schedule had been
+computed on the 2023 windows, so no savings were known for them.**
+
+- **Questions.** (a) How much do the savings of Experiment A shrink when schedulers plan with the forecast
+  that existed at decision time, instead of the API's stored one? (b) The same for the persistence rows:
+  they use the intensity 24 hours before *each* slot, but all jobs are planned at slot 0, so for slots
+  more than a day ahead they use values from after the decision.
+- **Windows.** `summer_2023` and `winter_2023`, the periods with an archive of issued forecasts. The
+  windows of Experiment A cannot be used: the archive has none for winter 2025-26.
+- **Information modes.** All schedules are planned once, at slot 0, and scored on actual intensity.
+  - *oracle*, *forecast* (stored) and *persistence*: as in Experiment A.
+  - *issued*: the newest archived forecast that surely existed at slot 0 (`src/issued.py`; at most 6 slots
+    old), up to its first missing slot. It must cover at least 48 slots; after its end the last 48 values
+    repeat daily.
+  - *last_day*: for each slot, the measured value at the same time of day on the newest earlier day for
+    which one was visible at slot 0, as it was shown then. Later revisions are not used.
+  - Start slots where one of the five modes is not available (for *last_day*: a time of day not measured
+    in the last 7 days) are not drawn.
+- **Grid.** Three parts, each with 30 instances per cell and window, 25 jobs, contention 0.9, and CP-SAT,
+  greedy and the two Wiesner-style strategies as in Experiment A:
+  - *A, synthetic jobs*: slack 0, 0.25, 0.5, 1, 2, 3 and 5.
+  - *A, trace jobs*: slack 5.
+  - *C*: the instances of the first part at slack 1; CP-SAT against the three counterfactuals.
+- **Metrics.** Savings against ASAP on actual intensity, mean with bootstrap 95 % CI (10,000 resamples).
+  Per cell also the mean *paired* difference in savings, in percentage points, between two modes on the
+  same instances with its bootstrap 95 % CI: forecast - issued, oracle - issued, issued - last_day,
+  persistence - last_day. For C, the savings against each counterfactual and the range of the means.
+- **Hypotheses**, for CP-SAT at slack 5 in the four cases (two windows, synthetic and trace jobs):
+  1. forecast - issued has a CI above zero.
+  2. The savings with the issued forecast have a CI above zero.
+  3. The mean savings with the issued forecast are at least those of *last_day*.
+
+  No direction is predicted for the other slack values, the other methods, persistence - last_day, or C.
+- **Success criterion.** Each hypothesis is reported per case as met or not met. The earlier forecast rows
+  are called *optimistic* if hypothesis 1 holds in all four cases, *partly optimistic* if in some, and
+  *not shown to be optimistic* if in none.
+- **Consequence for the text.** Whatever the outcome, the paper and the README report the issued forecast
+  as the realistic case, and label the stored forecast and persistence rows of Experiments A and C as
+  using information from after the decision.
+- **Execution.** Estimated below one hour in total. It runs next to the last run of section 2, at idle
+  priority; solve times are not reported from it.
+
+### Deviations
+
+None.

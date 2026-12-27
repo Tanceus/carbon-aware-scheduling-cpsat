@@ -19,12 +19,13 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src import data, trace  # noqa: E402
+from src import data, issued, trace  # noqa: E402
 
 RESULTS = ROOT / "results"
 RAW = ROOT / "data" / "raw"
 TRACE_DIR = RAW / "alibaba_gpu_2020"
 TRACE_POOL = TRACE_DIR / "jobs.csv"  # written by scripts/extract_trace.py
+ISSUED_DIR = RAW / "gb_issued_forecasts"
 PACKAGES = ("ortools", "numpy", "pandas", "matplotlib", "pyyaml", "requests")
 
 
@@ -44,6 +45,21 @@ def load_window(cfg: dict, name: str) -> data.Series:
     if not path.exists():
         raise SystemExit(f"missing {path}; run: python scripts/fetch_gb.py --window {name}")
     return data.load(path, w["start"], w["end"], cfg["data"]["slot_minutes"])
+
+
+def issued_files() -> list[Path]:
+    files = sorted(ISSUED_DIR.glob("national_*.sqlite"))
+    if not files:
+        raise SystemExit(f"no files in {ISSUED_DIR}; run: python scripts/fetch_forecasts.py")
+    return files
+
+
+def load_information(cfg: dict, window: str, max_age: int) -> dict:
+    """What a scheduler could know at each slot of a window (src/issued.py)."""
+    series = load_window(cfg, window)
+    first = issued.slot_of(series.start)
+    archive = issued.load(issued_files(), first - 8 * issued.DAY, first + series.n_slots)
+    return issued.information(archive, first, series.n_slots, max_age)
 
 
 @lru_cache(maxsize=1)

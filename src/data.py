@@ -14,6 +14,10 @@ CI modes (``Series.ci(mode)``):
 * ``forecast``: the API ``forecast`` field, as returned by the API;
 * ``persistence``: ``actual`` lagged by 24 h (48 slots at 30 min). Invalid
   when the slot 24 h earlier is invalid or outside the window.
+
+The last two are not strictly causal for a plan made at an instance's first slot: the stored
+forecast is the API's last version, and for slots more than 24 h ahead the lagged value is
+from after the decision. ``src/issued.py`` has modes that hold only what was known.
 """
 
 from __future__ import annotations
