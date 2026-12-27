@@ -104,6 +104,18 @@ exp_e:
   tail_slots: 48
   bootstrap_resamples: 10000
 
+exp_heuristics:
+  # Stronger heuristics on the recorded exp_b instances (docs/preregistration.md, section 3).
+  sources:                          # results file: config section
+    exp_b_crossover: exp_b
+    exp_b_crossover_summer: exp_b
+    exp_b_trace: exp_b_trace
+    exp_b_trace_summer: exp_b_trace
+  k: 32                             # random job orders, tried in addition to greedy's own order
+  max_moves: 200000                 # local search cap: moves, not seconds, so it is deterministic
+  bootstrap_resamples: 10000
+  crossover_min_paired: [2, 10]
+
 analysis_bd:
   # Secondary analyses of the recorded exp_b / exp_d results (docs/preregistration.md, section 1).
   watts_per_core: 15.0              # assumption, not a measurement

@@ -710,6 +710,22 @@ Known overstatement of the model: the instances of a job used 81.67 % of the GPU
 | 250 | 0.50 / 0.90 / 1.30 | 0.50 / 0.90 / 1.29 | 0.33 | 0.06 |
 | 500 | 0.50 / 0.90 / 1.30 | 0.50 / 0.90 / 1.30 | 0.21 | 0.03 |
 
+## Experiment B on trace jobs, winter
+
+PENDING (results file not found)
+
+## Experiment B on trace jobs, summer
+
+PENDING (results file not found)
+
+## Experiment A on trace jobs
+
+PENDING (results file not found)
+
+## Experiment with stronger heuristics
+
+PENDING (results file not found)
+
 ## Test suite
 
-98 test functions, 1008 parametrized cases (results/test_counts.json).
+113 test functions, 1107 parametrized cases (results/test_counts.json).

@@ -142,3 +142,44 @@ contention and slack cell and in both windows.
 ### Deviations
 
 None.
+
+## 3. Stronger heuristics
+
+Written 2026-12-27.
+
+**What was already known.** All results of versions up to 0.3.0 and of section 1, so CP-SAT's gap to
+greedy in every synthetic cell. No scheduler result on trace jobs had been seen; those runs were in
+progress. The two heuristics had been run on small random test instances (unit tests) and timed on a
+few instances of Experiment B, printing only seconds, moves and whether the cap was reached. **No gap
+between CP-SAT and either heuristic had been computed on an Experiment B instance.**
+
+- **Question.** How much of CP-SAT's advantage over greedy is left against heuristics that spend
+  seconds instead of milliseconds?
+- **Heuristics** (`src/scheduler/heuristics.py`), both planned on the same intensity as CP-SAT:
+  - *Best-of-k*: greedy placement in 32 seeded random job orders and in greedy's own order; the best
+    schedule counts. Instance `i` of a job count uses the same random numbers in every cell.
+  - *Local search*: greedy's schedule, then jobs are re-placed alone or in pairs while that improves the
+    plan, up to 200,000 tried moves. The cap was chosen from run time alone: about 14 seconds with 500
+    jobs on the machine used, while the 250-job instances tried stopped by themselves.
+  - *Best*: per instance, the complete schedule with the lowest carbon among greedy, best-of-k and local
+    search. By construction the gap to it is never above the gap to greedy on the same instance.
+- **Grid.** Every instance of Experiment B, synthetic and trace, winter and summer (four runs). CP-SAT
+  is not run again: its recorded schedules are compared, including those stopped at the time limit.
+- **Metrics.** Per cell and for each of greedy, best-of-k, local search and best: mean gap of CP-SAT
+  with bootstrap 95 % CI over instances where both placed every job (10,000 resamples); crossover counts
+  with at least 2 and at least 10 pairs; the sign-flip test of section 1 with Holm's correction, one
+  family per run and comparator; instances where CP-SAT is worse; instances a heuristic could not
+  complete; how often local search hit its cap; run times (median and 95th percentile).
+- **Hypotheses.**
+  1. In the three cells with high contention, loose slack and at least 100 jobs, CP-SAT stays ahead of
+     the best heuristic after Holm's correction, in all four runs (twelve cells).
+  2. In every run there are fewer crossover cells against the best heuristic than against greedy.
+- **Success criterion.** CP-SAT's advantage *survives* stronger heuristics if all cells of hypothesis 1
+  hold, *partly survives* if some do, and *does not survive* if none does. The paper's crossover counts
+  are given against the best heuristic next to those against greedy, whatever the outcome.
+- **Execution.** Starts after the runs of section 2 have ended, so that it does not disturb their solve
+  times. Wall times depend on the machine and its load; schedules do not.
+
+### Deviations
+
+None.

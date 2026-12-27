@@ -36,6 +36,13 @@ class Usage:
             for t in range(start, start + job.duration):
                 row[t] += qty
 
+    def remove(self, job: Job, start: int) -> None:
+        """Undo ``place(job, start)``."""
+        for name, qty in job.resources.items():
+            row = self.used[name]
+            for t in range(start, start + job.duration):
+                row[t] -= qty
+
 
 def usage_profile(instance: Instance, starts: Mapping[str, int]) -> dict[str, list[int]]:
     """Per-slot usage of each resource for the given starts (no capacity check)."""

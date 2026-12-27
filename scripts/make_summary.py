@@ -523,6 +523,14 @@ RUN_LABEL = {
     "exp_b_crossover_summer": "B, summer",
     "exp_d_scale": "D, cold",
     "exp_d_scale_warm": "D, warm start",
+    "exp_b_trace": "B on trace jobs, winter",
+    "exp_b_trace_summer": "B on trace jobs, summer",
+}
+COMPARATOR_LABEL = {
+    "greedy": "greedy",
+    "best_of_k": "best-of-k",
+    "local_search": "local search",
+    "best": "best heuristic",
 }
 
 
@@ -566,6 +574,53 @@ def crossover_tests_section(t: dict) -> list[str]:
         "`results/fig_payoff.pdf`. It depends on recorded wall times, so it is not repeated here.",
         "",
     ]
+
+
+def heuristics_section(runs: list[dict]) -> list[str]:
+    """CP-SAT against each heuristic and the best one (docs/preregistration.md, section 3)."""
+    opt = runs[0]["config"]["exp_heuristics"]
+    names = list(COMPARATOR_LABEL)
+    out = [
+        "## CP-SAT against stronger heuristics",
+        "",
+        "Same instances and same CP-SAT schedules as in Experiment B. Best-of-k: greedy in "
+        f"{opt['k']} random job orders and its own. Local search: up to {opt['max_moves']:,} moves from "
+        "greedy's schedule. Best heuristic: per instance, the lowest carbon of greedy and these two. "
+        "Gap % = (heuristic - CP-SAT) / heuristic x 100. Run times are in the results files; they depend "
+        "on the machine.",
+        "",
+        "| run | paired | " + " | ".join(f"crossover vs {COMPARATOR_LABEL[h]} (Holm)" for h in names) + " |",
+        "|---|---|" + "---|" * len(names),
+    ]
+    for r in runs:
+        label = RUN_LABEL[r["source"].removesuffix(".json")]
+        for k in opt["crossover_min_paired"]:
+            v = [r["counts_by_min_paired"][h][str(k)] for h in names]
+            row = " | ".join(f"{x['crossover']} ({x['p_holm']})" for x in v)
+            out.append(f"| {label} | n >= {k} | {row} |")
+    for r in runs:
+        h1 = r["hypothesis_1"]
+        out += [
+            "",
+            f"### {RUN_LABEL[r['source'].removesuffix('.json')]}",
+            "",
+            f"`results/heuristics_{r['source']}`. High contention, loose slack, at least 100 jobs: ahead of "
+            f"the best heuristic after Holm's correction in {h1['met']} of {h1['cells']} cells.",
+            "",
+            "| jobs | contention | slack | "
+            + " | ".join(f"gap % vs {COMPARATOR_LABEL[h]}" for h in names)
+            + " | paired (best) | CP-SAT worse than best | search capped |",
+            "|---|---|---|" + "---|" * (len(names) + 3),
+        ]
+        for c in r["cells"]:
+            v = c["versus"]
+            out.append(
+                f"{cell_label(c)} "
+                + " | ".join(ci(v[h]["gap_pct"]) for h in names)
+                + f" | {v['best']['gap_pct']['n']} | {v['best']['cpsat_worse']} | "
+                f"{c['local_search_capped']} |"
+            )
+    return [*out, ""]
 
 
 WORKLOADS = ROOT / "docs" / "workloads.md"
@@ -644,6 +699,11 @@ def update_workloads(t: dict) -> bool:
     return True
 
 
+def sec_a(res: dict) -> dict:
+    """Config section of an Experiment A result, with synthetic or with trace jobs."""
+    return next(res["config"][k] for k in ("exp_a", "exp_a_trace") if k in res["config"])
+
+
 def a_cell(cells, window, mode, slack, method):
     return next(
         c
@@ -666,7 +726,7 @@ def asap_verdict(late_jobs: int, where: str) -> str:
 
 def asap_check_lines(res: dict) -> list[str]:
     """ASAP late jobs per window and slack (ASAP ignores CI, so every mode has the same value)."""
-    ea, cells = res["config"]["exp_a"], res["cells"]
+    ea, cells = sec_a(res), res["cells"]
     m0, meth0 = ea["modes"][0], ea["methods"][0]
     out = [
         "ASAP deadline check: late jobs (instances with a late job) per window and slack:",
@@ -690,7 +750,7 @@ MAIN_METHODS = ("cpsat", "greedy")
 
 
 def exp_a_wiesner_lines(res: dict) -> list[str]:
-    ea, cells = res["config"]["exp_a"], res["cells"]
+    ea, cells = sec_a(res), res["cells"]
     names = [m for m in ea["methods"] if m.startswith("wiesner")]
     if not names:
         return []
@@ -724,11 +784,13 @@ def exp_a_wiesner_lines(res: dict) -> list[str]:
     return out
 
 
-def exp_a_section(res: dict) -> list[str]:
-    ea, cells = res["config"]["exp_a"], res["cells"]
+def exp_a_section(
+    res: dict, heading: str = "## Experiment A: savings vs slack under three CI information modes"
+) -> list[str]:
+    ea, cells = sec_a(res), res["cells"]
     main = [m for m in ea["methods"] if m in MAIN_METHODS]
     out = [
-        "## Experiment A: savings vs slack under three CI information modes",
+        heading,
         "",
         "Savings % = (ASAP - method) / ASAP x 100, each method scheduled on the mode's CI and "
         "scored on actual CI; mean [bootstrap 95% CI]. Negative values are kept.",
@@ -1274,6 +1336,8 @@ def main() -> int:
     b, a, c = load("exp_b_crossover.json"), load("exp_a_slack.json"), load("exp_c_baseline.json")
     bs, d, e = load("exp_b_crossover_summer.json"), load("exp_d_scale.json"), load("exp_e_sensitivity.json")
     dw = load("exp_d_scale_warm.json")
+    heuristics = [r for r in (load(f"heuristics_{n}.json") for n in RUN_LABEL) if r]
+    trace_b = "## Experiment B on trace jobs"
     lines = [
         "# Results summary",
         "",
@@ -1290,6 +1354,22 @@ def main() -> int:
         (e, exp_e_section, "E"),
         (load("crossover_tests.json"), crossover_tests_section, "B and D, corrected crossover counts"),
         (load("trace_workload.json"), trace_section, "with trace jobs"),
+        (
+            load("exp_b_trace.json"),
+            lambda r: exp_b_section(r, f"{trace_b}, winter"),
+            "B on trace jobs, winter",
+        ),
+        (
+            load("exp_b_trace_summer.json"),
+            lambda r: exp_b_section(r, f"{trace_b}, summer"),
+            "B on trace jobs, summer",
+        ),
+        (
+            load("exp_a_trace.json"),
+            lambda r: exp_a_section(r, "## Experiment A on trace jobs"),
+            "A on trace jobs",
+        ),
+        (heuristics, heuristics_section, "with stronger heuristics"),
     )
     for res, section, name in sections:
         lines += (

@@ -145,3 +145,13 @@ def test_cold_warm_compare_counts_per_instance_and_unhinted():
         "unhinted": 1,
         "unhinted_same_as_cold": 1,
     }
+
+
+def test_sections_accept_results_with_trace_jobs():
+    """The trace results use other section names; same tables, other heading."""
+    b, a = S.load("exp_b_crossover.json"), S.load("exp_a_slack.json")
+    tb = {**b, "section": "exp_b_trace", "config": {**b["config"], "exp_b_trace": b["config"]["exp_b"]}}
+    del tb["config"]["exp_b"]
+    assert S.exp_b_section(tb, "## T")[1:] == S.exp_b_section(b)[1:]
+    ta = {**a, "config": {"exp_a_trace": a["config"]["exp_a"]}}
+    assert S.exp_a_section(ta, "## T")[1:] == S.exp_a_section(a)[1:]

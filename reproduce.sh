@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Reproduce every number and figure in this repository:
-#   fetch GB data (only windows that are missing) -> Experiment B (winter, summer)
-#   -> A -> C -> D (cold, then warm-started with greedy's schedule) -> E
+#   fetch GB data and the cluster trace (only files that are missing) -> job pool
+#   -> Experiment B (winter, summer) -> A -> C -> D (cold, then warm-started with
+#   greedy's schedule) -> E -> B and A on trace jobs -> stronger heuristics
 #   -> figures -> test counts -> results/SUMMARY.md and the README results block.
 #
 # Usage:  bash reproduce.sh
@@ -36,6 +37,10 @@ $PYTHON experiments/exp_sensitivity.py --workers "$WORKERS"
 $PYTHON experiments/exp_crossover.py --section exp_b_trace --window winter --workers "$WORKERS" --fresh
 $PYTHON experiments/exp_crossover.py --section exp_b_trace --window summer --workers "$WORKERS" --fresh
 $PYTHON experiments/exp_slack.py --section exp_a_trace --workers "$WORKERS"
+$PYTHON experiments/exp_heuristics.py --source exp_b_crossover --workers "$WORKERS" --fresh
+$PYTHON experiments/exp_heuristics.py --source exp_b_crossover_summer --workers "$WORKERS" --fresh
+$PYTHON experiments/exp_heuristics.py --source exp_b_trace --workers "$WORKERS" --fresh
+$PYTHON experiments/exp_heuristics.py --source exp_b_trace_summer --workers "$WORKERS" --fresh
 $PYTHON experiments/analysis_bd.py
 $PYTHON scripts/count_tests.py
 $PYTHON scripts/make_summary.py
@@ -48,6 +53,12 @@ for f in results/exp_b_crossover.json results/exp_b_crossover_summer.json result
          results/fig_b_summer_runtime.pdf results/fig_a_savings.pdf results/fig_c_baselines.pdf \
          results/fig_d_gap_heatmap.pdf results/fig_d_runtime.pdf results/fig_d_warm_gap_heatmap.pdf \
          results/fig_d_warm_runtime.pdf results/fig_e_sensitivity.pdf \
+         results/trace_workload.json results/fig_trace_workload.pdf results/exp_a_trace.json \
+         results/exp_b_trace.json results/exp_b_trace_summer.json results/trace_vs_synthetic.json \
+         results/heuristics_exp_b_crossover.json \
+         results/heuristics_exp_b_crossover_summer.json \
+         results/heuristics_exp_b_trace.json \
+         results/heuristics_exp_b_trace_summer.json \
          results/payoff.json results/fig_payoff.pdf results/crossover_tests.json \
          results/test_counts.json results/SUMMARY.md README.md; do
   echo "  $f"
