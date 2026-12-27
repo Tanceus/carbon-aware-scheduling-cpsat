@@ -244,3 +244,91 @@ computed on the 2023 windows, so no savings were known for them.**
 ### Deviations
 
 None.
+
+## 5. Online rolling horizon (Experiment F)
+
+Written 2026-12-27.
+
+**What was already known.** All synthetic results, the error of issued forecasts by lead time, and the
+finding that all jobs of Experiments A to E are known in advance. The runs of sections 2a, 3 and 4 were
+unfinished or not started; no result of theirs had been seen. The simulator had been run on small random
+test instances (unit tests) and timed on instances outside the grid (numbers 1000 and 1001), printing
+only seconds, numbers of re-plans and solver status. To check the script, it was also run on 16 instances
+with 5 jobs, a size outside the grid; the resulting table was looked at with every digit hidden, so
+that only signs and layout were visible. **No savings, gap or regret of an online policy had been
+computed on an instance of the grid.**
+
+- **Question.** Is exact scheduling still worth it when jobs arrive over time and the scheduler plans
+  with the forecast it really has?
+- **Setting** (`src/online.py`, `experiments/exp_online.py`). The jobs of one trace day arrive at their
+  submission times. In every 30-minute slot with waiting jobs, the policy plans all jobs that have
+  arrived and not started, with the newest forecast issued by then (as in section 4: after its end, its
+  last day repeats). Jobs planned for the current slot start and stay fixed. Where no forecast at most 6
+  slots old exists, the last usable one stays in use. The policy never sees later jobs, later
+  forecasts, or any actual intensity.
+- **Policies.**
+  - *greedy-online*: the greedy rule of the other experiments, applied again in every slot.
+  - *best-heuristic-online*: the plan with the lowest carbon on the forecast among greedy, best-of-k and
+    local search, with the settings of section 3.
+  - *CP-SAT-online*: CP-SAT with a deterministic limit of 1.0 per re-plan, warm-started with its previous
+    plan. Where it returns no schedule, greedy's plan is used and the re-plan is counted as a fallback.
+  - The same rule for all: jobs that the policy cannot place, or whose latest start has passed, take the
+    earliest slots the plan leaves free. A job that finishes after its deadline is a miss.
+- **Reference points.** *Run immediately* (ASAP) and the *offline oracle*: CP-SAT with all jobs and the
+  actual intensity known at slot 0, deterministic limit 30, warm-started with greedy's schedule.
+- **Grid.** Trace jobs; 25, 100 and 250 per instance; contention 0.9 and 1.3; slack 1 and 3; windows
+  `summer_2023` and `winter_2023`; 30 instances per cell: 24 cells, 720 instances. Instance `i` of a job
+  count has the same jobs in every cell and window, and the same start in every cell of a window.
+- **Metrics**, on actual intensity, per cell, means with bootstrap 95 % CI (10,000 resamples):
+  savings against run-immediately; gap of CP-SAT-online to best-heuristic-online and to greedy-online,
+  `(heuristic - cpsat) / heuristic`; regret, `(policy - oracle) / oracle`, where the oracle has a
+  schedule. The gap to best-heuristic-online is also given for instances in which neither policy missed
+  a deadline. Sign-flip test of section 1 on that gap (all instances), Holm-corrected, one family of 12
+  cells per window. Deadline misses (jobs and instances) of every policy, of ASAP, and the number of
+  instances for which the oracle proves that no schedule meets every deadline. Re-plan time: median, 95th
+  percentile, maximum. Solver status and fallbacks.
+- **Hypotheses.**
+  1. CP-SAT-online saves carbon against run-immediately: CI above zero in all 24 cells.
+  2. CP-SAT-online beats best-heuristic-online after Holm's correction in the four cells with high
+     contention, loose slack and at least 100 jobs (two job counts, two windows).
+  3. It does so in fewer than half of the 24 cells.
+- **Success criterion.** Exact re-planning *pays off online* if all four cells of hypothesis 2 hold, *in
+  part* if some do, and *does not* if none does. Deadline misses are reported next to every savings
+  figure; a policy with more misses than another is not called better on carbon alone.
+- **Execution.** Detached, each finished instance saved at once. In the timing probe (contention 1.3,
+  slack 3, busy machine) one instance with 250 jobs took about 300 s for the oracle and 66 s for
+  CP-SAT-online; both heuristics took under 2 s. If all 240 instances with 250 jobs took that long, four
+  workers would need about 6 hours. Wall times depend on the machine and its load; starts and carbon do
+  not.
+
+### Deviations
+
+None.
+
+## 6. Scaling (Experiment G)
+
+Written 2026-12-27.
+
+**What was already known.** Experiment B's solve times, status and gaps for up to 500 synthetic jobs. Its
+trace counterpart (section 2a) was unfinished and had not been looked at. No instance with more than 500
+jobs had been solved. After this section was written and before it was committed, a smoke test of the
+script solved instances 0 and 1 with 25 and 50 jobs of both job types; those with 50 jobs belong to the
+grid. Their results were not looked at, and they are solved again in the run.
+
+- **Question.** How do CP-SAT's time and the quality of its result change with the number of jobs?
+- **Grid.** 50, 100, 250, 500 and 1000 jobs; contention 1.3 and slack 3, where Experiment B found the
+  largest gaps and the longest solves; synthetic and trace jobs; winter; 30 instances per cell. New
+  instances, not those of Experiment B. CP-SAT with the usual settings: one worker, deterministic limit 30,
+  no warm start.
+- **Metrics.** Per job count and job type: wall time of CP-SAT and of greedy (median, 95th percentile);
+  status counts, with solves that return no schedule shown as such; gap to the proven bound, `(incumbent -
+  bound) / incumbent` (median, maximum); mean gap to greedy with bootstrap 95 % CI, and its number of pairs.
+- **Hypotheses.** (i) The median wall time grows with every step in the job count, for both job types.
+  (ii) At 1000 synthetic jobs most solves stop at the limit without a proof.
+- **Success criterion.** Descriptive; both hypotheses are reported as met or not met.
+- **Execution.** At most 4 solves at a time, so that times are less affected by each other; the number used
+  is recorded. Wall times depend on the machine, everything else does not.
+
+### Deviations
+
+None.

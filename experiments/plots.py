@@ -262,6 +262,68 @@ def _savings(cell: dict) -> tuple[float | None, float | None, float | None]:
     return s["mean"], s["lo"], s["hi"]
 
 
+def scaling_figure(json_paths: list[Path], out_dir: Path, fmt: str = "pdf") -> Path:
+    """Solve time (median, bar to the 95th percentile) and mean gap to greedy against job count."""
+    results = [json.loads(Path(p).read_text(encoding="utf-8")) for p in json_paths]
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(7.0, 2.9))
+    fig.patch.set_facecolor(SURFACE)
+    for a in (ax, bx):
+        _style(a)
+        a.set_xscale("log")
+        a.set_xlabel("jobs", fontsize=8, color=INK_2)
+    k = 0
+    for res in results:
+        label = "trace jobs" if res["section"].endswith("trace") else "synthetic jobs"
+        cells = sorted(res["cells"], key=lambda c: c["n_jobs"])
+        x = [c["n_jobs"] for c in cells]
+        color = SERIES[0] if label.startswith("synthetic") else SERIES[1]
+        for name, key, line in (("CP-SAT", "cpsat_wall_s", "-"), ("greedy", "greedy_wall_s", ":")):
+            mid = [c[key]["median"] for c in cells]
+            up = [c[key]["p95"] - c[key]["median"] for c in cells]
+            ax.errorbar(
+                x,
+                mid,
+                yerr=[[0.0] * len(x), up],
+                color=color,
+                linestyle=line,
+                marker=MARKERS[k % 2],
+                markersize=4.5,
+                linewidth=1.6,
+                elinewidth=1,
+                capsize=2,
+                label=f"{name}, {label}",
+            )
+        g = [(c["n_jobs"], c["gap_pct"]) for c in cells if c["gap_pct"]["lo"] is not None]
+        bx.errorbar(
+            [n for n, _ in g],
+            [v["mean"] for _, v in g],
+            yerr=[[v["mean"] - v["lo"] for _, v in g], [v["hi"] - v["mean"] for _, v in g]],
+            color=color,
+            marker=MARKERS[k % 2],
+            markersize=4.5,
+            linewidth=1.6,
+            elinewidth=1,
+            capsize=2,
+            label=label,
+        )
+        k += 1
+        for a in (ax, bx):
+            a.set_xticks(x, [str(n) for n in x])
+            a.minorticks_off()
+    ax.set_yscale("log")
+    ax.set_ylabel("wall time per instance, s", fontsize=8, color=INK_2)
+    bx.set_ylim(bottom=0)
+    bx.set_ylabel("mean carbon gap of greedy, %", fontsize=8, color=INK_2)
+    bx.set_xlim(ax.get_xlim())  # also where the largest size has no pairs
+    for a in (ax, bx):
+        a.legend(fontsize=7, frameon=False, ncol=2, loc="lower center", bbox_to_anchor=(0.5, 1.0))
+    fig.tight_layout()
+    path = Path(out_dir) / f"fig_scaling.{fmt}"
+    fig.savefig(path, metadata=PDF_META if fmt == "pdf" else None, facecolor=SURFACE, bbox_inches="tight")
+    plt.close(fig)
+    return path
+
+
 def exp_a_figures(json_path: Path, out_dir: Path, fmt: str = "pdf") -> list[Path]:
     res = json.loads(Path(json_path).read_text(encoding="utf-8"))
     cells = res["cells"]

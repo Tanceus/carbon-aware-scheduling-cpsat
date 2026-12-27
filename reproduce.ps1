@@ -38,10 +38,18 @@ Invoke-Step @('experiments/exp_sensitivity.py', '--workers', "$workers")
 Invoke-Step @('experiments/exp_crossover.py', '--section', 'exp_b_trace', '--window', 'winter', '--workers', "$workers", '--fresh')
 Invoke-Step @('experiments/exp_crossover.py', '--section', 'exp_b_trace', '--window', 'summer', '--workers', "$workers", '--fresh')
 Invoke-Step @('experiments/exp_slack.py', '--section', 'exp_a_trace', '--workers', "$workers")
+Invoke-Step @('experiments/exp_slack.py', '--section', 'exp_a_issued', '--workers', "$workers")
+Invoke-Step @('experiments/exp_baseline.py', '--section', 'exp_c_issued', '--workers', "$workers")
+Invoke-Step @('experiments/exp_slack.py', '--section', 'exp_a_trace_issued', '--workers', "$workers")
 Invoke-Step @('experiments/exp_heuristics.py', '--source', 'exp_b_crossover', '--workers', "$workers", '--fresh')
 Invoke-Step @('experiments/exp_heuristics.py', '--source', 'exp_b_crossover_summer', '--workers', "$workers", '--fresh')
 Invoke-Step @('experiments/exp_heuristics.py', '--source', 'exp_b_trace', '--workers', "$workers", '--fresh')
 Invoke-Step @('experiments/exp_heuristics.py', '--source', 'exp_b_trace_summer', '--workers', "$workers", '--fresh')
+Invoke-Step @('experiments/exp_online.py', '--window', 'summer_2023', '--workers', "$workers", '--fresh')
+Invoke-Step @('experiments/exp_online.py', '--window', 'winter_2023', '--workers', "$workers", '--fresh')
+$few = "$([math]::Min(4, [int]$workers))"
+Invoke-Step @('experiments/exp_crossover.py', '--section', 'exp_scaling', '--workers', $few, '--fresh')
+Invoke-Step @('experiments/exp_crossover.py', '--section', 'exp_scaling_trace', '--workers', $few, '--fresh')
 Invoke-Step @('experiments/analysis_bd.py')
 Invoke-Step @('scripts/count_tests.py')
 Invoke-Step @('scripts/make_summary.py')
@@ -55,9 +63,12 @@ Write-Output 'Results written to:'
   'results/fig_d_gap_heatmap.pdf', 'results/fig_d_runtime.pdf', 'results/fig_d_warm_gap_heatmap.pdf',
   'results/fig_d_warm_runtime.pdf', 'results/fig_e_sensitivity.pdf',
   'results/forecast_vintage.json',
+  'results/exp_a_issued.json', 'results/exp_c_issued.json', 'results/exp_a_trace_issued.json',
   'results/trace_workload.json', 'results/fig_trace_workload.pdf', 'results/exp_a_trace.json',
   'results/exp_b_trace.json', 'results/exp_b_trace_summer.json', 'results/trace_vs_synthetic.json',
   'results/heuristics_exp_b_crossover.json', 'results/heuristics_exp_b_crossover_summer.json',
   'results/heuristics_exp_b_trace.json', 'results/heuristics_exp_b_trace_summer.json',
+  'results/exp_online_summer_2023.json', 'results/exp_online_winter_2023.json',
+  'results/exp_scaling.json', 'results/exp_scaling_trace.json', 'results/fig_scaling.pdf',
   'results/payoff.json', 'results/fig_payoff.pdf', 'results/crossover_tests.json',
   'results/test_counts.json', 'results/SUMMARY.md', 'README.md') | ForEach-Object { "  $_" }

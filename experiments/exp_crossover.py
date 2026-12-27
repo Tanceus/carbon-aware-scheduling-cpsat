@@ -12,6 +12,8 @@ Sections (experiments/config.yaml):
 * ``exp_b_trace``: the ``exp_b`` grid with jobs sampled from the Alibaba GPU
   cluster trace (src/trace.py) instead of synthetic ones. Slot 0 is midnight,
   on the weekday of the sampled trace day.
+* ``exp_scaling``, ``exp_scaling_trace``: one contention and slack level, more job
+  counts, for solve time and gap against size; one figure for both.
 
 Writes ``results/<output>[_<window>].json`` and the section's figures
 (``<figure_prefix>[_<window>]_gap_heatmap.pdf`` and ``..._runtime.pdf``); the
@@ -69,6 +71,7 @@ from src.scheduler import asap, cpsat, greedy, wiesner  # noqa: E402
 from src.scheduler.params import SolverParams  # noqa: E402
 
 WIESNER = ("wiesner_ni", "wiesner_int")
+SCALING = ("exp_scaling", "exp_scaling_trace")
 _STATE: dict = {}
 
 
@@ -478,10 +481,12 @@ def read_checkpoint(path: Path, fingerprint: str) -> dict[str, dict]:
     return done
 
 
-def run_checkpointed(pool, fn, tasks: list[tuple], path: Path, fingerprint: str, fresh: bool) -> dict:
+def run_checkpointed(
+    pool, fn, tasks: list[tuple], path: Path, fingerprint: str, fresh: bool, key=task_key
+) -> dict:
     """Run ``fn`` on every task that is not in the checkpoint; save each record at once."""
     done = {} if fresh else read_checkpoint(path, fingerprint)
-    todo = [t for t in tasks if task_key(t) not in done]
+    todo = [t for t in tasks if key(t) not in done]
     print(f"  {path.stem}: {len(tasks)} tasks, {len(tasks) - len(todo)} already done", flush=True)
     path.parent.mkdir(parents=True, exist_ok=True)
     t0 = time.perf_counter()
@@ -511,7 +516,7 @@ def build_tasks(sec: dict, limit: int | None) -> list[tuple]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Experiments B and D (crossover)")
-    ap.add_argument("--section", default="exp_b", choices=("exp_b", "exp_d", "exp_b_trace"))
+    ap.add_argument("--section", default="exp_b", choices=("exp_b", "exp_d", "exp_b_trace", *SCALING))
     ap.add_argument("--window", help="data window (default: the section's first window)")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     ap.add_argument("--limit", type=int, help="instances per cell (smoke runs only)")
@@ -597,6 +602,11 @@ def main() -> int:
 
     import plots
 
+    if section in SCALING:
+        files = [out.parent / f"{cfg[s]['output']}.json" for s in SCALING]
+        if all(f.exists() for f in files):
+            print(f"wrote {plots.scaling_figure(files, out.parent)}")
+        return 0
     for f in plots.exp_b_figures(out, out.parent):
         print(f"wrote {f}")
     return 0

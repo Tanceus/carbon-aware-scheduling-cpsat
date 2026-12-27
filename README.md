@@ -280,7 +280,7 @@ experiments then take most of the run time, almost all of it Experiment B
 (per-solve wall times and the worker count are recorded in
 `results/exp_b_crossover.json`).
 
-Test suite: <!-- TESTS:BEGIN (generated from results/test_counts.json) -->127 test functions, 1121 parametrized cases<!-- TESTS:END -->.
+Test suite: <!-- TESTS:BEGIN (generated from results/test_counts.json) -->145 test functions, 1196 parametrized cases<!-- TESTS:END -->.
 
 bash:
 

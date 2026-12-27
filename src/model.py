@@ -9,6 +9,8 @@ Conventions
 * Jobs are non-preemptive and have a fixed duration and a constant power draw.
 * ``resources`` maps a resource name to an integer demand (e.g. accelerator
   count). ``Instance.capacity`` maps the same names to integer capacities.
+* ``Instance.occupied`` (optional) is the part of the capacity that is already taken in
+  each slot by jobs outside the instance: the running jobs of an online scheduler.
 * ``ci`` is the carbon intensity per slot in gCO2/kWh. Carbon of a job run is
   ``power_kw * slot_hours * sum(ci[s : s + duration])`` grams.
 
@@ -61,6 +63,7 @@ class Instance:
     ci: tuple[float, ...]
     slot_minutes: int
     capacity: Mapping[str, int]
+    occupied: Mapping[str, tuple[int, ...]] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "jobs", tuple(self.jobs))
@@ -73,6 +76,10 @@ class Instance:
         for name, cap in self.capacity.items():
             if not isinstance(cap, int) or cap < 0:
                 raise ValueError(f"capacity for {name!r} must be an int >= 0")
+        object.__setattr__(self, "occupied", {k: tuple(v) for k, v in self.occupied.items()})
+        for name, row in self.occupied.items():
+            if len(row) != self.horizon or not all(0 <= q <= self.capacity[name] for q in row):
+                raise ValueError(f"occupied {name!r}: needs one value in 0..capacity per slot")
         ids = [j.id for j in self.jobs]
         if len(set(ids)) != len(ids):
             raise ValueError("job ids must be unique")

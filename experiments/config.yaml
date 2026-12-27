@@ -104,6 +104,51 @@ exp_d:
   # seeds, instances, limits and long-limit rule) with CP-SAT hinted by greedy's
   # schedule where greedy placed every job -> <output>_warm.json, <figure_prefix>_warm_*.
 
+exp_scaling:
+  # Solve time and gap against the number of jobs (docs/preregistration.md, section 6).
+  experiment: G_scaling
+  output: exp_scaling
+  figure_prefix: fig_scaling
+  windows: [winter]
+  workload: default
+  ci_mode: oracle
+  n_instances: 30
+  jobs: [50, 100, 250, 500, 1000]
+  contention: {high: 1.3}
+  slack: {loose: 3.0}
+  tail_slots: 48
+  bootstrap_resamples: 10000
+  crossover_min_paired: [2, 10]
+
+exp_scaling_trace:
+  experiment: G_scaling_trace
+  output: exp_scaling_trace
+  figure_prefix: fig_scaling
+  windows: [winter]
+  workload: trace
+  ci_mode: oracle
+  n_instances: 30
+  jobs: [50, 100, 250, 500, 1000]
+  contention: {high: 1.3}
+  slack: {loose: 3.0}
+  tail_slots: 48
+  bootstrap_resamples: 10000
+  crossover_min_paired: [2, 10]
+
+exp_online:
+  # Rolling horizon with trace arrivals and issued forecasts (docs/preregistration.md, section 5).
+  windows: [summer_2023, winter_2023]
+  n_instances: 30
+  jobs: [25, 100, 250]
+  contention: {med: 0.9, high: 1.3}
+  slack: {med: 1.0, loose: 3.0}
+  tail_slots: 96                    # room for jobs that finish after the last deadline
+  max_age_slots: 6
+  k: 32                             # best-of-k per re-plan
+  max_moves: 200000                 # local search cap per re-plan
+  replan_deterministic_time: 1.0    # CP-SAT limit per re-plan; the offline oracle uses `solver`
+  bootstrap_resamples: 10000
+
 exp_e:
   # Stylized greener-grid sensitivity, not a forecast: every CI series of a
   # window is rescaled around the window mean of its actual series,

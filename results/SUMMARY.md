@@ -722,7 +722,31 @@ PENDING (results file not found)
 
 PENDING (results file not found)
 
+## Experiment A and C with forecasts as they were issued
+
+PENDING (results file not found)
+
+## Experiment A with issued forecasts
+
+PENDING (results file not found)
+
+## Experiment A on trace jobs with issued forecasts
+
+PENDING (results file not found)
+
+## Experiment C with issued forecasts
+
+PENDING (results file not found)
+
 ## Experiment with stronger heuristics
+
+PENDING (results file not found)
+
+## Experiment F, online rolling horizon
+
+PENDING (results file not found)
+
+## Experiment G, scaling
 
 PENDING (results file not found)
 
@@ -759,4 +783,4 @@ So the stored value is the last version, published too late for scheduling. Savi
 
 ## Test suite
 
-127 test functions, 1121 parametrized cases (results/test_counts.json).
+145 test functions, 1196 parametrized cases (results/test_counts.json).

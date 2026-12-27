@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "experiments")]
 
 import make_summary as S  # noqa: E402
+import plots  # noqa: E402
 
 
 def test_ci_formatting():
@@ -155,3 +157,134 @@ def test_sections_accept_results_with_trace_jobs():
     assert S.exp_b_section(tb, "## T")[1:] == S.exp_b_section(b)[1:]
     ta = {**a, "config": {"exp_a_trace": a["config"]["exp_a"]}}
     assert S.exp_a_section(ta, "## T")[1:] == S.exp_a_section(a)[1:]
+
+
+# ---- Experiments F and G (invented values, to check rules and layout) -----------------
+
+
+def _stat(mean: float, half: float = 0.5, n: int = 30) -> dict:
+    return {"mean": mean, "lo": mean - half, "hi": mean + half, "n": n, "min": mean, "max": mean}
+
+
+def _online_run(window: str, ahead: set) -> dict:
+    who, cells = ("greedy", "best_heuristic", "cpsat"), []
+    for n in (25, 100, 250):
+        for cl, cv in (("med", 0.9), ("high", 1.3)):
+            for sl, sv in (("med", 1.0), ("loose", 3.0)):
+                win = (n, cl, sl) in ahead
+                cells.append(
+                    {
+                        "window": window,
+                        "n_jobs": n,
+                        "contention": cl,
+                        "contention_target": cv,
+                        "slack": sl,
+                        "slack_ratio": sv,
+                        "savings_pct": {m: _stat(9.0) for m in (*who, "oracle")},
+                        "regret_pct": {m: _stat(4.0) for m in who},
+                        "gap_pct": {"greedy": _stat(2.0), "best_heuristic": _stat(1.0 if win else 0.1)},
+                        "gap_pct_no_misses": _stat(1.0, n=7),
+                        "p_holm": 0.001 if win else 0.9,
+                        "late_jobs": dict.fromkeys(("asap", "oracle", *who), 3),
+                        "instances_with_late": dict.fromkeys(("asap", "oracle", *who), 2),
+                        "oracle_status": {"FEASIBLE": 1, "INFEASIBLE": 4, "OPTIMAL": 25},
+                        "replans": {
+                            m: {"n": 1234, "wall_s": {"median": 0.1, "p95": 0.2, "max": 0.3}} for m in who
+                        },
+                        "cpsat_replans": {"fallbacks": 5, "status": {"OPTIMAL": 1229, "INFEASIBLE": 5}},
+                    }
+                )
+    return {
+        "window": window,
+        "cells": cells,
+        "config": {
+            "analysis_bd": {"alpha": 0.025},
+            "exp_online": {"n_instances": 30, "replan_deterministic_time": 1.0},
+        },
+        "git": {"code_sha256": "abc", "commit": "def"},
+        "dataset": {"name": window, "first": "a", "last": "b", "n": 1, "sha256": "0" * 64},
+    }
+
+
+def test_online_verdict_follows_the_pre_registered_rule():
+    both = {(100, "high", "loose"), (250, "high", "loose")}
+    cases = (
+        (both, both, "pays off online", 4),
+        (both, set(), "pays off online in part", 2),
+        ({(25, "med", "med")}, set(), "does not pay off", 0),
+    )
+    for a, b, word, met in cases:
+        f = S.online_facts([_online_run("summer_2023", a), _online_run("winter_2023", b)])
+        assert (f["word"], f["h2"]) == (word, (met, 4))
+        assert f["h1"] == (24, 24) and f["h3"] == (len(a) + len(b), True)
+
+
+def test_online_section_has_complete_rows(monkeypatch):
+    monkeypatch.setattr(S, "dataset_line", lambda d: d["name"])
+    lines = S.online_section([_online_run("summer_2023", set()), _online_run("winter_2023", set())])
+    _assert_tables_are_rectangular(lines, tables=3, rows=72)
+    assert "**does not pay off**" in "\n".join(lines)
+
+
+def _assert_tables_are_rectangular(lines: list[str], tables: int, rows: int) -> None:
+    heads = [i for i, x in enumerate(lines) if x.startswith("|---")]
+    assert len(heads) == tables
+    width = 0
+    for i, x in enumerate(lines):
+        if i + 1 in heads:
+            width = x.count("|")
+        if x.startswith("|"):
+            assert x.count("|") == width, x
+    assert sum(x.startswith("|") for x in lines) == rows + 2 * tables
+
+
+def _scaling_run(section: str, medians: list[float], limited: int) -> dict:
+    cells, instances = [], []
+    for n, m in zip((50, 100, 250, 500, 1000), medians, strict=True):
+        cells.append(
+            {
+                "n_jobs": n,
+                "n_instances": 30,
+                "cpsat_status_counts": {"FEASIBLE": limited, "OPTIMAL": 28 - limited, "UNKNOWN": 2},
+                "cpsat_wall_s": {"median": m, "p95": 2 * m},
+                "greedy_wall_s": {"median": m / 1000, "p95": m / 500},
+                "gap_pct": _stat(3.0)
+                if n < 1000
+                else {**_stat(0.0, n=0), "lo": None, "hi": None, "mean": None},
+            }
+        )
+        for obj, bound in ((100, 100.0), (100, 98.0), (None, None)):
+            instances.append({"n_jobs": n, "cpsat": {"objective_scaled": obj, "bound_scaled": bound}})
+    return {
+        "section": section,
+        "cells": cells,
+        "instances": instances,
+        "run": {"workers": 4},
+        "git": {"code_sha256": "abc", "commit": "def"},
+    }
+
+
+def test_scaling_section_verdicts_and_rows():
+    up, down = [1.0, 2.0, 3.0, 4.0, 5.0], [1.0, 3.0, 2.0, 4.0, 5.0]
+    lines = S.scaling_section(
+        [_scaling_run("exp_scaling", up, 14), _scaling_run("exp_scaling_trace", down, 3)]
+    )
+    _assert_tables_are_rectangular(lines, tables=1, rows=10)
+    text = "\n".join(lines)
+    assert "Hypothesis (i), synthetic jobs: met." in text and "Hypothesis (i), trace jobs: not met." in text
+    assert "Hypothesis (ii): met, 16 of 30" in text  # FEASIBLE and UNKNOWN both lack a proof
+    assert "| synthetic | 50 | 1.00 | 2.00 |" in text
+
+
+def test_bound_gaps_skip_solves_without_a_schedule():
+    rows = _scaling_run("exp_scaling", [1.0] * 5, 0)["instances"][:3]
+    assert S.bound_gaps(rows) == [0.0, 2.0]
+
+
+def test_scaling_figure_is_deterministic(tmp_path):
+    files = []
+    for k, name in enumerate(("exp_scaling", "exp_scaling_trace")):
+        files.append(tmp_path / f"{name}.json")
+        files[-1].write_text(json.dumps(_scaling_run(name, [2.0**i / (k + 1) for i in range(5)], 3)))
+    first = plots.scaling_figure(files, tmp_path).read_bytes()
+    assert plots.scaling_figure(files, tmp_path).read_bytes() == first

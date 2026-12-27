@@ -13,7 +13,7 @@ class Usage:
     def __init__(self, instance: Instance) -> None:
         self.instance = instance
         self.capacity = dict(instance.capacity)
-        self.used = {r: [0] * instance.horizon for r in self.capacity}
+        self.used = {r: list(instance.occupied.get(r, [0] * instance.horizon)) for r in self.capacity}
 
     def fits(self, job: Job, start: int) -> bool:
         if start < 0 or start + job.duration > self.instance.horizon:
@@ -46,7 +46,7 @@ class Usage:
 
 def usage_profile(instance: Instance, starts: Mapping[str, int]) -> dict[str, list[int]]:
     """Per-slot usage of each resource for the given starts (no capacity check)."""
-    used = {r: [0] * instance.horizon for r in instance.capacity}
+    used = {r: list(instance.occupied.get(r, [0] * instance.horizon)) for r in instance.capacity}
     for job_id, start in starts.items():
         job = instance.job_by_id[job_id]
         for name, qty in job.resources.items():

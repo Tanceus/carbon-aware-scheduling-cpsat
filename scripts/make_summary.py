@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import math
+from itertools import pairwise
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -739,7 +740,8 @@ def update_workloads(t: dict) -> bool:
 
 def sec_a(res: dict) -> dict:
     """Config section of an Experiment A result, with synthetic or with trace jobs."""
-    return next(res["config"][k] for k in ("exp_a", "exp_a_trace") if k in res["config"])
+    names = ("exp_a", "exp_a_trace", "exp_a_issued", "exp_a_trace_issued")
+    return next(res["config"][k] for k in names if k in res["config"])
 
 
 def a_cell(cells, window, mode, slack, method):
@@ -887,16 +889,304 @@ def exp_a_section(
     return out
 
 
+# ---- Forecasts as they were issued (docs/preregistration.md, section 4) -----------
+
+ISSUED_LABEL = {
+    "oracle": "actual intensity (upper bound)",
+    "forecast": "stored forecast (published too late)",
+    "issued": "forecast issued before the decision",
+    "persistence": "value 24 h before each slot (partly after the decision)",
+    "last_day": "last day measured before the decision",
+}
+
+
+def issued_facts(synthetic: dict, trace: dict) -> dict:
+    """The pre-registered hypotheses, for CP-SAT at the largest slack in each window and job type."""
+    cases = []
+    for jobs, res in (("synthetic", synthetic), ("trace", trace)):
+        ea = sec_a(res)
+        s = max(ea["slack"])
+        for w in ea["windows"]:
+            cell = {m: a_cell(res["cells"], w, m, s, "cpsat")["savings_pct"] for m in ea["modes"]}
+            diff = paired_cell(res, w, s, "cpsat", "forecast", "issued")
+            cases.append(
+                {
+                    "jobs": jobs,
+                    "window": w,
+                    "slack": s,
+                    "savings": cell,
+                    "forecast_minus_issued": diff,
+                    "h1": diff["lo"] is not None and diff["lo"] > 0,
+                    "h2": cell["issued"]["lo"] is not None and cell["issued"]["lo"] > 0,
+                    "h3": cell["issued"]["mean"] >= cell["last_day"]["mean"],
+                }
+            )
+    met = sum(c["h1"] for c in cases)
+    word = "optimistic" if met == len(cases) else "partly optimistic" if met else "not shown to be optimistic"
+    return {"cases": cases, "h1_met": met, "word": word}
+
+
+# ---- Experiment F: online (section 5) and G: scaling (section 6) ------------------
+
+
+def online_facts(runs: list[dict]) -> dict:
+    """The pre-registered hypotheses over both windows."""
+    alpha = runs[0]["config"]["analysis_bd"]["alpha"]
+    cells = [c for r in runs for c in r["cells"]]
+
+    def ahead(c: dict) -> bool:
+        g = c["gap_pct"]["best_heuristic"]
+        return g["lo"] is not None and g["lo"] > 0 and c["p_holm"] <= alpha
+
+    h1 = [c for c in cells if (lo := c["savings_pct"]["cpsat"]["lo"]) is not None and lo > 0]
+    h2 = [c for c in cells if c["contention"] == "high" and c["slack"] == "loose" and c["n_jobs"] >= 100]
+    met, wins = sum(ahead(c) for c in h2), sum(ahead(c) for c in cells)
+    word = "pays off online" if met == len(h2) else "pays off online in part" if met else "does not pay off"
+    return {
+        "cells": cells,
+        "ahead": [ahead(c) for c in cells],
+        "h1": (len(h1), len(cells)),
+        "h2": (met, len(h2)),
+        "h3": (wins, wins < len(cells) / 2),
+        "word": word,
+    }
+
+
+def online_section(runs: list[dict]) -> list[str]:
+    f = online_facts(runs)
+    ex = runs[0]["config"]["exp_online"]
+    label = {"greedy": "greedy", "best_heuristic": "best heuristic", "cpsat": "CP-SAT"}
+    out = [
+        "## Experiment F: online, rolling horizon",
+        "",
+        "Pre-registered in `docs/preregistration.md`, section 5. Trace jobs arrive over the day; every slot "
+        "all waiting jobs are planned again with the newest forecast issued by then. Scored on actual "
+        f"intensity. N = {ex['n_instances']} per cell; mean [bootstrap 95% CI]. CP-SAT limit per re-plan: "
+        f"{ex['replan_deterministic_time']:g} (deterministic).",
+        *[
+            f"Data: {dataset_line(r['dataset'])}. Code fingerprint: `{r['git']['code_sha256']}`; git commit: "
+            f"{r['git']['commit']}."
+            for r in runs
+        ],
+        "",
+        "Savings vs run-immediately, %. The oracle knows all jobs and the actual intensity in advance.",
+        "",
+        "| window | jobs | contention | slack | greedy | best heuristic | CP-SAT | offline oracle |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+
+    def where(c: dict) -> str:
+        return f"| {c['window']} | {c['n_jobs']} | {c['contention_target']:g} | {c['slack_ratio']:g} | "
+
+    for c in f["cells"]:
+        s = c["savings_pct"]
+        out.append(where(c) + " | ".join(ci(s[p]) for p in (*label, "oracle")) + " |")
+    out += [
+        "",
+        "Gap of CP-SAT to the heuristics, %, and regret against the oracle, %. Ahead: CI above zero and "
+        "Holm-adjusted sign-flip test passed (one family per window).",
+        "",
+        "| window | jobs | contention | slack | to greedy | to best heuristic | without misses (n) | ahead | "
+        "regret: best heuristic | regret: CP-SAT (n) |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for c, a in zip(f["cells"], f["ahead"], strict=True):
+        clean, r = c["gap_pct_no_misses"], c["regret_pct"]
+        out.append(
+            where(c)
+            + f"{ci(c['gap_pct']['greedy'])} | {ci(c['gap_pct']['best_heuristic'])} | "
+            + f"{ci(clean)} ({clean['n']}) | {'yes' if a else 'no'} | {ci(r['best_heuristic'])} | "
+            + f"{ci(r['cpsat'])} ({r['cpsat']['n']}) |"
+        )
+    out += [
+        "",
+        "Deadline misses, jobs (instances), and time per re-plan in seconds. Not schedulable: instances for "
+        "which the oracle proved that no schedule meets every deadline.",
+        "",
+        "| window | jobs | contention | slack | run immediately | greedy | best heuristic | CP-SAT | "
+        "not schedulable | re-plan median: best heuristic / CP-SAT | 95th percentile | "
+        "CP-SAT re-plans (fallbacks) |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for c in f["cells"]:
+        late = [f"{c['late_jobs'][m]} ({c['instances_with_late'][m]})" for m in ("asap", *label)]
+        w = {p: c["replans"][p]["wall_s"] for p in ("best_heuristic", "cpsat")}
+        out.append(
+            where(c)
+            + " | ".join(late)
+            + f" | {c['oracle_status'].get('INFEASIBLE', 0)} | "
+            + f"{fmt(w['best_heuristic']['median'], 3)} / {fmt(w['cpsat']['median'], 3)} | "
+            + f"{fmt(w['best_heuristic']['p95'], 3)} / {fmt(w['cpsat']['p95'], 3)} | "
+            + f"{c['replans']['cpsat']['n']:,} ({c['cpsat_replans']['fallbacks']}) |"
+        )
+    status: dict[str, int] = {}
+    for c in f["cells"]:
+        for k, v in c["cpsat_replans"]["status"].items():
+            status[k] = status.get(k, 0) + v
+    return [
+        *out,
+        "",
+        "CP-SAT status over all re-plans: "
+        + ", ".join(f"{k} {v:,}" for k, v in sorted(status.items()))
+        + ".",
+        f"Hypothesis 1 (CP-SAT saves against run-immediately): met in {f['h1'][0]} of {f['h1'][1]} cells.",
+        f"Hypothesis 2 (ahead of the best heuristic, high contention, loose slack, at least 100 jobs): met "
+        f"in {f['h2'][0]} of {f['h2'][1]} cells. By the pre-registered rule exact re-planning "
+        f"**{f['word']}**.",
+        f"Hypothesis 3 (ahead in fewer than half of all cells): {'met' if f['h3'][1] else 'not met'}, "
+        f"{f['h3'][0]} of {len(f['cells'])}.",
+        "",
+    ]
+
+
+def bound_gaps(rows: list[dict]) -> list[float]:
+    """(incumbent - bound) / incumbent, %, of the solves that returned a schedule."""
+    out = []
+    for r in rows:
+        x = r["cpsat"]
+        if x["objective_scaled"]:
+            out.append((x["objective_scaled"] - x["bound_scaled"]) / x["objective_scaled"] * 100.0)
+    return out
+
+
+def scaling_section(runs: list[dict]) -> list[str]:
+    out = [
+        "## Experiment G: scaling",
+        "",
+        "Pre-registered in `docs/preregistration.md`, section 6. Contention 1.3, slack 3, winter, CP-SAT "
+        "without a warm start. Wall times are machine-dependent "
+        f"({runs[0]['run']['workers']} solves at a time).",
+        *[f"{r['section']}: code `{r['git']['code_sha256']}`, commit {r['git']['commit']}." for r in runs],
+        "",
+        "| type | jobs | CP-SAT median s | p95 s | greedy median s | p95 s | optimal | stopped at limit | "
+        "other | gap to bound, median % | max % | mean gap to greedy, % (n) |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    verdicts = []
+    for r in runs:
+        jobs = "trace" if r["section"].endswith("trace") else "synthetic"
+        cells = sorted(r["cells"], key=lambda c: c["n_jobs"])
+        for c in cells:
+            s, w, g = c["cpsat_status_counts"], c["cpsat_wall_s"], c["greedy_wall_s"]
+            b = sorted(bound_gaps([x for x in r["instances"] if x["n_jobs"] == c["n_jobs"]]))
+            mid = (b[(len(b) - 1) // 2] + b[len(b) // 2]) / 2 if b else None
+            other = [f"{k} {v}" for k, v in s.items() if k not in ("OPTIMAL", "FEASIBLE")]
+            out.append(
+                f"| {jobs} | {c['n_jobs']} | {fmt(w['median'])} | {fmt(w['p95'])} | {fmt(g['median'], 4)} | "
+                f"{fmt(g['p95'], 4)} | {s.get('OPTIMAL', 0)} | {s.get('FEASIBLE', 0)} | "
+                f"{', '.join(other) or 0} | {fmt(mid)} | {fmt(b[-1] if b else None)} | "
+                f"{ci(c['gap_pct'])} ({c['gap_pct']['n']}) |"
+            )
+        medians = [c["cpsat_wall_s"]["median"] for c in cells]
+        grows = all(x < y for x, y in pairwise(medians))
+        verdicts.append(f"Hypothesis (i), {jobs} jobs: {'met' if grows else 'not met'}.")
+        if jobs == "synthetic":
+            s, n = cells[-1]["cpsat_status_counts"], cells[-1]["n_instances"]
+            limited = s.get("FEASIBLE", 0) + s.get("UNKNOWN", 0)
+            verdicts.append(
+                f"Hypothesis (ii): {'met' if limited > n / 2 else 'not met'}, {limited} of {n} solves with "
+                f"{cells[-1]['n_jobs']} jobs stopped at the limit without a proof."
+            )
+    return [*out, "", *verdicts, ""]
+
+
+def paired_cell(res: dict, window: str, slack: float, method: str, a: str, b: str) -> dict:
+    return next(
+        p["difference_pp"]
+        for p in res["paired"]
+        if (p["window"], p["slack_ratio"], p["method"], p["modes"]) == (window, slack, method, [a, b])
+    )
+
+
+def issued_section(results: tuple[dict, dict]) -> list[str]:
+    synthetic, trace = results
+    f = issued_facts(synthetic, trace)
+    modes = sec_a(synthetic)["modes"]
+    out = [
+        "## Experiments A and C with forecasts as they were issued",
+        "",
+        "Pre-registered in `docs/preregistration.md`, section 4. Every job is planned once, at the "
+        "instance's first slot; scored on actual intensity. Modes:",
+        "",
+        *[f"- {m}: {ISSUED_LABEL[m]}" for m in modes],
+        "",
+        f"CP-SAT at slack {f['cases'][0]['slack']:g}, savings vs ASAP, % [bootstrap 95% CI]:",
+        "",
+        "| jobs | window | " + " | ".join(modes) + " |",
+        "|---|---|" + "---|" * len(modes),
+        *[
+            f"| {c['jobs']} | {c['window']} | " + " | ".join(ci(c["savings"][m]) for m in modes) + " |"
+            for c in f["cases"]
+        ],
+        "",
+        "| jobs | window | forecast - issued, percentage points | 1: difference above zero | "
+        "2: issued savings above zero | 3: issued at least last_day |",
+        "|---|---|---|---|---|---|",
+        *[
+            f"| {c['jobs']} | {c['window']} | {ci(c['forecast_minus_issued'])} | "
+            + " | ".join("met" if c[h] else "not met" for h in ("h1", "h2", "h3"))
+            + " |"
+            for c in f["cases"]
+        ],
+        "",
+        f"Hypothesis 1 is met in {f['h1_met']} of {len(f['cases'])} cases: by the pre-registered rule the "
+        f"forecast rows of Experiments A and C are **{f['word']}**.",
+        "",
+        "Paired differences in savings between two modes on the same instances, percentage points "
+        "[bootstrap 95% CI]:",
+        "",
+    ]
+    pairs = sec_a(synthetic)["paired_modes"]
+    out += [
+        "| jobs | window | slack | method | " + " | ".join(f"{a} - {b}" for a, b in pairs) + " |",
+        "|---|---|---|---|" + "---|" * len(pairs),
+    ]
+    for jobs, res in (("synthetic", synthetic), ("trace", trace)):
+        ea = sec_a(res)
+        for w in ea["windows"]:
+            for s in ea["slack"]:
+                for meth in MAIN_METHODS:
+                    row = [ci(paired_cell(res, w, s, meth, a, b)) for a, b in pairs]
+                    out.append(f"| {jobs} | {w} | {s:g} | {meth} | " + " | ".join(row) + " |")
+    return [*out, ""]
+
+
+def readme_issued(synthetic: dict, trace: dict) -> list[str]:
+    f = issued_facts(synthetic, trace)
+    modes = sec_a(synthetic)["modes"]
+    return [
+        "**Experiment A with forecasts that existed at the decision.** The forecast rows above use the "
+        "API's last version of each forecast. Here the same experiment runs on two periods for which an "
+        "archive kept the forecasts by issue time. CP-SAT savings vs ASAP at slack "
+        f"{f['cases'][0]['slack']:g}, % [bootstrap 95% CI]:",
+        "",
+        "| jobs | window | " + " | ".join(ISSUED_LABEL[m] for m in modes) + " |",
+        "|---|---|" + "---|" * len(modes),
+        *[
+            f"| {c['jobs']} | {c['window']} | " + " | ".join(ci(c["savings"][m]) for m in modes) + " |"
+            for c in f["cases"]
+        ],
+        "",
+        "Stored minus issued forecast on the same instances, percentage points: "
+        + "; ".join(f"{c['jobs']} {c['window']} {ci(c['forecast_minus_issued'])}" for c in f["cases"])
+        + f". By the pre-registered rule the forecast rows of Experiments A and C are {f['word']}. "
+        "All slack values and Experiment C: `results/SUMMARY.md`.",
+        "",
+    ]
+
+
 # ---- Experiment C --------------------------------------------------------------
 
 BASES = ("asap", "random_start", "latest_start")
 
 
-def exp_c_section(res: dict) -> list[str]:
-    ec, cells = res["config"]["exp_c"], res["cells"]
+def exp_c_section(
+    res: dict, heading: str = "## Experiment C: savings depend on the counterfactual"
+) -> list[str]:
+    ec, cells = next(res["config"][k] for k in ("exp_c", "exp_c_issued") if k in res["config"]), res["cells"]
     cons = res["consistency_with_exp_a"]
     out = [
-        "## Experiment C: savings depend on the counterfactual",
+        heading,
         "",
         f"Same instances as Experiment A at slack {ec['slack']:g}. CP-SAT savings % = "
         "(baseline - CP-SAT) / baseline x 100 on actual CI; mean [bootstrap 95% CI]. "
@@ -1215,6 +1505,7 @@ def readme_block(
     d: dict | None = None,
     e: dict | None = None,
     dw: dict | None = None,
+    issued: tuple[dict, dict] | None = None,
 ) -> list[str]:
     out = [BEGIN, ""]
     if b:
@@ -1304,6 +1595,8 @@ def readme_block(
             "",
             *readme_extra_a(a),
         ]
+    if issued:
+        out += readme_issued(*issued)
     if c:
         ec = c["config"]["exp_c"]
         out += [
@@ -1375,6 +1668,10 @@ def main() -> int:
     bs, d, e = load("exp_b_crossover_summer.json"), load("exp_d_scale.json"), load("exp_e_sensitivity.json")
     dw = load("exp_d_scale_warm.json")
     heuristics = [r for r in (load(f"heuristics_{n}.json") for n in RUN_LABEL) if r]
+    ai, ati = load("exp_a_issued.json"), load("exp_a_trace_issued.json")
+    issued = (ai, ati) if ai and ati else None
+    online = [r for r in (load(f"exp_online_{w}.json") for w in ("summer_2023", "winter_2023")) if r]
+    scaling = [r for r in (load(f"{n}.json") for n in ("exp_scaling", "exp_scaling_trace")) if r]
     trace_b = "## Experiment B on trace jobs"
     lines = [
         "# Results summary",
@@ -1407,7 +1704,25 @@ def main() -> int:
             lambda r: exp_a_section(r, "## Experiment A on trace jobs"),
             "A on trace jobs",
         ),
+        (issued, issued_section, "A and C with forecasts as they were issued"),
+        (
+            ai,
+            lambda r: exp_a_section(r, "## Experiment A with issued forecasts, all cells"),
+            "A with issued forecasts",
+        ),
+        (
+            ati,
+            lambda r: exp_a_section(r, "## Experiment A on trace jobs with issued forecasts, all cells"),
+            "A on trace jobs with issued forecasts",
+        ),
+        (
+            load("exp_c_issued.json"),
+            lambda r: exp_c_section(r, "## Experiment C with issued forecasts"),
+            "C with issued forecasts",
+        ),
         (heuristics, heuristics_section, "with stronger heuristics"),
+        (online if len(online) == 2 else None, online_section, "F, online rolling horizon"),
+        (scaling if len(scaling) == 2 else None, scaling_section, "G, scaling"),
         (load("forecast_vintage.json"), forecast_vintage_section, "data check, forecast issue time"),
     )
     for res, section, name in sections:
@@ -1426,7 +1741,7 @@ def main() -> int:
     print(f"wrote {out}")
     if (t := load("trace_workload.json")) and update_workloads(t):
         print(f"updated filter table in {WORKLOADS}")
-    if update_readme(readme_block(b, a, c, bs, d, e, dw), tests):
+    if update_readme(readme_block(b, a, c, bs, d, e, dw, issued), tests):
         print(f"updated results block in {README}")
     return 0
 
