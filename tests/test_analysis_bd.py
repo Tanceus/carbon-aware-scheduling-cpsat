@@ -93,7 +93,7 @@ def _recorded(name):
     return json.loads((ROOT / "results" / name).read_text(encoding="utf-8"))
 
 
-@pytest.mark.parametrize("name,section", A.SOURCES)
+@pytest.mark.parametrize("name,section", A.sources())
 def test_recorded_tests_follow_from_the_recorded_instances(name, section):
     want = _recorded("crossover_tests.json")["runs"][name]
     got = json.loads(
@@ -104,7 +104,7 @@ def test_recorded_tests_follow_from_the_recorded_instances(name, section):
         assert counts["crossover"] >= counts["p_unadjusted"] >= counts["p_holm"]
 
 
-@pytest.mark.parametrize("name,section", A.SOURCES)
+@pytest.mark.parametrize("name,section", A.sources())
 def test_recorded_payoff_totals_follow_from_the_recorded_instances(name, section):
     run = _recorded("payoff.json")["runs"][name]
     res = _recorded(f"{name}.json")
@@ -114,3 +114,65 @@ def test_recorded_payoff_totals_follow_from_the_recorded_instances(name, section
     assert run["saved_g_total"] == pytest.approx(math.fsum(saved))
     assert sum(run["class_counts"].values()) == len(res["cells"]) == len(run["cells"])
     assert sum(c["n_paired"] for c in run["cells"]) == len(saved)
+
+
+def test_bootstrap_difference_of_independent_means():
+    a, b = [3.0, 4.0, 5.0, 4.0], [1.0, 2.0, 1.0, 2.0, 1.5]
+    d = common.bootstrap_diff_ci(a, b, seed=3, resamples=4000)
+    assert d["mean"] == pytest.approx(4.0 - 1.5)
+    assert 0 < d["lo"] < d["mean"] < d["hi"]
+    assert d == common.bootstrap_diff_ci(a, b, seed=3, resamples=4000)
+    assert common.bootstrap_diff_ci(a, [1.0], seed=3)["lo"] is None
+    assert common.bootstrap_diff_ci([], b, seed=3)["mean"] is None
+
+
+@pytest.mark.parametrize(
+    "met,verdict", [((3, 3), "replicates"), ((3, 0), "partly replicates"), ((0, 0), "does not replicate")]
+)
+def test_replication_wording_is_the_registered_one(met, verdict):
+    windows = {str(i): {"hypothesis_1": {"cells": 3, "met": m}} for i, m in enumerate(met)}
+    assert A.replication(windows) == verdict
+
+
+def _trace_result(gap_high_loose, status="OPTIMAL"):
+    """Two cells (high/loose and low/med) with ten paired instances each."""
+    cells, rows = [], []
+    for cont, slack, gap in (("high", "loose", gap_high_loose), ("low", "med", 0.0)):
+        gaps = [gap * (1 + i / 100) for i in range(10)]
+        lo = min(gaps)
+        cells.append(
+            {
+                "n_jobs": 100,
+                "contention": cont,
+                "slack": slack,
+                "crossover": lo > 0,
+                "gap_pct": {"n": 10, "mean": common.mean(gaps), "lo": lo, "hi": max(gaps)},
+            }
+        )
+        rows += [
+            {"n_jobs": 100, "contention": cont, "slack": slack, "gap_pct": g, "cpsat": {"status": status}}
+            for g in gaps
+        ]
+    return {
+        "cells": cells,
+        "instances": rows,
+        "git": {"code_sha256": "x"},
+        "window": "winter",
+        "config": {"exp_b_trace": {"crossover_min_paired": [2, 10]}},
+    }
+
+
+def test_trace_hypotheses_are_evaluated_from_the_cells():
+    cfg = common.load_config()
+    synthetic = _trace_result(5.0)
+    for gap, met in ((2.0, 1), (0.0, 0)):
+        t = _trace_result(gap)
+        tests = A.crossover_tests(cfg, "exp_b_trace", "exp_b_trace", t)
+        w = A.trace_window(cfg, "exp_b_trace", t, synthetic, tests)
+        assert w["hypothesis_1"] == {"cells": 1, "met": met}
+        assert w["hypothesis_2"]["met"] == w["hypothesis_2"]["cells"] == 1
+        assert w["hypothesis_3"] == {"proven_optimal_paired": 20, "worse_than_greedy": 0}
+        assert w["cells"][0]["difference_pp"]["mean"] < 0
+    t = _trace_result(-1.0)
+    w = A.trace_window(cfg, "t", t, synthetic, A.crossover_tests(cfg, "t", "exp_b_trace", t))
+    assert w["hypothesis_3"]["worse_than_greedy"] == 10

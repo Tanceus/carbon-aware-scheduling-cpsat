@@ -1,6 +1,9 @@
 # Datasets
 
-This study uses **one** data source. No other data is used.
+This study uses **two** data sources: the carbon intensity of the British grid, and
+the jobs of a GPU cluster trace. No other data is used.
+
+# 1. Carbon intensity
 
 | | |
 |---|---|
@@ -83,3 +86,31 @@ Requests are paged in windows of at most 14 days, one request per second,
 with exponential-backoff retries on network errors, HTTP 429 and 5xx. The API
 also returns the half-hour that ends at `from`; the script keeps only slots
 with `start <= from < end` and de-duplicates on `from`.
+
+# 2. Cluster trace
+
+Used by `exp_b_trace` and `exp_a_trace` only. All other experiments use synthetic jobs.
+
+| | |
+|---|---|
+| Name | Alibaba GPU cluster trace 2020 (`cluster-trace-gpu-v2020`) |
+| Publisher | Alibaba Group, https://github.com/alibaba/clusterdata |
+| Licence | CC BY 4.0 (LICENSE file in the dataset's folder) [VERIFY] |
+| Citation asked for by the publisher | Weng et al., "MLaaS in the Wild: Workload Analysis and Scheduling in Large-Scale Heterogeneous GPU Clusters", NSDI 2022 [VERIFY] |
+| Licence confirmed by human | NO |
+
+| File (gitignored, `data/raw/alibaba_gpu_2020/`) | Bytes | SHA-256 published by the maintainers |
+|---|---|---|
+| `pai_job_table.tar.gz` | 62065432 | `5aad7f7caac501136d14ed6a48e40546f825d7b0617a3a4f337e2348fe0a6cb0` |
+| `pai_task_table.tar.gz` | 35514117 | `cd1d6dc3215d2a8607ccf6b6dd952b5db776df86926c73259fea7c1499ac40e5` |
+| `pai_instance_table.tar.gz` | 694839139 | `1bf1e423a7ce3f8d086699801c362fd56a7182abdb234139e5ebbed97995ca06` |
+
+Fields used: job `status` and `start_time`; task `inst_num` and `plan_gpu`; instance
+`start_time` and `end_time`. Names are hashed by the publisher and are used only to
+join the tables; they are not written to the job pool. Mapping and filters:
+`docs/workloads.md`.
+
+```bash
+python scripts/fetch_trace.py      # downloads and verifies; skips files that match
+python scripts/extract_trace.py    # writes jobs.csv and results/trace_workload.json
+```

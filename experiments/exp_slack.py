@@ -1,7 +1,8 @@
 """Experiment A: savings vs slack under three CI information modes.
 
-One command:  python experiments/exp_slack.py [--workers K]
+One command:  python experiments/exp_slack.py [--section exp_a|exp_a_trace] [--workers K]
 Writes:       results/exp_a_slack.json, results/fig_a_savings.pdf
+              results/exp_a_trace.json (section exp_a_trace; no figure)
 
 Design (experiments/config.yaml, section exp_a):
 * Info modes: oracle (API actual), forecast (API forecast, as returned by the
@@ -17,6 +18,9 @@ Design (experiments/config.yaml, section exp_a):
   window reported separately.
 * Common random numbers: instance i of a window has the same jobs and the same
   CI start slot at every slack level and in every mode.
+* Section ``exp_a_trace``: the same experiment at its largest slack, with jobs
+  sampled from the Alibaba GPU cluster trace (src/trace.py). Slot 0 is midnight,
+  on the weekday of the sampled trace day.
 """
 
 from __future__ import annotations
@@ -35,39 +39,47 @@ import common  # noqa: E402
 from src import jobs as J  # noqa: E402
 from src import metrics as M  # noqa: E402
 from src import seeds  # noqa: E402
+from src import trace as T  # noqa: E402
 from src.scheduler import asap, cpsat, greedy, wiesner  # noqa: E402
 from src.scheduler.params import SolverParams  # noqa: E402
 
-OUT_JSON = common.RESULTS / "exp_a_slack.json"
+OUTPUT = {"exp_a": "exp_a_slack", "exp_a_trace": "exp_a_trace"}
 _STATE: dict = {}
 
 
-def _init_worker(cfg: dict) -> None:
+def _init_worker(cfg: dict, section: str = "exp_a") -> None:
     _STATE["cfg"] = cfg
-    _STATE["series"] = {w: common.load_window(cfg, w) for w in cfg["exp_a"]["windows"]}
+    _STATE["section"] = section
+    _STATE["series"] = {w: common.load_window(cfg, w) for w in cfg[section]["windows"]}
     _STATE["params"] = SolverParams.from_config(cfg["solver"])
 
 
-def instance_offset(cfg: dict, series, window: str, i: int) -> tuple[int, int]:
+def make_jobs(ea: dict, slack: float, seed: int):
+    if ea.get("workload", "default") == "trace":
+        return T.sample_jobs(common.trace_pool(), T.TraceSpec(n_jobs=ea["n_jobs"], slack_ratio=slack), seed)[
+            0
+        ]
+    return J.generate_jobs(J.WorkloadSpec(n_jobs=ea["n_jobs"], slack_ratio=slack), seed)
+
+
+def instance_offset(cfg: dict, series, window: str, i: int, section: str = "exp_a") -> tuple[int, int]:
     """Jobs seed and CI start slot for instance i of a window (shared by all slacks/modes)."""
-    ea, base = cfg["exp_a"], cfg["seeds"]["base"]
-    jobs_seed = seeds.derive_seed(base, "exp_a", "jobs", window, i)
-    offset_seed = seeds.derive_seed(base, "exp_a", "offset", window, i)
-    h_max = max(
-        J.required_horizon(
-            J.generate_jobs(J.WorkloadSpec(n_jobs=ea["n_jobs"], slack_ratio=s), jobs_seed), ea["tail_slots"]
-        )
-        for s in ea["slack"]
-    )
+    ea, base = cfg[section], cfg["seeds"]["base"]
+    jobs_seed = seeds.derive_seed(base, section, "jobs", window, i)
+    offset_seed = seeds.derive_seed(base, section, "offset", window, i)
+    h_max = max(J.required_horizon(make_jobs(ea, s, jobs_seed), ea["tail_slots"]) for s in ea["slack"])
     ok = series.valid_starts(h_max, tuple(ea["modes"]))
+    if ea.get("workload", "default") == "trace":
+        spec = T.TraceSpec(n_jobs=ea["n_jobs"], slack_ratio=0)
+        ok = T.aligned_starts(ok, series.slot_time, T.sample_jobs(common.trace_pool(), spec, jobs_seed)[1])
     return jobs_seed, ok[seeds.rand_int(seeds.rng(offset_seed), 0, len(ok) - 1)]
 
 
-def build_instances(cfg: dict, series, window: str, i: int, slack: float):
+def build_instances(cfg: dict, series, window: str, i: int, slack: float, section: str = "exp_a"):
     """Instance per mode (same jobs and capacity, different CI) plus the actual CI slice."""
-    ea = cfg["exp_a"]
-    jobs_seed, offset = instance_offset(cfg, series, window, i)
-    job_set = J.generate_jobs(J.WorkloadSpec(n_jobs=ea["n_jobs"], slack_ratio=slack), jobs_seed)
+    ea = cfg[section]
+    jobs_seed, offset = instance_offset(cfg, series, window, i, section)
+    job_set = make_jobs(ea, slack, jobs_seed)
     horizon = J.required_horizon(job_set, ea["tail_slots"])
     ci_actual = series.actual[offset : offset + horizon]
     insts = {
@@ -103,10 +115,10 @@ def _score(sched, ci_actual, asap_sched) -> dict:
 
 def run_task(task: tuple) -> dict:
     window, s_idx, i = task
-    cfg, params = _STATE["cfg"], _STATE["params"]
-    ea = cfg["exp_a"]
+    cfg, params, section = _STATE["cfg"], _STATE["params"], _STATE["section"]
+    ea = cfg[section]
     slack = ea["slack"][s_idx]
-    insts, ci_actual, meta = build_instances(cfg, _STATE["series"][window], window, i, slack)
+    insts, ci_actual, meta = build_instances(cfg, _STATE["series"][window], window, i, slack, section)
 
     asap_sched = asap.schedule(insts["oracle"])  # ASAP ignores CI, so the mode does not matter
     rec = {
@@ -153,8 +165,8 @@ def _score_slots(slot_sched, ci_actual, asap_sched) -> dict:
     }
 
 
-def summarise(cfg: dict, recs: list[dict]) -> list[dict]:
-    ea = cfg["exp_a"]
+def summarise(cfg: dict, recs: list[dict], section: str = "exp_a") -> list[dict]:
+    ea = cfg[section]
     cells = []
     for window in ea["windows"]:
         for mode in ea["modes"]:
@@ -163,7 +175,7 @@ def summarise(cfg: dict, recs: list[dict]) -> list[dict]:
                 for method in ea["methods"]:
                     xs = [r["modes"][mode][method] for r in rs]
                     sav = [x["savings_pct"] for x in xs if x["savings_pct"] is not None]
-                    boot = common.seeds_bootstrap(cfg, "exp_a", window, mode, slack, method)
+                    boot = common.seeds_bootstrap(cfg, section, window, mode, slack, method)
                     cell = {
                         "window": window,
                         "mode": mode,
@@ -198,41 +210,50 @@ def summarise(cfg: dict, recs: list[dict]) -> list[dict]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Experiment A (slack x information mode)")
+    ap.add_argument("--section", default="exp_a", choices=tuple(OUTPUT))
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     ap.add_argument("--limit", type=int, help="instances per slack (smoke runs only)")
-    ap.add_argument("--out", default=str(OUT_JSON))
+    ap.add_argument("--out", help="output JSON (default: results/<section's name>.json)")
     ap.add_argument("--figures-only", action="store_true")
     args = ap.parse_args()
-    out = Path(args.out)
+    section = args.section
+    out = Path(args.out) if args.out else common.RESULTS / f"{OUTPUT[section]}.json"
 
     if not args.figures_only:
         cfg = common.load_config()
-        ea = cfg["exp_a"]
+        ea = cfg[section]
         n_inst = args.limit or ea["n_instances"]
         prov = common.provenance_multi(cfg, ea["windows"])
         tasks = [(w, k, i) for w in ea["windows"] for k in range(len(ea["slack"])) for i in range(n_inst)]
-        print(f"exp_a: {len(tasks)} instances, {args.workers} workers", flush=True)
+        print(f"{section}: {len(tasks)} instances, {args.workers} workers", flush=True)
         t0 = time.perf_counter()
-        with Pool(args.workers, initializer=_init_worker, initargs=(cfg,)) as pool:
+        with Pool(args.workers, initializer=_init_worker, initargs=(cfg, section)) as pool:
             recs = pool.map(run_task, tasks, chunksize=1)
         print(f"  done in {time.perf_counter() - t0:.0f}s", flush=True)
         result = {
-            "experiment": "A_slack",
+            "experiment": "A_slack" if section == "exp_a" else "A_slack_trace",
             "description": (
                 "savings % = (ASAP - method) / ASAP * 100, scheduled on the mode's CI, scored on actual CI"
             ),
             **prov,
+            **({"trace": common.trace_info()} if ea.get("workload") == "trace" else {}),
             "finished_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            "config": {"exp_a": ea, "solver": cfg["solver"], "seeds": cfg["seeds"]},
+            "config": {section: ea, "solver": cfg["solver"], "seeds": cfg["seeds"]},
             "solver_params": SolverParams.from_config(cfg["solver"]).as_dict(),
-            "workload_defaults": J.WorkloadSpec(n_jobs=0, slack_ratio=0).as_dict(),
+            "workload_defaults": (
+                T.TraceSpec(n_jobs=0, slack_ratio=0)
+                if ea.get("workload") == "trace"
+                else J.WorkloadSpec(n_jobs=0, slack_ratio=0)
+            ).as_dict(),
             "run": {"workers": args.workers, "smoke": bool(args.limit), "os": sys.platform},
-            "cells": summarise(cfg, recs),
+            "cells": summarise(cfg, recs, section),
             "instances": recs,
         }
         common.write_json(out, result)
         print(f"wrote {out}")
 
+    if section != "exp_a":  # one slack value: a table, not a figure
+        return 0
     import plots
 
     for f in plots.exp_a_figures(out, out.parent):

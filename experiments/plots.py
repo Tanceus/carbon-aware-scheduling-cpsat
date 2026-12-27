@@ -68,7 +68,10 @@ def exp_b_figures(json_path: Path, out_dir: Path, fmt: str = "pdf") -> list[Path
     cells = res["cells"]
     sec = res["config"][res.get("section", "exp_b")]
     prefix = res.get("figure_prefix", "fig_b")
-    resources = "job mix, GPU + power capacity" if sec.get("workload") == "mix" else "GPU capacity"
+    resources = {
+        "mix": "job mix, GPU + power capacity",
+        "trace": "trace jobs, GPU capacity",
+    }.get(sec.get("workload"), "GPU capacity")
     where = f"{res.get('window', 'winter')}, {resources}"
     if res.get("warm_start"):
         where += ", CP-SAT warm-started with greedy"
@@ -565,6 +568,74 @@ def payoff_figure(json_path: Path, out_dir: Path, fmt: str = "pdf") -> list[Path
     return [p]
 
 
+# Points at which scripts/extract_trace.py evaluates the distributions.
+TRACE_DURATION_GRID = list(range(0, 97))
+TRACE_GPU_GRID = [
+    0.01,
+    0.02,
+    0.05,
+    0.1,
+    0.2,
+    0.25,
+    0.3,
+    0.5,
+    0.75,
+    1,
+    2,
+    3,
+    4,
+    6,
+    8,
+    12,
+    16,
+    20,
+    32,
+    50,
+    100,
+    200,
+    400,
+]
+
+
+def trace_workload_figure(json_path: Path, out_dir: Path, fmt: str = "pdf") -> list[Path]:
+    """Trace jobs against synthetic jobs: duration, GPU request, release hour."""
+    res = json.loads(Path(json_path).read_text(encoding="utf-8"))
+    sets = (("trace", "trace", "-"), ("synthetic", "synthetic", "--"))
+    fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.2))
+    fig.patch.set_facecolor(SURFACE)
+    for k, (key, label, dash) in enumerate(sets):
+        w = res[key]
+        style = {"color": SERIES[k], "linestyle": dash, "linewidth": 1.8, "label": label}
+        hours = [s / 2 for s in res["grids"]["duration_slots"]]
+        axes[0].step(hours, [100 * v for v in w["duration_cdf"]], where="post", **style)
+        axes[1].step(res["grids"]["gpus"], [100 * v for v in w["gpu_cdf"]], where="post", **style)
+        axes[2].plot(range(24), [100 * v for v in w["release_share_by_hour"]], **style)
+    for ax in axes:
+        _style(ax)
+        ax.tick_params(labelsize=7)
+        ax.set_ylim(bottom=0)
+    axes[0].set_xticks([0, 12, 24, 36, 48])
+    axes[1].set_xscale("log")
+    axes[1].set_xticks([0.01, 0.1, 1, 10, 100], ["0.01", "0.1", "1", "10", "100"])
+    axes[1].minorticks_off()
+    axes[2].set_xticks([0, 6, 12, 18, 23])
+    for ax, xlab, title in zip(
+        axes,
+        ("run time, h (rounded up to slots)", "GPUs requested", "release hour (local time)"),
+        ("jobs up to this run time, %", "jobs up to this request, %", "jobs released in this hour, %"),
+        strict=True,
+    ):
+        ax.set_xlabel(xlab, fontsize=7.5, color=INK_2)
+        ax.set_title(title, fontsize=8, color=INK)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=2, fontsize=7.5, frameon=False, borderaxespad=0.2)
+    fig.tight_layout(rect=(0, 0.08, 1, 1), w_pad=0.8)
+    p = out_dir / f"fig_trace_workload.{fmt}"
+    fig.savefig(p, metadata=PDF_META if fmt == "pdf" else None, facecolor=SURFACE, dpi=200)
+    plt.close(fig)
+    return [p]
+
+
 if __name__ == "__main__":
     import sys
 
@@ -575,6 +646,8 @@ if __name__ == "__main__":
     draw = {
         "B_crossover": exp_b_figures,
         "D_scale": exp_b_figures,
+        "B_crossover_trace": exp_b_figures,
+        "trace_workload": trace_workload_figure,
         "A_slack": exp_a_figures,
         "C_baseline": exp_c_figures,
         "E_sensitivity": exp_e_figures,

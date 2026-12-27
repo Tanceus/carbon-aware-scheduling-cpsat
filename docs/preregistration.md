@@ -74,3 +74,68 @@ exclusions, including solves whose wall time is inflated because the machine was
 ### Deviations
 
 None.
+
+## 2. Trace jobs: Experiments B and A with a real cluster workload
+
+Written 2026-12-27.
+
+**What was already known.** All results of versions up to 0.3.0 and of section 1, which use synthetic
+jobs. The trace itself had been inspected (`results/trace_workload.json`: distributions of run time,
+GPU request and submission hour, and the realised contention of the sampled instances), and the
+filters were chosen from those distributions. **No scheduler had been run on any trace job** when this
+was written.
+
+**Data.** Alibaba GPU cluster trace 2020, mapped to jobs as described in `docs/workloads.md`; settings
+`trace`, `exp_b_trace` and `exp_a_trace` in `experiments/config.yaml`. Carbon intensity, solver
+settings and time limits are those of Experiments A and B.
+
+**Instances.** One instance is `n` jobs drawn without replacement from one random trace day. Slot 0 is
+midnight. The start in the carbon data is a random midnight on the same weekday, with 00:00 in the
+trace's local time placed at 00:00 UTC. Instance `i` of a job count has the same jobs in every
+contention and slack cell and in both windows.
+
+### 2a. Experiment B on trace jobs
+
+- **Question.** Does the advantage of CP-SAT over greedy found with synthetic jobs also appear with
+  real durations, GPU requests and submission times?
+- **Grid.** As in Experiment B: 4, 25, 100, 250 and 500 jobs; contention 0.5, 0.9 and 1.3; slack 0.25,
+  1 and 3; 30 instances per cell; winter and summer. CP-SAT is not warm-started, as in Experiment B.
+  The longer-limit rule is the same.
+- **Metrics.** Those of Experiment B: mean gap with bootstrap 95 % CI, crossover counts with at least 2
+  and at least 10 paired instances, solver status counts, instances where greedy fails to place every
+  job, negative gaps. In addition the two analyses of section 1 (solver carbon; Holm-adjusted counts,
+  one family per window), and per cell the trace mean gap minus the synthetic mean gap, with a
+  bootstrap 95 % CI of the difference of two independent means (10,000 resamples).
+- **Hypotheses.**
+  1. The three cells with high contention, loose slack and at least 100 jobs are crossovers after
+     Holm's correction, in both windows (six cells).
+  2. At low contention with tight or medium slack the mean gap is below 0.1 % in every cell.
+  3. No proven-optimal CP-SAT schedule emits more than greedy's.
+  4. No direction is predicted for the difference between trace and synthetic gaps. The trace has
+     many small jobs, which fill gaps easily, but also a few very large ones, which are hard to place.
+- **Success criterion.** The synthetic finding *replicates* if all six cells of hypothesis 1 hold,
+  *partly replicates* if some do, and *does not replicate* if none does. The word is used in the paper
+  as defined here, whatever the outcome.
+
+### 2b. Experiment A headline on trace jobs
+
+- **Question.** How much carbon does shifting save against ASAP when jobs come from the trace, and how
+  much of it survives with a forecast instead of the actual intensity?
+- **Grid.** Slack 5 only; 25 jobs; contention 0.9; oracle, forecast and persistence information; CP-SAT,
+  greedy and the two Wiesner-style strategies; 30 instances in each window.
+- **Metrics.** Those of Experiment A: savings against ASAP on actual intensity with bootstrap 95 % CI,
+  instances with negative savings, late jobs of ASAP.
+- **Hypotheses.** (i) CP-SAT's savings with oracle and with forecast information have a CI above zero in
+  both windows. (ii) Mean savings are ordered oracle >= forecast >= persistence in both windows.
+- **Success criterion.** (i) and (ii) are reported as met or not met, per window.
+
+### Execution
+
+- Before the full run, a timing probe solves some of the instances and prints solver time and status
+  only; gaps are neither computed nor shown. If the estimate for all runs of this section is above 36
+  hours, the run does not start and a smaller grid is proposed instead.
+- Nothing is excluded after the fact. A solve that is slowed down because the machine slept is kept.
+
+### Deviations
+
+None.

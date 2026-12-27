@@ -24,6 +24,8 @@ fi
 echo "python: $PYTHON | workers: $WORKERS"
 
 $PYTHON scripts/fetch_gb.py
+$PYTHON scripts/fetch_trace.py
+$PYTHON scripts/extract_trace.py
 $PYTHON experiments/exp_crossover.py --section exp_b --window winter --workers "$WORKERS" --fresh
 $PYTHON experiments/exp_crossover.py --section exp_b --window summer --workers "$WORKERS" --fresh
 $PYTHON experiments/exp_slack.py --workers "$WORKERS"
@@ -31,6 +33,9 @@ $PYTHON experiments/exp_baseline.py --workers "$WORKERS"
 $PYTHON experiments/exp_crossover.py --section exp_d --workers "$WORKERS" --fresh
 $PYTHON experiments/exp_crossover.py --section exp_d --warm-start --workers "$WORKERS" --fresh
 $PYTHON experiments/exp_sensitivity.py --workers "$WORKERS"
+$PYTHON experiments/exp_crossover.py --section exp_b_trace --window winter --workers "$WORKERS" --fresh
+$PYTHON experiments/exp_crossover.py --section exp_b_trace --window summer --workers "$WORKERS" --fresh
+$PYTHON experiments/exp_slack.py --section exp_a_trace --workers "$WORKERS"
 $PYTHON experiments/analysis_bd.py
 $PYTHON scripts/count_tests.py
 $PYTHON scripts/make_summary.py

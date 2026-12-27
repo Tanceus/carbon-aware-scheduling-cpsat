@@ -673,6 +673,43 @@ Crossover cells (CI rule) that do not survive the correction:
 
 The solver's own carbon against the grams it saves is in `results/payoff.json` and `results/fig_payoff.pdf`. It depends on recorded wall times, so it is not repeated here.
 
+## Trace jobs: extraction and comparison with the synthetic jobs
+
+Source: Alibaba GPU cluster trace 2020; mapping and filters in `docs/workloads.md`; `results/trace_workload.json`.
+
+| Step | jobs left | jobs removed | GPU hours left |
+|---|---|---|---|
+| all jobs in the job table | 1,055,501 | 0 |  |
+| completed successfully (status Terminated) | 732,355 | 323,146 |  |
+| requests a GPU | 714,903 | 17,452 |  |
+| has a start and an end of its instances, not before submission | 714,895 | 8 | 4,484,208 |
+| runs at least 1800 s | 237,350 | 477,545 | 4,341,071 |
+| runs at most 172800 s | 236,373 | 977 | 3,753,916 |
+| submitted on a day with at least 1000 such jobs | 235,912 | 461 | 3,724,775 |
+
+The pool covers 62 days with 2,538 to 5,173 jobs each. Zero or negative durations: 0. Jobs above capacity in the sampled instances: 0.
+
+| quantity | jobs | mean | p5 | median | p95 | p99 | max |
+|---|---|---|---|---|---|---|---|
+| duration, slots | trace | 7.99 | 2.00 | 4.00 | 29.00 | 64.00 | 96.00 |
+| duration, slots | synthetic | 8.49 | 1.00 | 8.00 | 16.00 | 16.00 | 16.00 |
+| GPUs requested | trace | 3.58 | 0.10 | 1.00 | 20.00 | 50.00 | 400.00 |
+| GPUs requested | synthetic | 2.60 | 1.00 | 2.00 | 8.00 | 8.00 | 8.00 |
+| GPU hours | trace | 16.75 | 0.10 | 2.00 | 56.25 | 300.00 | 14220.00 |
+| GPU hours | synthetic | 11.03 | 1.00 | 7.00 | 32.00 | 60.00 | 64.00 |
+
+The largest 1 % of jobs hold 37.74 % of the GPU time in the trace and 5.65 % in the synthetic jobs; 39.13 % of trace jobs ask for less than one GPU.
+
+Known overstatement of the model: the instances of a job used 81.67 % of the GPU time that holding the full request for the whole run implies, and rounding durations up to slots multiplies GPU time by 1.06.
+
+| jobs per instance | realised contention at target 0.5 / 0.9 / 1.3, trace | synthetic | largest job as share of peak demand, trace | synthetic |
+|---|---|---|---|---|
+| 4 | 0.50 / 0.90 / 1.10 | 0.50 / 0.84 / 1.13 | 0.88 | 0.70 |
+| 25 | 0.50 / 0.90 / 1.24 | 0.50 / 0.89 / 1.26 | 0.69 | 0.33 |
+| 100 | 0.50 / 0.90 / 1.30 | 0.50 / 0.90 / 1.29 | 0.50 | 0.12 |
+| 250 | 0.50 / 0.90 / 1.30 | 0.50 / 0.90 / 1.29 | 0.33 | 0.06 |
+| 500 | 0.50 / 0.90 / 1.30 | 0.50 / 0.90 / 1.30 | 0.21 | 0.03 |
+
 ## Test suite
 
-83 test functions, 988 parametrized cases (results/test_counts.json).
+97 test functions, 1007 parametrized cases (results/test_counts.json).

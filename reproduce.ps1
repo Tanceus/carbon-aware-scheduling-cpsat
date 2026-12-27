@@ -24,6 +24,8 @@ function Invoke-Step([string[]]$stepArgs) {
 }
 
 Invoke-Step @('scripts/fetch_gb.py')
+Invoke-Step @('scripts/fetch_trace.py')
+Invoke-Step @('scripts/extract_trace.py')
 Invoke-Step @('experiments/exp_crossover.py', '--section', 'exp_b', '--window', 'winter', '--workers', "$workers", '--fresh')
 Invoke-Step @('experiments/exp_crossover.py', '--section', 'exp_b', '--window', 'summer', '--workers', "$workers", '--fresh')
 Invoke-Step @('experiments/exp_slack.py', '--workers', "$workers")
@@ -31,6 +33,9 @@ Invoke-Step @('experiments/exp_baseline.py', '--workers', "$workers")
 Invoke-Step @('experiments/exp_crossover.py', '--section', 'exp_d', '--workers', "$workers", '--fresh')
 Invoke-Step @('experiments/exp_crossover.py', '--section', 'exp_d', '--warm-start', '--workers', "$workers", '--fresh')
 Invoke-Step @('experiments/exp_sensitivity.py', '--workers', "$workers")
+Invoke-Step @('experiments/exp_crossover.py', '--section', 'exp_b_trace', '--window', 'winter', '--workers', "$workers", '--fresh')
+Invoke-Step @('experiments/exp_crossover.py', '--section', 'exp_b_trace', '--window', 'summer', '--workers', "$workers", '--fresh')
+Invoke-Step @('experiments/exp_slack.py', '--section', 'exp_a_trace', '--workers', "$workers")
 Invoke-Step @('experiments/analysis_bd.py')
 Invoke-Step @('scripts/count_tests.py')
 Invoke-Step @('scripts/make_summary.py')

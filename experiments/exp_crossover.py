@@ -1,7 +1,7 @@
 """Experiments B and D: where does CP-SAT beat greedy? (the crossover map)
 
 One command per run:
-    python experiments/exp_crossover.py [--section exp_b|exp_d] [--window W] [--workers K]
+    python experiments/exp_crossover.py [--section exp_b|exp_d|exp_b_trace] [--window W] [--workers K]
 
 Sections (experiments/config.yaml):
 * ``exp_b``: single resource (GPU count), default synthetic workload; run on
@@ -9,6 +9,9 @@ Sections (experiments/config.yaml):
   robustness rerun with the same jobs).
 * ``exp_d``: scale and two resources: training / batch / ETL job mix with
   GPU-count and power (watts) capacity, both enforced by ``AddCumulative``.
+* ``exp_b_trace``: the ``exp_b`` grid with jobs sampled from the Alibaba GPU
+  cluster trace (src/trace.py) instead of synthetic ones. Slot 0 is midnight,
+  on the weekday of the sampled trace day.
 
 Writes ``results/<output>[_<window>].json`` and the section's figures
 (``<figure_prefix>[_<window>]_gap_heatmap.pdf`` and ``..._runtime.pdf``); the
@@ -61,6 +64,7 @@ import common  # noqa: E402
 from src import jobs as J  # noqa: E402
 from src import metrics as M  # noqa: E402
 from src import seeds  # noqa: E402
+from src import trace as T  # noqa: E402
 from src.scheduler import asap, cpsat, greedy, wiesner  # noqa: E402
 from src.scheduler.params import SolverParams  # noqa: E402
 
@@ -101,12 +105,26 @@ def task_key(t: tuple) -> str:
 
 
 def make_jobs(sec: dict, n: int, slack: float, seed: int):
+    if sec.get("workload", "default") == "trace":
+        return T.sample_jobs(common.trace_pool(), T.TraceSpec(n_jobs=n, slack_ratio=slack), seed)[0]
     if sec.get("workload", "default") == "mix":
         return J.generate_mix(J.MixSpec(n_jobs=n, slack_ratio=slack), seed)
     return J.generate_jobs(J.WorkloadSpec(n_jobs=n, slack_ratio=slack), seed)
 
 
+def start_candidates(sec: dict, series, h_max: int, n: int, jobs_seed: int) -> list[int]:
+    """Start slots an instance may use: any valid one, or for trace jobs only midnights
+    of the sampled trace day's weekday."""
+    ok = series.valid_starts(h_max, (sec["ci_mode"], "oracle"))
+    if sec.get("workload", "default") != "trace":
+        return ok
+    _, day = T.sample_jobs(common.trace_pool(), T.TraceSpec(n_jobs=n, slack_ratio=0), jobs_seed)
+    return T.aligned_starts(ok, series.slot_time, day)
+
+
 def workload_defaults(sec: dict) -> dict:
+    if sec.get("workload", "default") == "trace":
+        return T.TraceSpec(n_jobs=0, slack_ratio=0).as_dict()
     if sec.get("workload", "default") == "mix":
         return J.MixSpec(n_jobs=0, slack_ratio=0).as_dict()
     return J.WorkloadSpec(n_jobs=0, slack_ratio=0).as_dict()
@@ -122,7 +140,7 @@ def build_instance(cfg: dict, section: str, series, n: int, c_val: float, s_val:
     h_max = max(
         J.required_horizon(make_jobs(sec, n, s, jobs_seed), sec["tail_slots"]) for s in sec["slack"].values()
     )
-    starts_ok = series.valid_starts(h_max, (sec["ci_mode"], "oracle"))
+    starts_ok = start_candidates(sec, series, h_max, n, jobs_seed)
     offset = starts_ok[seeds.rand_int(seeds.rng(offset_seed), 0, len(starts_ok) - 1)]
 
     job_set = make_jobs(sec, n, s_val, jobs_seed)
@@ -461,7 +479,7 @@ def build_tasks(sec: dict, limit: int | None) -> list[tuple]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Experiments B and D (crossover)")
-    ap.add_argument("--section", default="exp_b", choices=("exp_b", "exp_d"))
+    ap.add_argument("--section", default="exp_b", choices=("exp_b", "exp_d", "exp_b_trace"))
     ap.add_argument("--window", help="data window (default: the section's first window)")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     ap.add_argument("--limit", type=int, help="instances per cell (smoke runs only)")
@@ -543,6 +561,7 @@ def main() -> int:
                 "crossover = bootstrap 95% CI lower bound > 0"
             ),
             **prov,
+            **({"trace": common.trace_info()} if sec.get("workload") == "trace" else {}),
             "finished_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "config": {section: sec, "solver": cfg["solver"], "seeds": cfg["seeds"]},
             "solver_params": SolverParams.from_config(cfg["solver"]).as_dict(),

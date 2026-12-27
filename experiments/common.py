@@ -8,6 +8,7 @@ import math
 import subprocess
 import sys
 from datetime import UTC, datetime
+from functools import lru_cache
 from importlib import metadata
 from pathlib import Path
 
@@ -18,10 +19,12 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src import data  # noqa: E402
+from src import data, trace  # noqa: E402
 
 RESULTS = ROOT / "results"
 RAW = ROOT / "data" / "raw"
+TRACE_DIR = RAW / "alibaba_gpu_2020"
+TRACE_POOL = TRACE_DIR / "jobs.csv"  # written by scripts/extract_trace.py
 PACKAGES = ("ortools", "numpy", "pandas", "matplotlib", "pyyaml", "requests")
 
 
@@ -41,6 +44,27 @@ def load_window(cfg: dict, name: str) -> data.Series:
     if not path.exists():
         raise SystemExit(f"missing {path}; run: python scripts/fetch_gb.py --window {name}")
     return data.load(path, w["start"], w["end"], cfg["data"]["slot_minutes"])
+
+
+@lru_cache(maxsize=1)
+def trace_pool() -> trace.Pool:
+    if not TRACE_POOL.exists():
+        raise SystemExit(
+            f"missing {TRACE_POOL}; run: python scripts/fetch_trace.py, then python scripts/extract_trace.py"
+        )
+    return trace.load_pool(TRACE_POOL)
+
+
+def trace_info() -> dict:
+    """Which job pool a trace experiment used."""
+    pool = trace_pool()
+    return {
+        "name": "Alibaba GPU cluster trace 2020 (cluster-trace-gpu-v2020)",
+        "file": TRACE_POOL.name,
+        "sha256": sha256_file(TRACE_POOL),
+        "jobs": len(pool.rows),
+        "days": len(pool.by_day),
+    }
 
 
 def sha256_file(path: Path) -> str:
@@ -150,6 +174,22 @@ def bootstrap_mean_ci(values, seed: int, resamples: int = 10_000, level: float =
     alpha = (1 - level) / 2
     out["lo"] = float(np.quantile(means, alpha))
     out["hi"] = float(np.quantile(means, 1 - alpha))
+    return out
+
+
+def bootstrap_diff_ci(a, b, seed: int, resamples: int = 10_000, level: float = 0.95) -> dict:
+    """Percentile bootstrap CI of ``mean(a) - mean(b)`` for two independent samples."""
+    x, y = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+    out = {"n_a": int(x.size), "n_b": int(y.size), "mean": None, "lo": None, "hi": None}
+    if x.size and y.size:
+        out["mean"] = mean(x) - mean(y)
+    if x.size < 2 or y.size < 2:
+        return out
+    rng = np.random.Generator(np.random.PCG64(seed))
+    means = [v[rng.integers(0, v.size, size=(resamples, v.size))].mean(axis=1) for v in (x, y)]
+    diff = means[0] - means[1]
+    alpha = (1 - level) / 2
+    out["lo"], out["hi"] = float(np.quantile(diff, alpha)), float(np.quantile(diff, 1 - alpha))
     return out
 
 

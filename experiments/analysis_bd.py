@@ -1,8 +1,8 @@
-"""Secondary analyses of the recorded Experiment B and D results. No solver runs.
+"""Analyses of the recorded Experiment B and D results. No solver runs.
 
     python experiments/analysis_bd.py
 
-Specification: docs/preregistration.md, section 1. Settings: ``analysis_bd`` in config.yaml.
+Specification: docs/preregistration.md, sections 1 and 2. Settings: ``analysis_bd`` in config.yaml.
 
 * ``results/payoff.json``: grams CP-SAT saves over greedy against the grams its own
   computation emits, per cell. Solver carbon = wall time x assumed watts per core x mean
@@ -11,6 +11,8 @@ Specification: docs/preregistration.md, section 1. Settings: ``analysis_bd`` in 
   experiments changes it.
 * ``results/crossover_tests.json``: one-sided sign-flip test per cell, Holm-adjusted within
   each result file, next to the unadjusted crossover counts. Deterministic.
+* ``results/trace_vs_synthetic.json`` (once the trace runs exist): trace gap minus synthetic
+  gap per cell, and the pre-registered hypotheses of section 2, each met or not. Deterministic.
 """
 
 from __future__ import annotations
@@ -26,12 +28,22 @@ SOURCES = (  # results file, config section
     ("exp_d_scale", "exp_d"),
     ("exp_d_scale_warm", "exp_d"),
 )
+TRACE_SOURCES = (  # trace results file, config section, synthetic counterpart
+    ("exp_b_trace", "exp_b_trace", "exp_b_crossover"),
+    ("exp_b_trace_summer", "exp_b_trace", "exp_b_crossover_summer"),
+)
 JOULES_PER_KWH = 3.6e6
 CLASSES = ("pays", "unclear", "does not pay", "no data")
 
 
 def load(name: str) -> dict:
     return json.loads((common.RESULTS / f"{name}.json").read_text(encoding="utf-8"))
+
+
+def sources() -> tuple[tuple[str, str], ...]:
+    """All results files to analyse; the trace files only once they exist."""
+    done = tuple((n, s) for n, s, _ in TRACE_SOURCES if (common.RESULTS / f"{n}.json").exists())
+    return SOURCES + done
 
 
 def cell_rows(res: dict, cell: dict) -> list[dict]:
@@ -143,13 +155,83 @@ def crossover_tests(cfg: dict, name: str, section: str, res: dict) -> dict:
     }
 
 
+def cell_gaps(res: dict, cell: dict) -> list[float]:
+    return [r["gap_pct"] for r in cell_rows(res, cell) if r["gap_pct"] is not None]
+
+
+def trace_window(cfg: dict, name: str, trace: dict, synthetic: dict, tests: dict) -> dict:
+    """Section 2a for one window: differences to the synthetic run, and hypotheses 1 to 3."""
+    an = cfg["analysis_bd"]
+    key = ("n_jobs", "contention", "slack")
+    other = {tuple(c[k] for k in key): c for c in synthetic["cells"]}
+    holm = {tuple(c[k] for k in key): c.get("p_holm") for c in tests["cells"]}
+    cells = []
+    for c in trace["cells"]:
+        k = tuple(c[x] for x in key)
+        seed = common.seeds_bootstrap(cfg, "trace_vs_synthetic", name, *k)
+        cells.append(
+            {
+                **dict(zip(key, k, strict=True)),
+                "trace_gap_pct": c["gap_pct"]["mean"],
+                "synthetic_gap_pct": other[k]["gap_pct"]["mean"],
+                "difference_pp": common.bootstrap_diff_ci(
+                    cell_gaps(trace, c), cell_gaps(synthetic, other[k]), seed, an["bootstrap_resamples"]
+                ),
+                "crossover": c["crossover"],
+                "p_holm": holm[k],
+            }
+        )
+    h1 = [c for c in cells if c["contention"] == "high" and c["slack"] == "loose" and c["n_jobs"] >= 100]
+    h1_met = [c for c in h1 if c["crossover"] and c["p_holm"] is not None and c["p_holm"] <= an["alpha"]]
+    h2 = [c for c in cells if c["contention"] == "low" and c["slack"] in ("tight", "med")]
+    proven = [r["gap_pct"] for r in trace["instances"] if r["cpsat"]["status"] == "OPTIMAL"]
+    return {
+        "source_code_sha256": trace["git"]["code_sha256"],
+        "hypothesis_1": {"cells": len(h1), "met": len(h1_met)},
+        "hypothesis_2": {
+            "cells": len(h2),
+            "met": sum(1 for c in h2 if c["trace_gap_pct"] is not None and c["trace_gap_pct"] < 0.1),
+            "max_gap_pct": max(
+                (c["trace_gap_pct"] for c in h2 if c["trace_gap_pct"] is not None), default=None
+            ),
+        },
+        "hypothesis_3": {
+            "proven_optimal_paired": sum(1 for g in proven if g is not None),
+            # below zero by more than the solver's cost rounding can explain
+            "worse_than_greedy": sum(1 for g in proven if g is not None and g < -1e-6),
+        },
+        "cells": cells,
+    }
+
+
+def replication(windows: dict) -> str:
+    """The wording fixed in advance for hypothesis 1 over both windows."""
+    met = sum(w["hypothesis_1"]["met"] for w in windows.values())
+    total = sum(w["hypothesis_1"]["cells"] for w in windows.values())
+    if met == total:
+        return "replicates"
+    return "partly replicates" if met else "does not replicate"
+
+
+def trace_savings(res: dict) -> dict:
+    """Section 2b: Experiment A's headline on trace jobs, hypotheses per window."""
+    out = {}
+    for w in res["config"]["exp_a_trace"]["windows"]:
+        s = {c["mode"]: c["savings_pct"] for c in res["cells"] if c["window"] == w and c["method"] == "cpsat"}
+        out[w] = {
+            "savings_ci_above_zero": {m: s[m]["lo"] > 0 for m in ("oracle", "forecast")},
+            "ordered": s["oracle"]["mean"] >= s["forecast"]["mean"] >= s["persistence"]["mean"],
+        }
+    return out
+
+
 def main() -> int:
     cfg = common.load_config()
     e = load("exp_e_sensitivity")
     data_sha = {d["window"]: d["sha256"] for d in e["datasets"]}
-    pay, tests = {}, {}
-    for name, section in SOURCES:
-        res = load(name)
+    pay, tests, loaded = {}, {}, {}
+    for name, section in sources():
+        res = loaded[name] = load(name)
         window = res["window"]
         if res["dataset"]["sha256"] != data_sha[window]:
             raise SystemExit(f"{name}: not the data file whose window mean Experiment E recorded")
@@ -173,6 +255,22 @@ def main() -> int:
             },
         )
         print(f"wrote {common.RESULTS / fname}")
+
+    windows = {
+        n: trace_window(cfg, n, loaded[n], loaded[ref], tests[n])
+        for n, _, ref in TRACE_SOURCES
+        if n in loaded
+    }
+    if len(windows) == len(TRACE_SOURCES):
+        out = {
+            "analysis": "docs/preregistration.md, section 2",
+            "config": {"analysis_bd": an, "seeds": cfg["seeds"]},
+            "experiment_b": {"verdict": replication(windows), "runs": windows},
+        }
+        if (common.RESULTS / "exp_a_trace.json").exists():
+            out["experiment_a"] = trace_savings(load("exp_a_trace"))
+        common.write_json(common.RESULTS / "trace_vs_synthetic.json", out)
+        print(f"wrote {common.RESULTS / 'trace_vs_synthetic.json'}")
 
     import plots
 
