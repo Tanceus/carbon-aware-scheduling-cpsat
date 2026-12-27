@@ -7,6 +7,7 @@ import ast
 import re
 import subprocess
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 import pytest
@@ -269,3 +270,52 @@ def test_cell_summary_counts_warm_start_facts_and_cold_cells_have_none():
         "incumbent_le_hint": 2,
         "incumbent_below_hint": 1,
     }
+
+
+# Positive values whose exact sum, correctly rounded, differs from both versions of the
+# built-in sum(): plain (Python 3.11) and compensated (3.12 and later).
+SUM_SENSITIVE = [0.1, 0.4, 9000000000000000.0]
+
+
+def _exact_mean(xs):
+    return float(sum(map(Fraction, xs))) / len(xs)
+
+
+def test_built_in_sum_would_miss_the_exact_mean():
+    assert sum(SUM_SENSITIVE) / len(SUM_SENSITIVE) != _exact_mean(SUM_SENSITIVE)
+    assert common.mean(SUM_SENSITIVE) == _exact_mean(SUM_SENSITIVE)
+    assert common.mean(SUM_SENSITIVE[::-1]) == _exact_mean(SUM_SENSITIVE)
+    assert common.mean([]) is None
+
+
+def test_cell_averages_are_exact_on_every_python_version():
+    recs = []
+    for x in SUM_SENSITIVE:
+        r = _rec(gap=1.0)
+        r["realised_contention"] = x
+        for m in ("cpsat", "greedy", "asap"):
+            r[m]["carbon_g"] = x
+        recs.append(r)
+    s = XB.cell_summary(recs, 1, 10)
+    want = _exact_mean(SUM_SENSITIVE)
+    assert s["realised_contention_mean"] == want
+    assert s["paired_mean_carbon_kg"] == {"cpsat": want / 1000, "greedy": want / 1000}
+    assert [s["methods"][m]["mean_carbon_kg_complete"] for m in ("cpsat", "greedy", "asap")] == [
+        want / 1000
+    ] * 3
+
+
+@pytest.mark.parametrize(
+    "name", ["exp_b_crossover", "exp_b_crossover_summer", "exp_d_scale", "exp_d_scale_warm"]
+)
+def test_recorded_cell_averages_follow_from_the_recorded_instances(name):
+    res = S.load(f"{name}.json")
+    for cell in res["cells"]:
+        key = ("n_jobs", "contention", "slack")
+        recs = [r for r in res["instances"] if all(r[k] == cell[k] for k in key)]
+        again = XB.cell_summary(recs, 1, 2)
+        assert again["n_instances"] == cell["n_instances"]
+        assert again["realised_contention_mean"] == cell["realised_contention_mean"]
+        assert again["paired_mean_carbon_kg"] == cell["paired_mean_carbon_kg"]
+        for m, stats in again["methods"].items():
+            assert stats["mean_carbon_kg_complete"] == cell["methods"][m]["mean_carbon_kg_complete"]

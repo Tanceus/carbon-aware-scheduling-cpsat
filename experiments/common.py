@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import subprocess
 import sys
 from datetime import UTC, datetime
@@ -127,6 +128,13 @@ def seeds_bootstrap(cfg: dict, *keys: object) -> int:
     from src import seeds
 
     return seeds.derive_seed(cfg["seeds"]["bootstrap"], *keys)
+
+
+def mean(values) -> float | None:
+    """Mean from an exactly rounded sum. The built-in ``sum`` of floats gives different
+    last digits before and after Python 3.12; this does not depend on version or order."""
+    xs = list(values)
+    return math.fsum(xs) / len(xs) if xs else None
 
 
 def bootstrap_mean_ci(values, seed: int, resamples: int = 10_000, level: float = 0.95) -> dict:

@@ -245,7 +245,7 @@ def cell_summary(
         return {
             "n_complete": len(complete),
             "mean_carbon_kg_complete": (
-                sum(x["carbon_g"] for x in complete) / len(complete) / 1000 if complete else None
+                common.mean(x["carbon_g"] for x in complete) / 1000 if complete else None
             ),
             "instances_with_unscheduled": sum(1 for x in rs if x["unscheduled"] > 0),
             "unscheduled_jobs_total": sum(x["unscheduled"] for x in rs),
@@ -284,15 +284,15 @@ def cell_summary(
     )
     return {
         "n_instances": len(cell_recs),
-        "realised_contention_mean": sum(r["realised_contention"] for r in cell_recs) / len(cell_recs),
+        "realised_contention_mean": common.mean(r["realised_contention"] for r in cell_recs),
         "cpsat_status_counts": status_counts,
         # Status of the CP-SAT solves behind the gap: a FEASIBLE (time-limited) incumbent
         # makes that instance's gap a lower bound on the optimal-vs-greedy gap.
         "paired_cpsat_status_counts": _status_counts(paired),
         "methods": {m: method(m) for m in ("cpsat", "greedy", "asap")},
         "paired_mean_carbon_kg": {
-            "cpsat": sum(r["cpsat"]["carbon_g"] for r in paired) / len(paired) / 1000 if paired else None,
-            "greedy": sum(r["greedy"]["carbon_g"] for r in paired) / len(paired) / 1000 if paired else None,
+            "cpsat": common.mean(r["cpsat"]["carbon_g"] for r in paired) / 1000 if paired else None,
+            "greedy": common.mean(r["greedy"]["carbon_g"] for r in paired) / 1000 if paired else None,
         },
         "gap_pct": {**gap, "min": min(gaps) if gaps else None, "max": max(gaps) if gaps else None},
         "crossover": bool(ci_above_zero),

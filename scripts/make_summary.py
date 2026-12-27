@@ -10,6 +10,7 @@ Usage: python scripts/make_summary.py
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -241,7 +242,7 @@ def wiesner_by_contention(res: dict) -> list[tuple]:
                 for r in rs
                 if r["cpsat"]["carbon_g"] is not None
             ]
-            row += [over, sum(rel) / len(rel) if rel else None]
+            row += [over, math.fsum(rel) / len(rel) if rel else None]
         rows.append(tuple(row))
     return rows
 
