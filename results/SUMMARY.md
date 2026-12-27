@@ -728,7 +728,7 @@ PENDING (results file not found)
 
 ## Data check: the stored forecast against forecasts by issue time
 
-Experiment A's forecast mode uses the `forecast` value that the API returns for past slots. The API keeps no earlier versions, so it is compared here with archived snapshots (`results/forecast_vintage.json`). Mean absolute error against the actual intensity, gCO2/kWh, both columns on the same slots. Lead = time between the decision and the slot.
+The forecast mode of Experiments A and C uses the `forecast` value that the API returns for past slots. The API keeps no earlier versions, so it is compared here with archived snapshots (`results/forecast_vintage.json`). Mean absolute error against the actual intensity, gCO2/kWh, both columns on the same slots. Lead = time between the decision and the slot.
 
 | window | lead, h | slots | error of the forecast available then | error of the stored value |
 |---|---|---|---|---|

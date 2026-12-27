@@ -1,7 +1,7 @@
 """Compare the API's stored forecast with the forecasts that were really issued.
 
-Experiment A schedules on the ``forecast`` field that the NESO API returns for past slots. This
-check asks when that value was published, using archived snapshots of the API (src/issued.py).
+Experiments A and C schedule on the ``forecast`` field that the NESO API returns for past slots.
+This check asks when that value was published, using archived snapshots of the API (src/issued.py).
 For each lead time it takes the newest forecast available that long before the slot and reports
 its mean absolute error against the actual intensity, next to the error of the stored value on the
 same slots. No scheduler is involved. Writes ``results/forecast_vintage.json``.

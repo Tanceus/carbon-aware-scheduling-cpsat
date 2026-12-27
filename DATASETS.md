@@ -21,7 +21,7 @@ No other data is used.
 |---|---|---|
 | `from`, `to` | half-hour slot boundaries, UTC | time index |
 | `intensity.actual` | estimated actual carbon intensity, gCO2/kWh | **oracle** CI and the CI every result is scored on |
-| `intensity.forecast` | the forecast for that slot, as returned by the API: its **last** version, see section 3 | **forecast** CI mode (Experiment A) |
+| `intensity.forecast` | the forecast for that slot, as returned by the API: its **last** version, see section 3 | **forecast** CI mode (Experiments A and C) |
 | `intensity.index` | categorical band (very low ... very high) | stored, not used |
 
 The **persistence** CI mode is derived, not fetched: `actual` lagged by 24 h
