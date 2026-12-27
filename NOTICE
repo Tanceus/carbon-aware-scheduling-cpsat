@@ -14,8 +14,8 @@ https://creativecommons.org/licenses/by/4.0/).
 
 Attribution: Contains carbon intensity data from the National Energy System Operator (NESO), Carbon Intensity API (carbonintensity.org.uk), licensed under CC BY 4.0.
 
-Changes made: national half-hourly values were downloaded for two 90-day
-windows (see DATASETS.md). Values are kept as returned; one summer day whose
+Changes made: national half-hourly values were downloaded for the
+windows listed in DATASETS.md. Values are kept as returned; one summer day whose
 actual intensity was recorded as 0 is excluded from use, and a 24-hour lagged
 copy of the actual series is derived as a persistence forecast.
 
@@ -26,4 +26,8 @@ https://github.com/alibaba/clusterdata), published by Alibaba Group under CC BY 
 
 Changes made: jobs were filtered, aggregated from tasks and instances, rounded to
 30-minute slots and sampled, as described in docs/workloads.md. No trace data is
+redistributed in this repository.
+
+results/forecast_vintage.json is also derived from snapshots of the same NESO API stored by
+https://github.com/nmpowell/carbon-intensity-forecast-tracking (MIT licence). None of its files is
 redistributed in this repository.

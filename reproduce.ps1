@@ -25,7 +25,9 @@ function Invoke-Step([string[]]$stepArgs) {
 
 Invoke-Step @('scripts/fetch_gb.py')
 Invoke-Step @('scripts/fetch_trace.py')
+Invoke-Step @('scripts/fetch_forecasts.py')
 Invoke-Step @('scripts/extract_trace.py')
+Invoke-Step @('scripts/check_forecast_vintage.py')
 Invoke-Step @('experiments/exp_crossover.py', '--section', 'exp_b', '--window', 'winter', '--workers', "$workers", '--fresh')
 Invoke-Step @('experiments/exp_crossover.py', '--section', 'exp_b', '--window', 'summer', '--workers', "$workers", '--fresh')
 Invoke-Step @('experiments/exp_slack.py', '--workers', "$workers")
@@ -52,6 +54,7 @@ Write-Output 'Results written to:'
   'results/fig_b_summer_runtime.pdf', 'results/fig_a_savings.pdf', 'results/fig_c_baselines.pdf',
   'results/fig_d_gap_heatmap.pdf', 'results/fig_d_runtime.pdf', 'results/fig_d_warm_gap_heatmap.pdf',
   'results/fig_d_warm_runtime.pdf', 'results/fig_e_sensitivity.pdf',
+  'results/forecast_vintage.json',
   'results/trace_workload.json', 'results/fig_trace_workload.pdf', 'results/exp_a_trace.json',
   'results/exp_b_trace.json', 'results/exp_b_trace_summer.json', 'results/trace_vs_synthetic.json',
   'results/heuristics_exp_b_crossover.json', 'results/heuristics_exp_b_crossover_summer.json',

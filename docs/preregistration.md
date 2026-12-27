@@ -143,6 +143,13 @@ contention and slack cell and in both windows.
 
 None.
 
+### Note on 2b, added 2026-12-27 after its result was known
+
+The specification above is unchanged and the experiment ran as written. Afterwards a data check
+(`results/forecast_vintage.json`) showed that the API's stored forecast is the last version, published
+too late for scheduling. The question in 2b, how much of the saving survives with a forecast, is therefore
+answered only for a forecast better than any that was available at decision time.
+
 ## 3. Stronger heuristics
 
 Written 2026-12-27.

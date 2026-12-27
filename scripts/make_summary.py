@@ -576,6 +576,44 @@ def crossover_tests_section(t: dict) -> list[str]:
     ]
 
 
+def forecast_vintage_section(r: dict) -> list[str]:
+    """When was the API's stored forecast published? (scripts/check_forecast_vintage.py)"""
+    opt = r["config"]["forecast_vintage"]
+    out = [
+        "## Data check: the stored forecast against forecasts by issue time",
+        "",
+        "Experiment A's forecast mode uses the `forecast` value that the API returns for past slots. The API "
+        "keeps no earlier versions, so it is compared here with archived snapshots "
+        "(`results/forecast_vintage.json`). Mean absolute error against the actual intensity, gCO2/kWh, both "
+        "columns on the same slots. Lead = time between the decision and the slot.",
+        "",
+        "| window | lead, h | slots | error of the forecast available then | error of the stored value |",
+        "|---|---|---|---|---|",
+    ]
+    for name, w in r["windows"].items():
+        out += [
+            f"| {name} | {x['lead_h']} | {x['slots']:,} | {fmt(x['mae_archived'])} | {fmt(x['mae_stored'])} |"
+            for x in w["by_lead"]
+        ]
+    out.append("")
+    for name, w in r["windows"].items():
+        a = w["newest_value_seen_after_the_slot"]
+        out.append(
+            f"- {name}: the stored value equals the newest one seen after the slot in "
+            f"{a['stored_identical']:,} of {a['slots']:,} slots. Half-hours with a snapshot: "
+            f"{w['slots_with_capture']:,} of {w['slots_in_window']:,}."
+        )
+    return [
+        *out,
+        "",
+        "So the stored value is the last version, published too late for scheduling. Savings in the forecast "
+        "mode (synthetic and trace jobs) are therefore expected to overstate what the forecasts available "
+        "at decision time would give; by how much has not been measured. Windows checked: "
+        f"{', '.join(opt['windows'])}; the archive has no data for the winter window of Experiments A to E.",
+        "",
+    ]
+
+
 def heuristics_section(runs: list[dict]) -> list[str]:
     """CP-SAT against each heuristic and the best one (docs/preregistration.md, section 3)."""
     opt = runs[0]["config"]["exp_heuristics"]
@@ -1370,6 +1408,7 @@ def main() -> int:
             "A on trace jobs",
         ),
         (heuristics, heuristics_section, "with stronger heuristics"),
+        (load("forecast_vintage.json"), forecast_vintage_section, "data check, forecast issue time"),
     )
     for res, section, name in sections:
         lines += (

@@ -1,7 +1,8 @@
 # Datasets
 
-This study uses **two** data sources: the carbon intensity of the British grid, and
-the jobs of a GPU cluster trace. No other data is used.
+This study uses **three** data sources: the carbon intensity of the British grid, the
+jobs of a GPU cluster trace, and an archive of the grid's forecasts by issue time.
+No other data is used.
 
 # 1. Carbon intensity
 
@@ -20,7 +21,7 @@ the jobs of a GPU cluster trace. No other data is used.
 |---|---|---|
 | `from`, `to` | half-hour slot boundaries, UTC | time index |
 | `intensity.actual` | estimated actual carbon intensity, gCO2/kWh | **oracle** CI and the CI every result is scored on |
-| `intensity.forecast` | the forecast for that slot, as returned by the API | **forecast** CI mode (Experiment A) |
+| `intensity.forecast` | the forecast for that slot, as returned by the API: its **last** version, see section 3 | **forecast** CI mode (Experiment A) |
 | `intensity.index` | categorical band (very low ... very high) | stored, not used |
 
 The **persistence** CI mode is derived, not fetched: `actual` lagged by 24 h
@@ -31,14 +32,17 @@ factors (see README limitations).
 
 ## Windows
 
-Defined in `experiments/config.yaml` (UTC, end exclusive, 90 days each):
+Defined in `experiments/config.yaml` (UTC, end exclusive). Experiments A to E use the first two;
+the 2023 windows are those covered by the forecast archive (section 3):
 
 | Window | Start | End (exclusive) | File (gitignored) | Rows | SHA-256 |
 |---|---|---|---|---|---|
 | winter | 2025-12-01T00:00Z | 2026-03-01T00:00Z | `data/raw/gb_20251201_20260301.csv` | 4320 | `519883800db8ddee268737b4c0f8e59db59b0f87c2766b8644d34c119c7e0fae` |
 | summer | 2026-06-01T00:00Z | 2026-08-30T00:00Z | `data/raw/gb_20260601_20260830.csv` | 4320 | `556744bb1cb4616e7be09c720e253016f2d9929037c1affbeea5ca14c4b1604a` |
+| summer_2023 | 2023-06-01T00:00Z | 2023-09-01T00:00Z | `data/raw/gb_20230601_20230901.csv` | 4416 | `af534ba61512fe6fe72898de8885cd5dc8be9df33f75f21f8cd8d63cf643d871` |
+| winter_2023 | 2023-11-01T00:00Z | 2024-02-01T00:00Z | `data/raw/gb_20231101_20240201.csv` | 4416 | `47bb7d2d71a999439f488f1ffdcb1daa73888ee340563c717cd884a66473cfbd` |
 
-Fetched 2026-11-25 (exact times in `data/raw/MANIFEST.json`). The API may
+Fetched 2026-11-25, the 2023 windows on 2026-12-27 (exact times in `data/raw/MANIFEST.json`). The API may
 revise historical `actual` values, so a later fetch can produce a different
 file; compare the SHA-256 against the table above.
 
@@ -58,6 +62,8 @@ Result (`data/raw/QUALITY.json`):
 |---|---|---|---|---|---|---|---|
 | winter | 4320 | 4320 | 0 | 0 | 0 | 0 | 0 of 90 |
 | summer | 4320 | 4320 | 0 | 0 | 0 | 1 | 1 of 90 |
+| summer_2023 | 4416 | 4416 | 0 | 0 | 0 | 4 | 1 of 92 |
+| winter_2023 | 4416 | 4416 | 0 | 0 | 0 | 0 | 0 of 92 |
 
 Values found by inspection:
 
@@ -78,7 +84,7 @@ SHA-256: `4f04930c7352a12e12a823bc0cab8bbb3e6f3207022abd4762d4651a8d76c1ed`.
 ## Fetch command
 
 ```bash
-python scripts/fetch_gb.py              # both windows; skips files that exist
+python scripts/fetch_gb.py              # all windows; skips files that exist
 python scripts/fetch_gb.py --force      # re-download
 ```
 
@@ -113,4 +119,31 @@ join the tables; they are not written to the job pool. Mapping and filters:
 ```bash
 python scripts/fetch_trace.py      # downloads and verifies; skips files that match
 python scripts/extract_trace.py    # writes jobs.csv and results/trace_workload.json
+```
+
+# 3. Forecasts by issue time
+
+The NESO API overwrites its forecasts and keeps no history. This archive stored what the API showed.
+
+| | |
+|---|---|
+| Name | carbon-intensity-forecast-tracking, national 48 hour forecast snapshots |
+| Publisher | N. Powell, https://github.com/nmpowell/carbon-intensity-forecast-tracking |
+| Version | commit `577c6c54a0c1ab8f35ad34d256b8d1ae34b52315` |
+| Licence | MIT for the repository; the values come from the NESO API (CC BY 4.0) [VERIFY] |
+| Licence confirmed by human | NO |
+
+Nine monthly SQLite files, 26,738,688 bytes; names, sizes and SHA-256 are pinned in
+`scripts/fetch_forecasts.py`. Fields used: `window_utc`, `capture_utc`, `forecast` of the table
+`national_intensity`.
+
+* A snapshot is labelled with the start of the half-hour in which it was taken. `src/issued.py`
+  therefore lets a decision at slot `t` use only snapshots labelled `t - 1` or earlier.
+* Snapshots are missing for some half-hours and cannot be recovered; the counts are in
+  `results/forecast_vintage.json`. There are none between February 2024 and mid-July 2026.
+* Used so far for the data check only (`scripts/check_forecast_vintage.py`).
+
+```bash
+python scripts/fetch_forecasts.py
+python scripts/check_forecast_vintage.py    # writes results/forecast_vintage.json
 ```

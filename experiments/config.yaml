@@ -1,5 +1,5 @@
 # Single source of truth for data windows and experiment settings.
-# Windows are full past periods in UTC; "end" is exclusive. 90 days each.
+# Windows are full past periods in UTC; "end" is exclusive. 90 days each (92 in 2023).
 
 data:
   slot_minutes: 30
@@ -10,6 +10,21 @@ data:
     summer:
       start: "2026-06-01T00:00Z"
       end: "2026-08-30T00:00Z"
+    # Periods with an archive of forecasts by issue time (scripts/fetch_forecasts.py), for the
+    # online experiment. Experiments A to E do not use them.
+    summer_2023:
+      start: "2023-06-01T00:00Z"
+      end: "2023-09-01T00:00Z"
+    winter_2023:
+      start: "2023-11-01T00:00Z"
+      end: "2024-02-01T00:00Z"
+
+forecast_vintage:
+  # Data check: is the API's stored forecast one that was available before the slot?
+  # (scripts/check_forecast_vintage.py; the archive has no files for the winter window)
+  windows: [summer, summer_2023, winter_2023]
+  leads_h: [1, 6, 12, 24, 36, 47]   # time between the decision and the slot
+  max_age_slots: 6                  # ignore a decision time whose newest capture is older
 
 trace:
   # Alibaba GPU cluster trace 2020 -> job pool (src/trace.py TraceRules, docs/workloads.md).

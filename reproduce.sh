@@ -26,7 +26,9 @@ echo "python: $PYTHON | workers: $WORKERS"
 
 $PYTHON scripts/fetch_gb.py
 $PYTHON scripts/fetch_trace.py
+$PYTHON scripts/fetch_forecasts.py
 $PYTHON scripts/extract_trace.py
+$PYTHON scripts/check_forecast_vintage.py
 $PYTHON experiments/exp_crossover.py --section exp_b --window winter --workers "$WORKERS" --fresh
 $PYTHON experiments/exp_crossover.py --section exp_b --window summer --workers "$WORKERS" --fresh
 $PYTHON experiments/exp_slack.py --workers "$WORKERS"
@@ -53,6 +55,7 @@ for f in results/exp_b_crossover.json results/exp_b_crossover_summer.json result
          results/fig_b_summer_runtime.pdf results/fig_a_savings.pdf results/fig_c_baselines.pdf \
          results/fig_d_gap_heatmap.pdf results/fig_d_runtime.pdf results/fig_d_warm_gap_heatmap.pdf \
          results/fig_d_warm_runtime.pdf results/fig_e_sensitivity.pdf \
+         results/forecast_vintage.json \
          results/trace_workload.json results/fig_trace_workload.pdf results/exp_a_trace.json \
          results/exp_b_trace.json results/exp_b_trace_summer.json results/trace_vs_synthetic.json \
          results/heuristics_exp_b_crossover.json \

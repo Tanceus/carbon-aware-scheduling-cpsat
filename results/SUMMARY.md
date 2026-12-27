@@ -726,6 +726,37 @@ PENDING (results file not found)
 
 PENDING (results file not found)
 
+## Data check: the stored forecast against forecasts by issue time
+
+Experiment A's forecast mode uses the `forecast` value that the API returns for past slots. The API keeps no earlier versions, so it is compared here with archived snapshots (`results/forecast_vintage.json`). Mean absolute error against the actual intensity, gCO2/kWh, both columns on the same slots. Lead = time between the decision and the slot.
+
+| window | lead, h | slots | error of the forecast available then | error of the stored value |
+|---|---|---|---|---|
+| summer | 1 | 1,923 | 18.39 | 10.91 |
+| summer | 6 | 1,903 | 27.16 | 10.94 |
+| summer | 12 | 1,894 | 27.64 | 10.75 |
+| summer | 24 | 1,883 | 26.94 | 10.88 |
+| summer | 36 | 1,853 | 26.90 | 10.98 |
+| summer | 47 | 699 | 28.06 | 11.10 |
+| summer_2023 | 1 | 4,367 | 15.34 | 9.18 |
+| summer_2023 | 6 | 4,367 | 22.49 | 9.18 |
+| summer_2023 | 12 | 4,367 | 26.30 | 9.18 |
+| summer_2023 | 24 | 4,367 | 27.91 | 9.18 |
+| summer_2023 | 36 | 4,351 | 26.64 | 9.16 |
+| summer_2023 | 47 | 3,966 | 26.55 | 9.21 |
+| winter_2023 | 1 | 4,416 | 14.82 | 8.68 |
+| winter_2023 | 6 | 4,416 | 21.21 | 8.68 |
+| winter_2023 | 12 | 4,416 | 23.58 | 8.68 |
+| winter_2023 | 24 | 4,416 | 24.81 | 8.68 |
+| winter_2023 | 36 | 4,416 | 27.57 | 8.68 |
+| winter_2023 | 47 | 3,971 | 29.04 | 8.73 |
+
+- summer: the stored value equals the newest one seen after the slot in 2,073 of 2,073 slots. Half-hours with a snapshot: 737 of 4,320.
+- summer_2023: the stored value equals the newest one seen after the slot in 4,368 of 4,368 slots. Half-hours with a snapshot: 4,058 of 4,416.
+- winter_2023: the stored value equals the newest one seen after the slot in 4,416 of 4,416 slots. Half-hours with a snapshot: 3,982 of 4,416.
+
+So the stored value is the last version, published too late for scheduling. Savings in the forecast mode (synthetic and trace jobs) are therefore expected to overstate what the forecasts available at decision time would give; by how much has not been measured. Windows checked: summer, summer_2023, winter_2023; the archive has no data for the winter window of Experiments A to E.
+
 ## Test suite
 
-113 test functions, 1107 parametrized cases (results/test_counts.json).
+119 test functions, 1113 parametrized cases (results/test_counts.json).
