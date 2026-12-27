@@ -712,4 +712,4 @@ Known overstatement of the model: the instances of a job used 81.67 % of the GPU
 
 ## Test suite
 
-97 test functions, 1007 parametrized cases (results/test_counts.json).
+98 test functions, 1008 parametrized cases (results/test_counts.json).

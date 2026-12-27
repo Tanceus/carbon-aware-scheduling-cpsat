@@ -135,6 +135,9 @@ contention and slack cell and in both windows.
   only; gaps are neither computed nor shown. If the estimate for all runs of this section is above 36
   hours, the run does not start and a smaller grid is proposed instead.
 - Nothing is excluded after the fact. A solve that is slowed down because the machine slept is kept.
+- Timing probe, 2026-12-27, before the run: 54 solves with a deterministic limit of 1.5; only time and
+  status were printed. Upper bound for all runs of this section with 8 workers: about 34 hours, below
+  the 36 hour limit, so the full grid runs.
 
 ### Deviations
 

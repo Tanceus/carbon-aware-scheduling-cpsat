@@ -319,3 +319,39 @@ def test_recorded_cell_averages_follow_from_the_recorded_instances(name):
         assert again["paired_mean_carbon_kg"] == cell["paired_mean_carbon_kg"]
         for m, stats in again["methods"].items():
             assert stats["mean_carbon_kg_complete"] == cell["methods"][m]["mean_carbon_kg_complete"]
+
+
+class _InlinePool:
+    """Stands in for multiprocessing.Pool; can stop after a number of tasks, like a crash."""
+
+    def __init__(self, stop_after: int | None = None):
+        self.stop_after, self.ran = stop_after, []
+
+    def imap_unordered(self, fn, tasks):
+        for k, t in enumerate(tasks):
+            if k == self.stop_after:
+                raise KeyboardInterrupt
+            self.ran.append(XB.task_key(t))
+            yield fn(t)
+
+
+def test_checkpoint_resumes_after_a_crash_and_ignores_other_code(tmp_path):
+    tasks = [(4, "low", 0.5, "med", 1.0, i) for i in range(5)]
+    path = tmp_path / "x_partial.jsonl"
+
+    def solve(t):
+        return {"key": XB.task_key(t), "value": 0.1 * t[5]}
+
+    with pytest.raises(KeyboardInterrupt):
+        XB.run_checkpointed(_InlinePool(stop_after=3), solve, tasks, path, "code-a", fresh=False)
+    with path.open("a", encoding="utf-8") as fh:
+        fh.write('{"key": "4|low|med|3", "val')  # the machine stopped in the middle of a write
+    pool = _InlinePool()
+    done = XB.run_checkpointed(pool, solve, tasks, path, "code-a", fresh=False)
+    assert pool.ran == [XB.task_key(t) for t in tasks[3:]]
+    assert done == {XB.task_key(t): solve(t) for t in tasks}
+    assert XB.read_checkpoint(path, "code-a") == done
+    assert XB.read_checkpoint(path, "code-b") == {}  # results of other code are never reused
+    pool = _InlinePool()
+    XB.run_checkpointed(pool, solve, tasks, path, "code-a", fresh=True)
+    assert len(pool.ran) == 5

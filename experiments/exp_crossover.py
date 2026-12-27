@@ -464,6 +464,38 @@ def long_limit_summary(cfg: dict, section: str, recs: list[dict], long_recs: lis
     return {"config": ll, "cells": out}
 
 
+def read_checkpoint(path: Path, fingerprint: str) -> dict[str, dict]:
+    """Finished records written by the same code; a line cut off by a crash is ignored."""
+    done: dict[str, dict] = {}
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if row.pop("_code", None) == fingerprint:
+                done[row["key"]] = row
+    return done
+
+
+def run_checkpointed(pool, fn, tasks: list[tuple], path: Path, fingerprint: str, fresh: bool) -> dict:
+    """Run ``fn`` on every task that is not in the checkpoint; save each record at once."""
+    done = {} if fresh else read_checkpoint(path, fingerprint)
+    todo = [t for t in tasks if task_key(t) not in done]
+    print(f"  {path.stem}: {len(tasks)} tasks, {len(tasks) - len(todo)} already done", flush=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    t0 = time.perf_counter()
+    with open(path, "w" if fresh else "a", encoding="utf-8") as fh:
+        fh.write("\n" if not fresh and path.stat().st_size else "")  # never append to a cut-off line
+        for k, rec in enumerate(pool.imap_unordered(fn, todo), 1):
+            fh.write(json.dumps({**rec, "_code": fingerprint}) + "\n")
+            fh.flush()
+            done[rec["key"]] = rec
+            if k % 25 == 0 or k == len(todo):
+                print(f"  {k}/{len(todo)} done, {time.perf_counter() - t0:.0f}s elapsed", flush=True)
+    return done
+
+
 def build_tasks(sec: dict, limit: int | None) -> list[tuple]:
     n_inst = limit or sec["n_instances"]
     tasks = [
@@ -512,43 +544,25 @@ def main() -> int:
         tasks = build_tasks(sec, args.limit)
         prov = common.provenance(cfg, window)  # recorded before any solve
         fingerprint = prov["git"]["code_sha256"]
-        partial = common.RESULTS / "tmp" / f"{stem}{'_smoke' if smoke else ''}_partial.jsonl"
-        done: dict[str, dict] = {}
-        if partial.exists() and not args.fresh:
-            for line in partial.read_text(encoding="utf-8").splitlines():
-                row = json.loads(line)
-                if row.get("_code") == fingerprint:
-                    done[row["key"]] = row
-        todo = [t for t in tasks if task_key(t) not in done]
+        tmp = common.RESULTS / "tmp"
+        name = f"{stem}{'_smoke' if smoke else ''}"
         print(
             f"{section} [{window}]{' warm start' if warm else ''}: {len(tasks)} instances, "
-            f"{len(done)} already done, {len(todo)} to run, {args.workers} workers",
+            f"{args.workers} workers",
             flush=True,
         )
-        partial.parent.mkdir(parents=True, exist_ok=True)
-        t0 = time.perf_counter()
         with Pool(args.workers, initializer=_init_worker, initargs=(cfg, section, window, warm)) as pool:
-            with open(partial, "w" if args.fresh else "a", encoding="utf-8") as fh:
-                for k, rec in enumerate(pool.imap_unordered(run_instance, todo), 1):
-                    rec["_code"] = fingerprint
-                    fh.write(json.dumps(rec) + "\n")
-                    fh.flush()
-                    done[rec["key"]] = rec
-                    if k % 25 == 0 or k == len(todo):
-                        print(f"  {k}/{len(todo)} done, {time.perf_counter() - t0:.0f}s elapsed", flush=True)
-
+            partial = tmp / f"{name}_partial.jsonl"
+            done = run_checkpointed(pool, run_instance, tasks, partial, fingerprint, args.fresh)
             recs = [done[task_key(t)] for t in sorted(tasks, key=lambda t: (t[0], t[1], t[3], t[5]))]
-            for r in recs:
-                r.pop("_code", None)
             cells = summarise(cfg, recs, section)
 
             long_tasks = long_limit_tasks(sec, cells, n_inst)
             long_recs = []
             if long_tasks:
-                print(f"  long limit: {len(long_tasks)} solves", flush=True)
-                t1 = time.perf_counter()
-                long_recs = list(pool.imap_unordered(run_long, long_tasks))
-                print(f"  long limit done in {time.perf_counter() - t1:.0f}s", flush=True)
+                partial = tmp / f"{name}_long_partial.jsonl"
+                done_long = run_checkpointed(pool, run_long, long_tasks, partial, fingerprint, args.fresh)
+                long_recs = [done_long[task_key(t)] for t in long_tasks]
 
         result = {
             "experiment": sec["experiment"],
