@@ -1,0 +1,8038 @@
+{
+ "experiment": "A_slack_trace",
+ "description": "savings % = (ASAP - method) / ASAP * 100, scheduled on the mode's CI, scored on actual CI",
+ "created_utc": "2026-12-27T07:55:43Z",
+ "datasets": [
+  {
+   "name": "NESO GB Carbon Intensity API, national half-hourly",
+   "window": "winter",
+   "start": "2025-12-01T00:00Z",
+   "end_exclusive": "2026-03-01T00:00Z",
+   "file": "gb_20251201_20260301.csv",
+   "sha256": "519883800db8ddee268737b4c0f8e59db59b0f87c2766b8644d34c119c7e0fae",
+   "fetched_at_utc": "2026-11-25T03:48:20Z",
+   "days_used": 90,
+   "days_total": 90
+  },
+  {
+   "name": "NESO GB Carbon Intensity API, national half-hourly",
+   "window": "summer",
+   "start": "2026-06-01T00:00Z",
+   "end_exclusive": "2026-08-30T00:00Z",
+   "file": "gb_20260601_20260830.csv",
+   "sha256": "556744bb1cb4616e7be09c720e253016f2d9929037c1affbeea5ca14c4b1604a",
+   "fetched_at_utc": "2026-11-25T03:48:43Z",
+   "days_used": 89,
+   "days_total": 90
+  }
+ ],
+ "python": "3.13.0",
+ "libraries": {
+  "ortools": "9.15.6755",
+  "numpy": "2.4.6",
+  "pandas": "3.1.1",
+  "matplotlib": "3.11.2",
+  "pyyaml": "6.0.4",
+  "requests": "2.34.2"
+ },
+ "git": {
+  "commit": "db38ad7cf1b2cc003a782cc3a2d13a8f6533a3d2",
+  "dirty": false,
+  "dirty_scope": "tracked and untracked files outside results/",
+  "note": null,
+  "code_sha256": "94ed097e652cceb0ea5328e1c481c3c283903d7d5cab9e5eb224e824353556d7"
+ },
+ "trace": {
+  "name": "Alibaba GPU cluster trace 2020 (cluster-trace-gpu-v2020)",
+  "file": "jobs.csv",
+  "sha256": "5277ccac8dffc817890943bc460fa7efb234639ef4559b16bf3b872b81b7cc9a",
+  "jobs": 235912,
+  "days": 62
+ },
+ "finished_utc": "2026-12-27T07:58:16Z",
+ "config": {
+  "exp_a_trace": {
+   "windows": [
+    "winter",
+    "summer"
+   ],
+   "workload": "trace",
+   "modes": [
+    "oracle",
+    "forecast",
+    "persistence"
+   ],
+   "methods": [
+    "cpsat",
+    "greedy",
+    "wiesner_ni",
+    "wiesner_int"
+   ],
+   "n_instances": 30,
+   "n_jobs": 25,
+   "contention": 0.9,
+   "slack": [
+    5
+   ],
+   "tail_slots": 48,
+   "bootstrap_resamples": 10000
+  },
+  "solver": {
+   "num_workers": 1,
+   "random_seed": 0,
+   "max_deterministic_time": 30.0,
+   "time_indexed_capacity_rows": true
+  },
+  "seeds": {
+   "base": 20260101,
+   "bootstrap": 20260102
+  }
+ },
+ "solver_params": {
+  "num_workers": 1,
+  "random_seed": 0,
+  "max_deterministic_time": 30.0,
+  "log_search_progress": false,
+  "time_indexed_capacity_rows": true,
+  "cost_scale": 1000
+ },
+ "workload_defaults": {
+  "n_jobs": 0,
+  "slack_ratio": 0,
+  "slot_minutes": 30,
+  "kw_per_gpu": [
+   0.3,
+   0.7
+  ],
+  "resource": "gpu"
+ },
+ "run": {
+  "workers": 8,
+  "smoke": false,
+  "os": "win32"
+ },
+ "cells": [
+  {
+   "window": "winter",
+   "mode": "oracle",
+   "slack_ratio": 5,
+   "method": "cpsat",
+   "n_instances": 30,
+   "savings_pct": {
+    "n": 30,
+    "mean": 24.91497331946067,
+    "lo": 20.24520507637225,
+    "hi": 30.02033183235692,
+    "min": 0.8006252039643431,
+    "max": 56.790022095642826
+   },
+   "negative_savings_instances": 0,
+   "instances_with_unscheduled": 0,
+   "late_jobs_total": 0,
+   "capacity_violations_total": 0,
+   "instances_with_capacity_violation": 0,
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "asap_instances_with_unscheduled": 0,
+   "cpsat_status_counts": {
+    "OPTIMAL": 30
+   },
+   "cpsat_det_time": {
+    "median": 0.1834653787998205,
+    "p95": 0.4761224228226518,
+    "max": 0.5415494129532508
+   }
+  },
+  {
+   "window": "winter",
+   "mode": "oracle",
+   "slack_ratio": 5,
+   "method": "greedy",
+   "n_instances": 30,
+   "savings_pct": {
+    "n": 30,
+    "mean": 24.25943364242744,
+    "lo": 19.40042057317606,
+    "hi": 29.322671169161023,
+    "min": 0.3550779756775051,
+    "max": 56.64520605822803
+   },
+   "negative_savings_instances": 0,
+   "instances_with_unscheduled": 0,
+   "late_jobs_total": 0,
+   "capacity_violations_total": 0,
+   "instances_with_capacity_violation": 0,
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "asap_instances_with_unscheduled": 0
+  },
+  {
+   "window": "winter",
+   "mode": "oracle",
+   "slack_ratio": 5,
+   "method": "wiesner_ni",
+   "n_instances": 30,
+   "savings_pct": {
+    "n": 30,
+    "mean": 25.10904509328677,
+    "lo": 20.290889563011657,
+    "hi": 30.11214503677481,
+    "min": 0.8006252039643431,
+    "max": 56.80391057572511
+   },
+   "negative_savings_instances": 0,
+   "instances_with_unscheduled": 0,
+   "late_jobs_total": 0,
+   "capacity_violations_total": 44,
+   "instances_with_capacity_violation": 11,
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "asap_instances_with_unscheduled": 0
+  },
+  {
+   "window": "winter",
+   "mode": "oracle",
+   "slack_ratio": 5,
+   "method": "wiesner_int",
+   "n_instances": 30,
+   "savings_pct": {
+    "n": 30,
+    "mean": 30.409337469881383,
+    "lo": 25.8447951688903,
+    "hi": 34.94273639643593,
+    "min": 4.723989983558864,
+    "max": 59.90838856471491
+   },
+   "negative_savings_instances": 0,
+   "instances_with_unscheduled": 0,
+   "late_jobs_total": 0,
+   "capacity_violations_total": 61,
+   "instances_with_capacity_violation": 18,
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "asap_instances_with_unscheduled": 0
+  },
+  {
+   "window": "winter",
+   "mode": "forecast",
+   "slack_ratio": 5,
+   "method": "cpsat",
+   "n_instances": 30,
+   "savings_pct": {
+    "n": 30,
+    "mean": 23.650655191328795,
+    "lo": 19.04033571216623,
+    "hi": 28.559868365463718,
+    "min": 0.31350764616449495,
+    "max": 55.85020211012191
+   },
+   "negative_savings_instances": 0,
+   "instances_with_unscheduled": 0,
+   "late_jobs_total": 0,
+   "capacity_violations_total": 0,
+   "instances_with_capacity_violation": 0,
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "asap_instances_with_unscheduled": 0,
+   "cpsat_status_counts": {
+    "OPTIMAL": 30
+   },
+   "cpsat_det_time": {
+    "median": 0.18751190376481158,
+    "p95": 0.44644660447013595,
+    "max": 0.5488262844072596
+   }
+  },
+  {
+   "window": "winter",
+   "mode": "forecast",
+   "slack_ratio": 5,
+   "method": "greedy",
+   "n_instances": 30,
+   "savings_pct": {
+    "n": 30,
+    "mean": 23.03346462381109,
+    "lo": 18.246780187809957,
+    "hi": 28.191336545182722,
+    "min": 0.20799362723251685,
+    "max": 55.82422132385201
+   },
+   "negative_savings_instances": 0,
+   "instances_with_unscheduled": 0,
+   "late_jobs_total": 0,
+   "capacity_violations_total": 0,
+   "instances_with_capacity_violation": 0,
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "asap_instances_with_unscheduled": 0
+  },
+  {
+   "window": "winter",
+   "mode": "forecast",
+   "slack_ratio": 5,
+   "method": "wiesner_ni",
+   "n_instances": 30,
+   "savings_pct": {
+    "n": 30,
+    "mean": 23.835579950952127,
+    "lo": 19.199275556590752,
+    "hi": 28.815450608575798,
+    "min": 0.3225582078048355,
+    "max": 55.87951644063074
+   },
+   "negative_savings_instances": 0,
+   "instances_with_unscheduled": 0,
+   "late_jobs_total": 0,
+   "capacity_violations_total": 50,
+   "instances_with_capacity_violation": 13,
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "asap_instances_with_unscheduled": 0
+  },
+  {
+   "window": "winter",
+   "mode": "forecast",
+   "slack_ratio": 5,
+   "method": "wiesner_int",
+   "n_instances": 30,
+   "savings_pct": {
+    "n": 30,
+    "mean": 27.880300566320965,
+    "lo": 23.348825021704787,
+    "hi": 32.43915067987274,
+    "min": 2.0539101860515454,
+    "max": 57.90056551279683
+   },
+   "negative_savings_instances": 0,
+   "instances_with_unscheduled": 0,
+   "late_jobs_total": 0,
+   "capacity_violations_total": 60,
+   "instances_with_capacity_violation": 17,
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "asap_instances_with_unscheduled": 0
+  },
+  {
+   "window": "winter",
+   "mode": "persistence",
+   "slack_ratio": 5,
+   "method": "cpsat",
+   "n_instances": 30,
+   "savings_pct": {
+    "n": 30,
+    "mean": 9.630671754282552,
+    "lo": 1.9200540649126532,
+    "hi": 16.463121793435413,
+    "min": -59.00417523256974,
+    "max": 47.31582804263171
+   },
+   "negative_savings_instances": 9,
+   "instances_with_unscheduled": 0,
+   "late_jobs_total": 0,
+   "capacity_violations_total": 0,
+   "instances_with_capacity_violation": 0,
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "asap_instances_with_unscheduled": 0,
+   "cpsat_status_counts": {
+    "OPTIMAL": 30
+   },
+   "cpsat_det_time": {
+    "median": 0.17215631640800783,
+    "p95": 0.44411876894485863,
+    "max": 0.7346128109795609
+   }
+  },
+  {
+   "window": "winter",
+   "mode": "persistence",
+   "slack_ratio": 5,
+   "method": "greedy",
+   "n_instances": 30,
+   "savings_pct": {
+    "n": 30,
+    "mean": 8.230178961962343,
+    "lo": 0.09300070832918043,
+    "hi": 15.829427004853724,
+    "min": -59.00417523256974,
+    "max": 47.28773604927686
+   },
+   "negative_savings_instances": 10,
+   "instances_with_unscheduled": 0,
+   "late_jobs_total": 0,
+   "capacity_violations_total": 0,
+   "instances_with_capacity_violation": 0,
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "asap_instances_with_unscheduled": 0
+  },
+  {
+   "window": "winter",
+   "mode": "persistence",
+   "slack_ratio": 5,
+   "method": "wiesner_ni",
+   "n_instances": 30,
+   "savings_pct": {
+    "n": 30,
+    "mean": 9.851442936334314,
+    "lo": 2.4437904624766786,
+    "hi": 16.798909621524583,
+    "min": -59.00417523256974,
+    "max": 47.28773604927686
+   },
+   "negative_savings_instances": 9,
+   "instances_with_unscheduled": 0,
+   "late_jobs_total": 0,
+   "capacity_violations_total": 35,
+   "instances_with_capacity_violation": 12,
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "asap_instances_with_unscheduled": 0
+  },
+  {
+   "window": "winter",
+   "mode": "persistence",
+   "slack_ratio": 5,
+   "method": "wiesner_int",
+   "n_instances": 30,
+   "savings_pct": {
+    "n": 30,
+    "mean": 12.372523277878674,
+    "lo": 5.4446121734152415,
+    "hi": 19.054729195195154,
+    "min": -44.9336416751153,
+    "max": 48.61583363211624
+   },
+   "negative_savings_instances": 6,
+   "instances_with_unscheduled": 0,
+   "late_jobs_total": 0,
+   "capacity_violations_total": 54,
+   "instances_with_capacity_violation": 18,
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "asap_instances_with_unscheduled": 0
+  },
+  {
+   "window": "summer",
+   "mode": "oracle",
+   "slack_ratio": 5,
+   "method": "cpsat",
+   "n_instances": 30,
+   "savings_pct": {
+    "n": 30,
+    "mean": 29.12632416840557,
+    "lo": 24.592923168353096,
+    "hi": 33.3486897123346,
+    "min": 1.6778120344073155,
+    "max": 51.61844218271175
+   },
+   "negative_savings_instances": 0,
+   "instances_with_unscheduled": 0,
+   "late_jobs_total": 0,
+   "capacity_violations_total": 0,
+   "instances_with_capacity_violation": 0,
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "asap_instances_with_unscheduled": 0,
+   "cpsat_status_counts": {
+    "OPTIMAL": 30
+   },
+   "cpsat_det_time": {
+    "median": 0.14438966064288408,
+    "p95": 0.3573914216604886,
+    "max": 0.4746378377000293
+   }
+  },
+  {
+   "window": "summer",
+   "mode": "oracle",
+   "slack_ratio": 5,
+   "method": "greedy",
+   "n_instances": 30,
+   "savings_pct": {
+    "n": 30,
+    "mean": 27.542851598607363,
+    "lo": 23.03578235964545,
+    "hi": 31.961245643464963,
+    "min": 1.6778120344073155,
+    "max": 51.61844218271175
+   },
+   "negative_savings_instances": 0,
+   "instances_with_unscheduled": 0,
+   "late_jobs_total": 0,
+   "capacity_violations_total": 0,
+   "instances_with_capacity_violation": 0,
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "asap_instances_with_unscheduled": 0
+  },
+  {
+   "window": "summer",
+   "mode": "oracle",
+   "slack_ratio": 5,
+   "method": "wiesner_ni",
+   "n_instances": 30,
+   "savings_pct": {
+    "n": 30,
+    "mean": 29.336793999548725,
+    "lo": 24.82030210756358,
+    "hi": 33.6827940177187,
+    "min": 1.6778120344073155,
+    "max": 51.61844218271175
+   },
+   "negative_savings_instances": 0,
+   "instances_with_unscheduled": 0,
+   "late_jobs_total": 0,
+   "capacity_violations_total": 47,
+   "instances_with_capacity_violation": 13,
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "asap_instances_with_unscheduled": 0
+  },
+  {
+   "window": "summer",
+   "mode": "oracle",
+   "slack_ratio": 5,
+   "method": "wiesner_int",
+   "n_instances": 30,
+   "savings_pct": {
+    "n": 30,
+    "mean": 32.42665793800015,
+    "lo": 27.985960557143848,
+    "hi": 36.687637239271915,
+    "min": 7.414033439206029,
+    "max": 56.471347327654655
+   },
+   "negative_savings_instances": 0,
+   "instances_with_unscheduled": 0,
+   "late_jobs_total": 0,
+   "capacity_violations_total": 51,
+   "instances_with_capacity_violation": 17,
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "asap_instances_with_unscheduled": 0
+  },
+  {
+   "window": "summer",
+   "mode": "forecast",
+   "slack_ratio": 5,
+   "method": "cpsat",
+   "n_instances": 30,
+   "savings_pct": {
+    "n": 30,
+    "mean": 28.093408361539865,
+    "lo": 23.5275917789825,
+    "hi": 32.432974402191334,
+    "min": 1.545968923623448,
+    "max": 51.41771180990907
+   },
+   "negative_savings_instances": 0,
+   "instances_with_unscheduled": 0,
+   "late_jobs_total": 0,
+   "capacity_violations_total": 0,
+   "instances_with_capacity_violation": 0,
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "asap_instances_with_unscheduled": 0,
+   "cpsat_status_counts": {
+    "OPTIMAL": 30
+   },
+   "cpsat_det_time": {
+    "median": 0.137964118648093,
+    "p95": 0.3564213336153237,
+    "max": 0.4924457540666402
+   }
+  },
+  {
+   "window": "summer",
+   "mode": "forecast",
+   "slack_ratio": 5,
+   "method": "greedy",
+   "n_instances": 30,
+   "savings_pct": {
+    "n": 30,
+    "mean": 26.725445095313926,
+    "lo": 22.151635598726486,
+    "hi": 31.220138121506963,
+    "min": 1.545968923623448,
+    "max": 51.41771180990907
+   },
+   "negative_savings_instances": 0,
+   "instances_with_unscheduled": 0,
+   "late_jobs_total": 0,
+   "capacity_violations_total": 0,
+   "instances_with_capacity_violation": 0,
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "asap_instances_with_unscheduled": 0
+  },
+  {
+   "window": "summer",
+   "mode": "forecast",
+   "slack_ratio": 5,
+   "method": "wiesner_ni",
+   "n_instances": 30,
+   "savings_pct": {
+    "n": 30,
+    "mean": 28.193816168054926,
+    "lo": 23.628378589399503,
+    "hi": 32.61241432503571,
+    "min": 1.545968923623448,
+    "max": 51.41771180990907
+   },
+   "negative_savings_instances": 0,
+   "instances_with_unscheduled": 0,
+   "late_jobs_total": 0,
+   "capacity_violations_total": 49,
+   "instances_with_capacity_violation": 15,
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "asap_instances_with_unscheduled": 0
+  },
+  {
+   "window": "summer",
+   "mode": "forecast",
+   "slack_ratio": 5,
+   "method": "wiesner_int",
+   "n_instances": 30,
+   "savings_pct": {
+    "n": 30,
+    "mean": 30.280259911625812,
+    "lo": 25.696778869772796,
+    "hi": 34.72632796057918,
+    "min": 5.892285287448253,
+    "max": 56.05753167763004
+   },
+   "negative_savings_instances": 0,
+   "instances_with_unscheduled": 0,
+   "late_jobs_total": 0,
+   "capacity_violations_total": 60,
+   "instances_with_capacity_violation": 19,
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "asap_instances_with_unscheduled": 0
+  },
+  {
+   "window": "summer",
+   "mode": "persistence",
+   "slack_ratio": 5,
+   "method": "cpsat",
+   "n_instances": 30,
+   "savings_pct": {
+    "n": 30,
+    "mean": 17.2109632037554,
+    "lo": 11.96487708045772,
+    "hi": 22.432655553817668,
+    "min": -17.330951392059664,
+    "max": 48.82420038009563
+   },
+   "negative_savings_instances": 2,
+   "instances_with_unscheduled": 0,
+   "late_jobs_total": 0,
+   "capacity_violations_total": 0,
+   "instances_with_capacity_violation": 0,
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "asap_instances_with_unscheduled": 0,
+   "cpsat_status_counts": {
+    "OPTIMAL": 30
+   },
+   "cpsat_det_time": {
+    "median": 0.14366088789997106,
+    "p95": 0.3322964779547422,
+    "max": 0.4754653091000287
+   }
+  },
+  {
+   "window": "summer",
+   "mode": "persistence",
+   "slack_ratio": 5,
+   "method": "greedy",
+   "n_instances": 30,
+   "savings_pct": {
+    "n": 30,
+    "mean": 16.488734080498862,
+    "lo": 11.073793156208087,
+    "hi": 22.114137400764765,
+    "min": -17.330951392059664,
+    "max": 48.82420038009563
+   },
+   "negative_savings_instances": 3,
+   "instances_with_unscheduled": 0,
+   "late_jobs_total": 0,
+   "capacity_violations_total": 0,
+   "instances_with_capacity_violation": 0,
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "asap_instances_with_unscheduled": 0
+  },
+  {
+   "window": "summer",
+   "mode": "persistence",
+   "slack_ratio": 5,
+   "method": "wiesner_ni",
+   "n_instances": 30,
+   "savings_pct": {
+    "n": 30,
+    "mean": 17.284454758860395,
+    "lo": 11.949652727578975,
+    "hi": 22.519722238647812,
+    "min": -17.330951392059664,
+    "max": 48.82420038009563
+   },
+   "negative_savings_instances": 2,
+   "instances_with_unscheduled": 0,
+   "late_jobs_total": 0,
+   "capacity_violations_total": 30,
+   "instances_with_capacity_violation": 12,
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "asap_instances_with_unscheduled": 0
+  },
+  {
+   "window": "summer",
+   "mode": "persistence",
+   "slack_ratio": 5,
+   "method": "wiesner_int",
+   "n_instances": 30,
+   "savings_pct": {
+    "n": 30,
+    "mean": 20.273668690871748,
+    "lo": 14.89607213762123,
+    "hi": 25.59349011565935,
+    "min": -11.937694747522558,
+    "max": 48.43857934765817
+   },
+   "negative_savings_instances": 2,
+   "instances_with_unscheduled": 0,
+   "late_jobs_total": 0,
+   "capacity_violations_total": 50,
+   "instances_with_capacity_violation": 17,
+   "asap_instances_with_late": 0,
+   "asap_late_jobs_total": 0,
+   "asap_instances_with_unscheduled": 0
+  }
+ ],
+ "instances": [
+  {
+   "key": "winter|5|0",
+   "window": "winter",
+   "slack": 5,
+   "i": 0,
+   "jobs_seed": 6040516704139960973,
+   "offset_slot": 2832,
+   "start_utc": "2026-01-29T00:00Z",
+   "horizon": 305,
+   "capacity": 3750,
+   "realised_contention": 0.9,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 19436.143
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9850.6655,
+      "savings_pct": 49.317796745990194,
+      "status": "OPTIMAL",
+      "det_time": 0.2788588424194778,
+      "wall_s": 9.122769599998719
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9850.6655,
+      "savings_pct": 49.317796745990194
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9850.6655,
+      "savings_pct": 49.317796745990194
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 9516.903,
+      "savings_pct": 51.03502274088022,
+      "interruptions": 23
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10007.0965,
+      "savings_pct": 48.51295084626616,
+      "status": "OPTIMAL",
+      "det_time": 0.20628797038648272,
+      "wall_s": 6.135302499998943
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10021.0405,
+      "savings_pct": 48.441208217082995
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10021.0405,
+      "savings_pct": 48.441208217082995
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9795.3435,
+      "savings_pct": 49.60243140833035,
+      "interruptions": 34
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10239.771,
+      "savings_pct": 47.31582804263171,
+      "status": "OPTIMAL",
+      "det_time": 0.32211576367404116,
+      "wall_s": 10.145244100000127
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10245.231,
+      "savings_pct": 47.28773604927686
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10245.231,
+      "savings_pct": 47.28773604927686
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 10353.279,
+      "savings_pct": 46.731823284074416,
+      "interruptions": 18
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|1",
+   "window": "winter",
+   "slack": 5,
+   "i": 1,
+   "jobs_seed": 3327036609722394753,
+   "offset_slot": 240,
+   "start_utc": "2025-12-06T00:00Z",
+   "horizon": 228,
+   "capacity": 3339,
+   "realised_contention": 0.8999700509134472,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 8661.1895
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6934.771,
+      "savings_pct": 19.932810614523568,
+      "status": "OPTIMAL",
+      "det_time": 0.10059871870215126,
+      "wall_s": 5.3951742999925045
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 7040.933,
+      "savings_pct": 18.70708982871233
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 6931.340999999999,
+      "savings_pct": 19.97241256527179
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 6651.397,
+      "savings_pct": 23.20457830878773,
+      "interruptions": 8
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 7097.455,
+      "savings_pct": 18.054500481717902,
+      "status": "OPTIMAL",
+      "det_time": 0.1161568031637921,
+      "wall_s": 4.425833200002671
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 7154.889999999999,
+      "savings_pct": 17.391369857454347
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 7085.674,
+      "savings_pct": 18.19052105949189
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 6840.624,
+      "savings_pct": 21.019809115133672,
+      "interruptions": 27
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9024.179,
+      "savings_pct": -4.1909890090731725,
+      "status": "OPTIMAL",
+      "det_time": 0.11299970459372938,
+      "wall_s": 4.058889099993394
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8276.121,
+      "savings_pct": 4.445907805157724
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 4,
+      "carbon_g": 8887.529,
+      "savings_pct": -2.6132611461739756
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 5,
+      "carbon_g": 8554.7255,
+      "savings_pct": 1.2292076047983933,
+      "interruptions": 18
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|2",
+   "window": "winter",
+   "slack": 5,
+   "i": 2,
+   "jobs_seed": 6459097644545406440,
+   "offset_slot": 1008,
+   "start_utc": "2025-12-22T00:00Z",
+   "horizon": 376,
+   "capacity": 4389,
+   "realised_contention": 0.8999772157666894,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 21604.952
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13441.18,
+      "savings_pct": 37.786577817900266,
+      "status": "OPTIMAL",
+      "det_time": 0.2252597902999805,
+      "wall_s": 7.657263100001728
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13441.18,
+      "savings_pct": 37.786577817900266
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13441.18,
+      "savings_pct": 37.786577817900266
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12637.935,
+      "savings_pct": 41.50445231259945,
+      "interruptions": 15
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13680.333,
+      "savings_pct": 36.67964177842191,
+      "status": "OPTIMAL",
+      "det_time": 0.22476958329998398,
+      "wall_s": 6.6535341999988304
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13680.333,
+      "savings_pct": 36.67964177842191
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13680.333,
+      "savings_pct": 36.67964177842191
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12964.087,
+      "savings_pct": 39.994835443281715,
+      "interruptions": 38
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 15949.225,
+      "savings_pct": 26.177919765801843,
+      "status": "OPTIMAL",
+      "det_time": 0.24120084465995617,
+      "wall_s": 9.347906599999988
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 16028.6275,
+      "savings_pct": 25.81039985647735
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 15946.5595,
+      "savings_pct": 26.190257215105134
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 14930.8065,
+      "savings_pct": 30.891739541934648,
+      "interruptions": 19
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|3",
+   "window": "winter",
+   "slack": 5,
+   "i": 3,
+   "jobs_seed": 2907852019872682611,
+   "offset_slot": 528,
+   "start_utc": "2025-12-12T00:00Z",
+   "horizon": 426,
+   "capacity": 3112,
+   "realised_contention": 0.8997429305912596,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 12228.5975
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9344.0215,
+      "savings_pct": 23.58877213842388,
+      "status": "OPTIMAL",
+      "det_time": 0.18473204353645342,
+      "wall_s": 5.998919999998179
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9344.0215,
+      "savings_pct": 23.58877213842388
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9344.0215,
+      "savings_pct": 23.58877213842388
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9200.6745,
+      "savings_pct": 24.760999779410522,
+      "interruptions": 21
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9383.3055,
+      "savings_pct": 23.267525159774042,
+      "status": "OPTIMAL",
+      "det_time": 0.18173551394527337,
+      "wall_s": 5.0148441000055755
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9383.3055,
+      "savings_pct": 23.267525159774042
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9383.3055,
+      "savings_pct": 23.267525159774042
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9326.731,
+      "savings_pct": 23.730166112671547,
+      "interruptions": 26
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11687.1065,
+      "savings_pct": 4.428071166787524,
+      "status": "OPTIMAL",
+      "det_time": 0.17710373569999074,
+      "wall_s": 5.564190800010692
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11658.4165,
+      "savings_pct": 4.662685152569626
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 11667.2545,
+      "savings_pct": 4.590411942170807
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 11048.9875,
+      "savings_pct": 9.646322891893371,
+      "interruptions": 12
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|4",
+   "window": "winter",
+   "slack": 5,
+   "i": 4,
+   "jobs_seed": 4937362278453832124,
+   "offset_slot": 3408,
+   "start_utc": "2026-02-10T00:00Z",
+   "horizon": 298,
+   "capacity": 9806,
+   "realised_contention": 0.8999592086477667,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 120650.8485
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 111253.98849999999,
+      "savings_pct": 7.788474028013156,
+      "status": "OPTIMAL",
+      "det_time": 0.019775624999999998,
+      "wall_s": 2.67530249999254
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 111253.98849999999,
+      "savings_pct": 7.788474028013156
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 111253.98849999999,
+      "savings_pct": 7.788474028013156
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 81754.002,
+      "savings_pct": 32.239181890212734,
+      "interruptions": 17
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 111697.794,
+      "savings_pct": 7.420631194317709,
+      "status": "OPTIMAL",
+      "det_time": 0.020143551999999995,
+      "wall_s": 1.9641054999956395
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 111697.386,
+      "savings_pct": 7.420969360194757
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 111697.386,
+      "savings_pct": 7.420969360194757
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 82827.88799999999,
+      "savings_pct": 31.34910443667539,
+      "interruptions": 24
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 127191.9025,
+      "savings_pct": -5.421473683212434,
+      "status": "OPTIMAL",
+      "det_time": 0.02090582,
+      "wall_s": 2.1113333999965107
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 127191.9025,
+      "savings_pct": -5.421473683212434
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 127191.9025,
+      "savings_pct": -5.421473683212434
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 98813.0705,
+      "savings_pct": 18.0999787995689,
+      "interruptions": 14
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|5",
+   "window": "winter",
+   "slack": 5,
+   "i": 5,
+   "jobs_seed": 5793596613589406647,
+   "offset_slot": 3264,
+   "start_utc": "2026-02-07T00:00Z",
+   "horizon": 393,
+   "capacity": 8084,
+   "realised_contention": 0.8999257793171698,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 72665.4475
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 67795.6965,
+      "savings_pct": 6.701604638160371,
+      "status": "OPTIMAL",
+      "det_time": 0.38090127152467507,
+      "wall_s": 10.0371390000073
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 72407.4285,
+      "savings_pct": 0.3550779756775051
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 6,
+      "carbon_g": 67689.0045,
+      "savings_pct": 6.8484309547532884
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 5,
+      "carbon_g": 60114.1575,
+      "savings_pct": 17.272707224434274,
+      "interruptions": 17
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 68056.6865,
+      "savings_pct": 6.342438061776195,
+      "status": "OPTIMAL",
+      "det_time": 0.37932918269307947,
+      "wall_s": 16.639030399994226
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 72514.308,
+      "savings_pct": 0.20799362723251685
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 7,
+      "carbon_g": 67795.884,
+      "savings_pct": 6.7013466063083005
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 5,
+      "carbon_g": 60880.4145,
+      "savings_pct": 16.218207422447918,
+      "interruptions": 34
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 75454.6755,
+      "savings_pct": -3.83845155567232,
+      "status": "OPTIMAL",
+      "det_time": 0.3810304337418995,
+      "wall_s": 8.915580700006103
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 75946.5595,
+      "savings_pct": -4.515367499801069
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 75475.972,
+      "savings_pct": -3.86775915747302
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 65287.6985,
+      "savings_pct": 10.153035939123606,
+      "interruptions": 24
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|6",
+   "window": "winter",
+   "slack": 5,
+   "i": 6,
+   "jobs_seed": 6130345269592273563,
+   "offset_slot": 288,
+   "start_utc": "2025-12-07T00:00Z",
+   "horizon": 197,
+   "capacity": 3173,
+   "realised_contention": 0.8997793885912386,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 10327.375
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 4803.106,
+      "savings_pct": 53.49151163775887,
+      "status": "OPTIMAL",
+      "det_time": 0.09669640489997264,
+      "wall_s": 4.548698599988711
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 4803.106,
+      "savings_pct": 53.49151163775887
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 4803.106,
+      "savings_pct": 53.49151163775887
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 4575.9725,
+      "savings_pct": 55.69084593132331,
+      "interruptions": 25
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 5369.588,
+      "savings_pct": 48.006264902746345,
+      "status": "OPTIMAL",
+      "det_time": 0.10292846465042198,
+      "wall_s": 5.1600010999973165
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 5335.4085,
+      "savings_pct": 48.3372250935015
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 5335.4085,
+      "savings_pct": 48.3372250935015
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 5129.3279999999995,
+      "savings_pct": 50.332703131241004,
+      "interruptions": 48
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6986.825,
+      "savings_pct": 32.34655466660212,
+      "status": "OPTIMAL",
+      "det_time": 0.11852715978302183,
+      "wall_s": 6.043256699995254
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6987.0895,
+      "savings_pct": 32.343993512388195
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6987.0895,
+      "savings_pct": 32.343993512388195
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 7029.742,
+      "savings_pct": 31.930989239763246,
+      "interruptions": 21
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|7",
+   "window": "winter",
+   "slack": 5,
+   "i": 7,
+   "jobs_seed": 7870373529416139239,
+   "offset_slot": 1968,
+   "start_utc": "2026-01-11T00:00Z",
+   "horizon": 257,
+   "capacity": 5667,
+   "realised_contention": 0.899947061937533,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 18151.019
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12944.116999999998,
+      "savings_pct": 28.68655473282245,
+      "status": "OPTIMAL",
+      "det_time": 0.17649318560070226,
+      "wall_s": 6.3268261999910465
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13073.1855,
+      "savings_pct": 27.97547344311634
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 5,
+      "carbon_g": 12881.637999999999,
+      "savings_pct": 29.0307723219286
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 8,
+      "carbon_g": 12489.0415,
+      "savings_pct": 31.19371700288563,
+      "interruptions": 35
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13055.9135,
+      "savings_pct": 28.07063063511751,
+      "status": "OPTIMAL",
+      "det_time": 0.20335530742821364,
+      "wall_s": 9.011434700005339
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13188.030499999999,
+      "savings_pct": 27.342754145097864
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 5,
+      "carbon_g": 12996.483,
+      "savings_pct": 28.39805302391012
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 7,
+      "carbon_g": 12959.137999999999,
+      "savings_pct": 28.603799048417066,
+      "interruptions": 37
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 18320.2815,
+      "savings_pct": -0.9325234026805919,
+      "status": "OPTIMAL",
+      "det_time": 0.14395082509639065,
+      "wall_s": 11.117461100002402
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 18318.959,
+      "savings_pct": -0.9252373103680773
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 18318.959,
+      "savings_pct": -0.9252373103680773
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 18315.104,
+      "savings_pct": -0.903998833343732,
+      "interruptions": 14
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|8",
+   "window": "winter",
+   "slack": 5,
+   "i": 8,
+   "jobs_seed": 6672575712205216502,
+   "offset_slot": 912,
+   "start_utc": "2025-12-20T00:00Z",
+   "horizon": 193,
+   "capacity": 2778,
+   "realised_contention": 0.8999280057595392,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 9610.91
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6831.2919999999995,
+      "savings_pct": 28.921486102772793,
+      "status": "OPTIMAL",
+      "det_time": 0.06771139582354352,
+      "wall_s": 3.1243699000042398
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6900.54,
+      "savings_pct": 28.200971604145703
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 6704.1605,
+      "savings_pct": 30.244269273148948
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 6671.151,
+      "savings_pct": 30.5877279050579,
+      "interruptions": 5
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 7049.1404999999995,
+      "savings_pct": 26.654806880930117,
+      "status": "OPTIMAL",
+      "det_time": 0.05825374585253547,
+      "wall_s": 3.1066054999973858
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 7072.9845,
+      "savings_pct": 26.40671382834716
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 6988.647,
+      "savings_pct": 27.284232190292073
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 7097.9695,
+      "savings_pct": 26.14674885104532,
+      "interruptions": 10
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 7444.112,
+      "savings_pct": 22.54519083000465,
+      "status": "OPTIMAL",
+      "det_time": 0.049839737711664105,
+      "wall_s": 2.938465700004599
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 7034.0925,
+      "savings_pct": 26.81137894330506
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 6835.5075,
+      "savings_pct": 28.877624491333286
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 7535.2225,
+      "savings_pct": 21.597200473212215,
+      "interruptions": 22
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|9",
+   "window": "winter",
+   "slack": 5,
+   "i": 9,
+   "jobs_seed": 244654721069338050,
+   "offset_slot": 3072,
+   "start_utc": "2026-02-03T00:00Z",
+   "horizon": 539,
+   "capacity": 2417,
+   "realised_contention": 0.8998758791890774,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 12753.8685
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10299.2855,
+      "savings_pct": 19.245791972843378,
+      "status": "OPTIMAL",
+      "det_time": 0.5414241557999495,
+      "wall_s": 18.582742400001734
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10299.2855,
+      "savings_pct": 19.245791972843378
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10299.2855,
+      "savings_pct": 19.245791972843378
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 4,
+      "carbon_g": 9605.658,
+      "savings_pct": 24.68435753434341,
+      "interruptions": 20
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10389.7965,
+      "savings_pct": 18.53611710047034,
+      "status": "OPTIMAL",
+      "det_time": 0.5488262844072596,
+      "wall_s": 12.057612299991888
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10393.842,
+      "savings_pct": 18.504397312862366
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10393.842,
+      "savings_pct": 18.504397312862366
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 9897.6455,
+      "savings_pct": 22.394954127055644,
+      "interruptions": 42
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12031.5745,
+      "savings_pct": 5.663332658636082,
+      "status": "OPTIMAL",
+      "det_time": 0.7346128109795609,
+      "wall_s": 11.215401000008569
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12354.1765,
+      "savings_pct": 3.133888357089466
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 5,
+      "carbon_g": 11755.3585,
+      "savings_pct": 7.829075546764498
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 5,
+      "carbon_g": 11324.772500000001,
+      "savings_pct": 11.205196290051129,
+      "interruptions": 15
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|10",
+   "window": "winter",
+   "slack": 5,
+   "i": 10,
+   "jobs_seed": 2933253701577559096,
+   "offset_slot": 2064,
+   "start_utc": "2026-01-13T00:00Z",
+   "horizon": 165,
+   "capacity": 3778,
+   "realised_contention": 0.899947061937533,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 13807.093499999999
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11193.1575,
+      "savings_pct": 18.931833843234276,
+      "status": "OPTIMAL",
+      "det_time": 0.056618523299998905,
+      "wall_s": 3.2988921999931335
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11193.1575,
+      "savings_pct": 18.931833843234276
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11193.1575,
+      "savings_pct": 18.931833843234276
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11130.509,
+      "savings_pct": 19.385575247969452,
+      "interruptions": 14
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11359.436,
+      "savings_pct": 17.727536211730584,
+      "status": "OPTIMAL",
+      "det_time": 0.05662511239999891,
+      "wall_s": 9.582801299999119
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11359.436,
+      "savings_pct": 17.727536211730584
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 11354.812,
+      "savings_pct": 17.761026243503018
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11230.678,
+      "savings_pct": 18.660085846452763,
+      "interruptions": 20
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11722.672999999999,
+      "savings_pct": 15.096736326150035,
+      "status": "OPTIMAL",
+      "det_time": 0.07129887285949853,
+      "wall_s": 2.456702099996619
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11819.193,
+      "savings_pct": 14.397675368824004
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 11722.3655,
+      "savings_pct": 15.09896344223351
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 11725.9615,
+      "savings_pct": 15.072918858701142,
+      "interruptions": 5
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|11",
+   "window": "winter",
+   "slack": 5,
+   "i": 11,
+   "jobs_seed": 6239779162687771447,
+   "offset_slot": 240,
+   "start_utc": "2025-12-06T00:00Z",
+   "horizon": 270,
+   "capacity": 917,
+   "realised_contention": 0.8996728462377317,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 2332.4175
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 1789.043,
+      "savings_pct": 23.29662249575816,
+      "status": "OPTIMAL",
+      "det_time": 0.14057572939999563,
+      "wall_s": 10.02895069999795
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 1789.043,
+      "savings_pct": 23.29662249575816
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 1789.043,
+      "savings_pct": 23.29662249575816
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 1680.395,
+      "savings_pct": 27.954793685092827,
+      "interruptions": 21
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 1852.541,
+      "savings_pct": 20.574211092139382,
+      "status": "OPTIMAL",
+      "det_time": 0.14026912889999316,
+      "wall_s": 4.851172299997415
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 1852.541,
+      "savings_pct": 20.574211092139382
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 1852.541,
+      "savings_pct": 20.574211092139382
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 1772.1755,
+      "savings_pct": 24.01979919975733,
+      "interruptions": 28
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 2115.579,
+      "savings_pct": 9.296727536986833,
+      "status": "OPTIMAL",
+      "det_time": 0.14639782479463037,
+      "wall_s": 5.373682999997982
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 2115.963,
+      "savings_pct": 9.280263932164795
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 2115.963,
+      "savings_pct": 9.280263932164795
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 2091.59,
+      "savings_pct": 10.325231224684254,
+      "interruptions": 22
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|12",
+   "window": "winter",
+   "slack": 5,
+   "i": 12,
+   "jobs_seed": 2551387624740886099,
+   "offset_slot": 1008,
+   "start_utc": "2025-12-22T00:00Z",
+   "horizon": 313,
+   "capacity": 2395,
+   "realised_contention": 0.8997912317327766,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 11836.3995
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8161.7285,
+      "savings_pct": 31.0455134604066,
+      "status": "OPTIMAL",
+      "det_time": 0.21554740085154764,
+      "wall_s": 11.591875099999015
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8161.7285,
+      "savings_pct": 31.0455134604066
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8161.7285,
+      "savings_pct": 31.0455134604066
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 7999.268,
+      "savings_pct": 32.41806344910883,
+      "interruptions": 16
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8263.935,
+      "savings_pct": 30.18202030102144,
+      "status": "OPTIMAL",
+      "det_time": 0.14516892109999047,
+      "wall_s": 4.691230299999006
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8265.8325,
+      "savings_pct": 30.165989243604013
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8265.8325,
+      "savings_pct": 30.165989243604013
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 8239.8145,
+      "savings_pct": 30.385802709683794,
+      "interruptions": 37
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8766.537,
+      "savings_pct": 25.935779710713547,
+      "status": "OPTIMAL",
+      "det_time": 0.2219090163937316,
+      "wall_s": 6.235923799991724
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8766.537,
+      "savings_pct": 25.935779710713547
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8766.537,
+      "savings_pct": 25.935779710713547
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 8562.073,
+      "savings_pct": 27.663196903754383,
+      "interruptions": 23
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|13",
+   "window": "winter",
+   "slack": 5,
+   "i": 13,
+   "jobs_seed": 2710193646751401379,
+   "offset_slot": 3264,
+   "start_utc": "2026-02-07T00:00Z",
+   "horizon": 162,
+   "capacity": 5112,
+   "realised_contention": 0.8998435054773083,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 14624.6425
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12723.0635,
+      "savings_pct": 13.00256741318634,
+      "status": "OPTIMAL",
+      "det_time": 0.03211668290000023,
+      "wall_s": 7.11633659999643
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12723.0635,
+      "savings_pct": 13.00256741318634
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12723.0635,
+      "savings_pct": 13.00256741318634
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12666.174500000001,
+      "savings_pct": 13.391561537316205,
+      "interruptions": 16
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12887.3405,
+      "savings_pct": 11.879278416549326,
+      "status": "OPTIMAL",
+      "det_time": 0.03275385509226049,
+      "wall_s": 1.6267492000042694
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12885.788,
+      "savings_pct": 11.88989406065823
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12885.788,
+      "savings_pct": 11.88989406065823
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12984.661,
+      "savings_pct": 11.213822833617982,
+      "interruptions": 27
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13472.7275,
+      "savings_pct": 7.876534417849866,
+      "status": "OPTIMAL",
+      "det_time": 0.03205760790000023,
+      "wall_s": 1.8986957000015536
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13472.7275,
+      "savings_pct": 7.876534417849866
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13472.7275,
+      "savings_pct": 7.876534417849866
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13648.5655,
+      "savings_pct": 6.674193916193161,
+      "interruptions": 15
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|14",
+   "window": "winter",
+   "slack": 5,
+   "i": 14,
+   "jobs_seed": 649831433647340196,
+   "offset_slot": 1440,
+   "start_utc": "2025-12-31T00:00Z",
+   "horizon": 308,
+   "capacity": 3000,
+   "realised_contention": 0.9,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 13913.1595
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8689.237500000001,
+      "savings_pct": 37.546626271336855,
+      "status": "OPTIMAL",
+      "det_time": 0.18219871406318755,
+      "wall_s": 10.194516999996267
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8689.237500000001,
+      "savings_pct": 37.546626271336855
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8689.237500000001,
+      "savings_pct": 37.546626271336855
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8456.4565,
+      "savings_pct": 39.21972575675568,
+      "interruptions": 36
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8780.1995,
+      "savings_pct": 36.89284234828185,
+      "status": "OPTIMAL",
+      "det_time": 0.19328829358434982,
+      "wall_s": 6.574076100005186
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8775.3695,
+      "savings_pct": 36.9275576837885
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8775.3695,
+      "savings_pct": 36.9275576837885
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8821.5605,
+      "savings_pct": 36.595562639815924,
+      "interruptions": 41
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9814.303,
+      "savings_pct": 29.460285422588594,
+      "status": "OPTIMAL",
+      "det_time": 0.2743853170398492,
+      "wall_s": 6.082984299995587
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9442.4315,
+      "savings_pct": 32.133089540158
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 4,
+      "carbon_g": 9780.9895,
+      "savings_pct": 29.699724207143607
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 4,
+      "carbon_g": 10331.57,
+      "savings_pct": 25.742459863268298,
+      "interruptions": 22
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|15",
+   "window": "winter",
+   "slack": 5,
+   "i": 15,
+   "jobs_seed": 7186242373403297167,
+   "offset_slot": 2544,
+   "start_utc": "2026-01-23T00:00Z",
+   "horizon": 402,
+   "capacity": 2795,
+   "realised_contention": 0.8998211091234347,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 16806.166
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 15158.043,
+      "savings_pct": 9.806656675889084,
+      "status": "OPTIMAL",
+      "det_time": 0.39630919362817774,
+      "wall_s": 11.516769599998952
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 15306.43,
+      "savings_pct": 8.92372478053591
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 9,
+      "carbon_g": 15112.289499999999,
+      "savings_pct": 10.078899018372198
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 8,
+      "carbon_g": 13436.104,
+      "savings_pct": 20.052533100053882,
+      "interruptions": 36
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 15231.4225,
+      "savings_pct": 9.370034188642434,
+      "status": "OPTIMAL",
+      "det_time": 0.42643134526959503,
+      "wall_s": 10.767540599990753
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 15449.314,
+      "savings_pct": 8.073536819760086
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 9,
+      "carbon_g": 15215.0065,
+      "savings_pct": 9.467712624045255
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 9,
+      "carbon_g": 14245.158,
+      "savings_pct": 15.23850234491318,
+      "interruptions": 45
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 20347.058,
+      "savings_pct": -21.069005268661513,
+      "status": "OPTIMAL",
+      "det_time": 0.33052317210214344,
+      "wall_s": 11.657915600007982
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 20347.058,
+      "savings_pct": -21.069005268661513
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 20347.058,
+      "savings_pct": -21.069005268661513
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 21647.183,
+      "savings_pct": -28.805005258189166,
+      "interruptions": 36
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|16",
+   "window": "winter",
+   "slack": 5,
+   "i": 16,
+   "jobs_seed": 7463436281764794153,
+   "offset_slot": 1152,
+   "start_utc": "2025-12-25T00:00Z",
+   "horizon": 210,
+   "capacity": 4112,
+   "realised_contention": 0.8998054474708171,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 13791.026
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11851.505000000001,
+      "savings_pct": 14.063645445958834,
+      "status": "OPTIMAL",
+      "det_time": 0.22093573541620976,
+      "wall_s": 9.076063299988164
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12116.888500000001,
+      "savings_pct": 12.139325239470935
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 5,
+      "carbon_g": 11828.2585,
+      "savings_pct": 14.232207959001745
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 5,
+      "carbon_g": 11594.3285,
+      "savings_pct": 15.928455939391315,
+      "interruptions": 41
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12427.14,
+      "savings_pct": 9.889663031597507,
+      "status": "OPTIMAL",
+      "det_time": 0.17691534336299208,
+      "wall_s": 4.904796999995597
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12427.14,
+      "savings_pct": 9.889663031597507
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 5,
+      "carbon_g": 12427.14,
+      "savings_pct": 9.889663031597507
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 5,
+      "carbon_g": 12353.2975,
+      "savings_pct": 10.425101801707859,
+      "interruptions": 67
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13390.397500000001,
+      "savings_pct": 2.904994160695505,
+      "status": "OPTIMAL",
+      "det_time": 0.19918755086163664,
+      "wall_s": 5.784019400001853
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 16950.8645,
+      "savings_pct": -22.912280058060944
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 6,
+      "carbon_g": 13672.211,
+      "savings_pct": 0.8615385106227811
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 6,
+      "carbon_g": 14079.0485,
+      "savings_pct": -2.0884776810659407,
+      "interruptions": 26
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|17",
+   "window": "winter",
+   "slack": 5,
+   "i": 17,
+   "jobs_seed": 8307445782427919138,
+   "offset_slot": 3648,
+   "start_utc": "2026-02-15T00:00Z",
+   "horizon": 164,
+   "capacity": 3417,
+   "realised_contention": 0.8999122036874452,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 8736.33
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6897.2029999999995,
+      "savings_pct": 21.051482716426698,
+      "status": "OPTIMAL",
+      "det_time": 0.0514962510745086,
+      "wall_s": 2.9408389999880455
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6897.2029999999995,
+      "savings_pct": 21.051482716426698
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6897.2029999999995,
+      "savings_pct": 21.051482716426698
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 6671.5605000000005,
+      "savings_pct": 23.634289226711896,
+      "interruptions": 16
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6981.3515,
+      "savings_pct": 20.08828077693952,
+      "status": "OPTIMAL",
+      "det_time": 0.05065132789999892,
+      "wall_s": 3.0064675000030547
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6981.3515,
+      "savings_pct": 20.08828077693952
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6981.3515,
+      "savings_pct": 20.08828077693952
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 7088.089,
+      "savings_pct": 18.866514886685827,
+      "interruptions": 15
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8338.5715,
+      "savings_pct": 4.552924397315577,
+      "status": "OPTIMAL",
+      "det_time": 0.05063102389999891,
+      "wall_s": 2.888492400001269
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8338.5715,
+      "savings_pct": 4.552924397315577
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8338.5715,
+      "savings_pct": 4.552924397315577
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8272.0825,
+      "savings_pct": 5.313987681326134,
+      "interruptions": 13
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|18",
+   "window": "winter",
+   "slack": 5,
+   "i": 18,
+   "jobs_seed": 2128086310305075005,
+   "offset_slot": 288,
+   "start_utc": "2025-12-07T00:00Z",
+   "horizon": 369,
+   "capacity": 4684,
+   "realised_contention": 0.8998719043552519,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 30115.409
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 26243.250000000004,
+      "savings_pct": 12.857733394887633,
+      "status": "OPTIMAL",
+      "det_time": 0.1950803512496842,
+      "wall_s": 5.030898199998774
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 26243.250000000004,
+      "savings_pct": 12.857733394887633
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 26243.250000000004,
+      "savings_pct": 12.857733394887633
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 19628.487,
+      "savings_pct": 34.82244587812172,
+      "interruptions": 28
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 26560.5995,
+      "savings_pct": 11.803955576362917,
+      "status": "OPTIMAL",
+      "det_time": 0.19691265715723302,
+      "wall_s": 3.634030899993377
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 26541.608,
+      "savings_pct": 11.867017977408175
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 26541.608,
+      "savings_pct": 11.867017977408175
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 22107.757,
+      "savings_pct": 26.58988293999261,
+      "interruptions": 50
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 29533.324,
+      "savings_pct": 1.932847732534528,
+      "status": "OPTIMAL",
+      "det_time": 0.25923935590920566,
+      "wall_s": 4.564305599997169
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 29536.7945,
+      "savings_pct": 1.9213237316484717
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 29536.7945,
+      "savings_pct": 1.9213237316484717
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 25507.4955,
+      "savings_pct": 15.300849807485593,
+      "interruptions": 21
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|19",
+   "window": "winter",
+   "slack": 5,
+   "i": 19,
+   "jobs_seed": 3711950922259254109,
+   "offset_slot": 1872,
+   "start_utc": "2026-01-09T00:00Z",
+   "horizon": 259,
+   "capacity": 3300,
+   "realised_contention": 0.9,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 15704.966500000002
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 14010.7015,
+      "savings_pct": 10.788084138861441,
+      "status": "OPTIMAL",
+      "det_time": 0.34290557374649083,
+      "wall_s": 8.06150969999726
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 14679.1905,
+      "savings_pct": 6.53153892432691
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 6,
+      "carbon_g": 13999.9275,
+      "savings_pct": 10.85668664113357
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 6,
+      "carbon_g": 13904.5205,
+      "savings_pct": 11.464182365495663,
+      "interruptions": 11
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 14025.09,
+      "savings_pct": 10.696466624109016,
+      "status": "OPTIMAL",
+      "det_time": 0.2872734735182449,
+      "wall_s": 6.149333999986993
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 14686.607000000002,
+      "savings_pct": 6.484315009522628
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 6,
+      "carbon_g": 14007.344000000001,
+      "savings_pct": 10.809462726329286
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 6,
+      "carbon_g": 13923.8435,
+      "savings_pct": 11.341144853763305,
+      "interruptions": 20
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 14368.605000000001,
+      "savings_pct": 8.509164919262965,
+      "status": "OPTIMAL",
+      "det_time": 0.16720889711602488,
+      "wall_s": 9.16942079999717
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 18868.797,
+      "savings_pct": -20.145413872738892
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 5,
+      "carbon_g": 14349.085500000001,
+      "savings_pct": 8.63345362755152
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 5,
+      "carbon_g": 15916.443500000001,
+      "savings_pct": -1.34656129320619,
+      "interruptions": 13
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|20",
+   "window": "winter",
+   "slack": 5,
+   "i": 20,
+   "jobs_seed": 7359033744986220239,
+   "offset_slot": 2160,
+   "start_utc": "2026-01-15T00:00Z",
+   "horizon": 486,
+   "capacity": 5862,
+   "realised_contention": 0.8998635278062095,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 27691.108500000002
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 21046.061,
+      "savings_pct": 23.99704403310543,
+      "status": "OPTIMAL",
+      "det_time": 0.28237121689998124,
+      "wall_s": 4.666588100008084
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 21046.061,
+      "savings_pct": 23.99704403310543
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 21046.061,
+      "savings_pct": 23.99704403310543
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 20533.3275,
+      "savings_pct": 25.84866185476108,
+      "interruptions": 17
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 21115.654,
+      "savings_pct": 23.745725094392675,
+      "status": "OPTIMAL",
+      "det_time": 0.28246381939997456,
+      "wall_s": 5.568597499994212
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 21115.654,
+      "savings_pct": 23.745725094392675
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 21115.654,
+      "savings_pct": 23.745725094392675
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 20752.553499999998,
+      "savings_pct": 25.056978127112544,
+      "interruptions": 34
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 21481.195,
+      "savings_pct": 22.425658763353592,
+      "status": "OPTIMAL",
+      "det_time": 0.28248060539997455,
+      "wall_s": 9.209347199997865
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 21481.195,
+      "savings_pct": 22.425658763353592
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 21481.195,
+      "savings_pct": 22.425658763353592
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 21398.103,
+      "savings_pct": 22.725726201968413,
+      "interruptions": 8
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|21",
+   "window": "winter",
+   "slack": 5,
+   "i": 21,
+   "jobs_seed": 2493650956211651978,
+   "offset_slot": 3840,
+   "start_utc": "2026-02-19T00:00Z",
+   "horizon": 296,
+   "capacity": 6445,
+   "realised_contention": 0.899922420480993,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 33675.9335
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 18735.0665,
+      "savings_pct": 44.36660085458358,
+      "status": "OPTIMAL",
+      "det_time": 0.2553245927289403,
+      "wall_s": 5.23096760000044
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 18735.0665,
+      "savings_pct": 44.36660085458358
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 18735.0665,
+      "savings_pct": 44.36660085458358
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 18575.15,
+      "savings_pct": 44.84146965072252,
+      "interruptions": 17
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 19272.51,
+      "savings_pct": 42.77067330590851,
+      "status": "OPTIMAL",
+      "det_time": 0.2549512375999301,
+      "wall_s": 8.09852420000243
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 19272.51,
+      "savings_pct": 42.77067330590851
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 19272.51,
+      "savings_pct": 42.77067330590851
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 19174.94,
+      "savings_pct": 43.060405437610214,
+      "interruptions": 34
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 26580.6905,
+      "savings_pct": 21.069179864011783,
+      "status": "OPTIMAL",
+      "det_time": 0.40273379818801713,
+      "wall_s": 12.07451669999864
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 26355.8285,
+      "savings_pct": 21.736903002258273
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 26652.5045,
+      "savings_pct": 20.855929650769742
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 26582.709,
+      "savings_pct": 21.06318596929169,
+      "interruptions": 26
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|22",
+   "window": "winter",
+   "slack": 5,
+   "i": 22,
+   "jobs_seed": 875050997835265090,
+   "offset_slot": 3792,
+   "start_utc": "2026-02-18T00:00Z",
+   "horizon": 371,
+   "capacity": 3139,
+   "realised_contention": 0.8999681427206117,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 25888.362
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11186.3555,
+      "savings_pct": 56.790022095642826,
+      "status": "OPTIMAL",
+      "det_time": 0.2927939997409248,
+      "wall_s": 4.939152900013141
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11223.846,
+      "savings_pct": 56.64520605822803
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 11182.76,
+      "savings_pct": 56.80391057572511
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 10379.0615,
+      "savings_pct": 59.90838856471491,
+      "interruptions": 25
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11429.6595,
+      "savings_pct": 55.85020211012191,
+      "status": "OPTIMAL",
+      "det_time": 0.2526062841294899,
+      "wall_s": 9.19806680000329
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11436.3855,
+      "savings_pct": 55.82422132385201
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 11422.0705,
+      "savings_pct": 55.87951644063074
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 10898.854,
+      "savings_pct": 57.90056551279683,
+      "interruptions": 16
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 15297.709499999999,
+      "savings_pct": 40.90893236118995,
+      "status": "OPTIMAL",
+      "det_time": 0.2696757417940329,
+      "wall_s": 7.212248499999987
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 15224.137499999999,
+      "savings_pct": 41.19312183598175
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 15224.137499999999,
+      "savings_pct": 41.19312183598175
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 13302.519,
+      "savings_pct": 48.61583363211624,
+      "interruptions": 20
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|23",
+   "window": "winter",
+   "slack": 5,
+   "i": 23,
+   "jobs_seed": 5908691818946743758,
+   "offset_slot": 2928,
+   "start_utc": "2026-01-31T00:00Z",
+   "horizon": 471,
+   "capacity": 10028,
+   "realised_contention": 0.8999800558436378,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 37697.161
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 31779.0815,
+      "savings_pct": 15.699005821685086,
+      "status": "OPTIMAL",
+      "det_time": 0.3517737330999564,
+      "wall_s": 11.199379899990163
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 31779.0815,
+      "savings_pct": 15.699005821685086
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 31779.0815,
+      "savings_pct": 15.699005821685086
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 26566.11,
+      "savings_pct": 29.52755779142095,
+      "interruptions": 13
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 32642.4755,
+      "savings_pct": 13.4086635860987,
+      "status": "OPTIMAL",
+      "det_time": 0.35213817299995626,
+      "wall_s": 9.349209599997266
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 32642.4755,
+      "savings_pct": 13.4086635860987
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 32642.4755,
+      "savings_pct": 13.4086635860987
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 27595.2365,
+      "savings_pct": 26.797573695271115,
+      "interruptions": 18
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 39640.4845,
+      "savings_pct": -5.155092448473768,
+      "status": "OPTIMAL",
+      "det_time": 0.3520033680555118,
+      "wall_s": 11.394343000007211
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 39640.4845,
+      "savings_pct": -5.155092448473768
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 39640.4845,
+      "savings_pct": -5.155092448473768
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 36676.8495,
+      "savings_pct": 2.706600372372878,
+      "interruptions": 20
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|24",
+   "window": "winter",
+   "slack": 5,
+   "i": 24,
+   "jobs_seed": 2898300224449641656,
+   "offset_slot": 3504,
+   "start_utc": "2026-02-12T00:00Z",
+   "horizon": 301,
+   "capacity": 2806,
+   "realised_contention": 0.8998574483250178,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 41669.899
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 27286.146,
+      "savings_pct": 34.51832940607799,
+      "status": "OPTIMAL",
+      "det_time": 0.150307850627646,
+      "wall_s": 7.454895799994119
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 27286.146,
+      "savings_pct": 34.51832940607799
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 27286.146,
+      "savings_pct": 34.51832940607799
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 22578.874,
+      "savings_pct": 45.81490586286278,
+      "interruptions": 15
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 27968.2785,
+      "savings_pct": 32.88133839729249,
+      "status": "OPTIMAL",
+      "det_time": 0.15098192860457782,
+      "wall_s": 4.981940900004702
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 27926.0335,
+      "savings_pct": 32.9827185326271
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 27988.4535,
+      "savings_pct": 32.83292215323104
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 22917.024,
+      "savings_pct": 45.00340881555772,
+      "interruptions": 13
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 28618.0205,
+      "savings_pct": 31.322078558433752,
+      "status": "OPTIMAL",
+      "det_time": 0.11714398469998584,
+      "wall_s": 4.8452146999916295
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 28618.0205,
+      "savings_pct": 31.322078558433752
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 28618.0205,
+      "savings_pct": 31.322078558433752
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 25942.514,
+      "savings_pct": 37.74279606485248,
+      "interruptions": 12
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|25",
+   "window": "winter",
+   "slack": 5,
+   "i": 25,
+   "jobs_seed": 7421585283725307743,
+   "offset_slot": 2016,
+   "start_utc": "2026-01-12T00:00Z",
+   "horizon": 217,
+   "capacity": 2723,
+   "realised_contention": 0.8997429305912596,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 15825.6255
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11915.171999999999,
+      "savings_pct": 24.709629960597777,
+      "status": "OPTIMAL",
+      "det_time": 0.1589025683320507,
+      "wall_s": 8.174540699998033
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12425.699499999999,
+      "savings_pct": 21.483675321395676
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 11774.561499999998,
+      "savings_pct": 25.598128806978295
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 5,
+      "carbon_g": 10229.8475,
+      "savings_pct": 35.35896890773764,
+      "interruptions": 9
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12118.768999999998,
+      "savings_pct": 23.42312788837321,
+      "status": "OPTIMAL",
+      "det_time": 0.32497018488970375,
+      "wall_s": 10.409161100003985
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12868.756,
+      "savings_pct": 18.684060860659194
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 11950.928499999998,
+      "savings_pct": 24.483689444060218
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 4,
+      "carbon_g": 10599.4515,
+      "savings_pct": 33.023490919837585,
+      "interruptions": 6
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13124.43,
+      "savings_pct": 17.068491226460527,
+      "status": "OPTIMAL",
+      "det_time": 0.09663398889998553,
+      "wall_s": 5.539668600002187
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13124.43,
+      "savings_pct": 17.068491226460527
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13124.43,
+      "savings_pct": 17.068491226460527
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 6,
+      "carbon_g": 13278.5325,
+      "savings_pct": 16.094738245891136,
+      "interruptions": 25
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|26",
+   "window": "winter",
+   "slack": 5,
+   "i": 26,
+   "jobs_seed": 7709443805370156647,
+   "offset_slot": 1968,
+   "start_utc": "2026-01-11T00:00Z",
+   "horizon": 574,
+   "capacity": 2084,
+   "realised_contention": 0.8997120921305183,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 10023.528
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 7977.0045,
+      "savings_pct": 20.41719741791513,
+      "status": "OPTIMAL",
+      "det_time": 0.5415494129532508,
+      "wall_s": 12.421215800000937
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 7999.836,
+      "savings_pct": 20.18941833653779
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 7916.901,
+      "savings_pct": 21.016821622087555
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 4,
+      "carbon_g": 7282.231,
+      "savings_pct": 27.34862415708322,
+      "interruptions": 31
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8078.3255,
+      "savings_pct": 19.406365702774515,
+      "status": "OPTIMAL",
+      "det_time": 0.4628227256342151,
+      "wall_s": 13.926640299992869
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8168.4475,
+      "savings_pct": 18.507261116046166
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 8025.8234999999995,
+      "savings_pct": 19.93015333523287
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 4,
+      "carbon_g": 7571.241,
+      "savings_pct": 24.465308023282823,
+      "interruptions": 32
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10072.182999999999,
+      "savings_pct": -0.48540793221706807,
+      "status": "OPTIMAL",
+      "det_time": 0.47797919956409296,
+      "wall_s": 9.60736859998724
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10072.941499999999,
+      "savings_pct": -0.49297512811855015
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10072.941499999999,
+      "savings_pct": -0.49297512811855015
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9510.168,
+      "savings_pct": 5.121550017119726,
+      "interruptions": 25
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|27",
+   "window": "winter",
+   "slack": 5,
+   "i": 27,
+   "jobs_seed": 7982571124533359474,
+   "offset_slot": 1248,
+   "start_utc": "2025-12-27T00:00Z",
+   "horizon": 276,
+   "capacity": 7389,
+   "realised_contention": 0.8999864663689268,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 24678.0265
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 24480.448,
+      "savings_pct": 0.8006252039643431,
+      "status": "OPTIMAL",
+      "det_time": 0.1397169997999721,
+      "wall_s": 4.86208040000929
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 24480.448,
+      "savings_pct": 0.8006252039643431
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 24480.448,
+      "savings_pct": 0.8006252039643431
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 23512.238999999998,
+      "savings_pct": 4.723989983558864,
+      "interruptions": 28
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 24600.659,
+      "savings_pct": 0.31350764616449495,
+      "status": "OPTIMAL",
+      "det_time": 0.13987874479997212,
+      "wall_s": 4.650560900001437
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 24598.425499999998,
+      "savings_pct": 0.3225582078048355
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 24598.425499999998,
+      "savings_pct": 0.3225582078048355
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 24171.162,
+      "savings_pct": 2.0539101860515454,
+      "interruptions": 34
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 39239.0925,
+      "savings_pct": -59.00417523256974,
+      "status": "OPTIMAL",
+      "det_time": 0.13986200319997213,
+      "wall_s": 5.973914299989701
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 39239.0925,
+      "savings_pct": -59.00417523256974
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 39239.0925,
+      "savings_pct": -59.00417523256974
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 35766.7625,
+      "savings_pct": -44.9336416751153,
+      "interruptions": 24
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|28",
+   "window": "winter",
+   "slack": 5,
+   "i": 28,
+   "jobs_seed": 2640483752983245543,
+   "offset_slot": 3024,
+   "start_utc": "2026-02-02T00:00Z",
+   "horizon": 201,
+   "capacity": 3056,
+   "realised_contention": 0.899869109947644,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 19445.9295
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12924.916,
+      "savings_pct": 33.53407971575748,
+      "status": "OPTIMAL",
+      "det_time": 0.08670920645030164,
+      "wall_s": 3.136001799997757
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12924.916,
+      "savings_pct": 33.53407971575748
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12924.916,
+      "savings_pct": 33.53407971575748
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11425.5025,
+      "savings_pct": 41.24476024661099,
+      "interruptions": 6
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13124.5695,
+      "savings_pct": 32.507368701506394,
+      "status": "OPTIMAL",
+      "det_time": 0.08610249649999467,
+      "wall_s": 3.763038700009929
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13124.5695,
+      "savings_pct": 32.507368701506394
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13124.5695,
+      "savings_pct": 32.507368701506394
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11793.994999999999,
+      "savings_pct": 39.34980068707952,
+      "interruptions": 6
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 20908.84,
+      "savings_pct": -7.522965153195696,
+      "status": "OPTIMAL",
+      "det_time": 0.08652362456681169,
+      "wall_s": 4.645286300001317
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 20908.568,
+      "savings_pct": -7.52156640288139
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 20908.568,
+      "savings_pct": -7.52156640288139
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 20899.1215,
+      "savings_pct": -7.472988113013589,
+      "interruptions": 7
+     }
+    }
+   }
+  },
+  {
+   "key": "winter|5|29",
+   "window": "winter",
+   "slack": 5,
+   "i": 29,
+   "jobs_seed": 1648127447380141015,
+   "offset_slot": 1920,
+   "start_utc": "2026-01-10T00:00Z",
+   "horizon": 196,
+   "capacity": 8000,
+   "realised_contention": 0.9,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 40809.678499999995
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 30703.358,
+      "savings_pct": 24.76451878933571,
+      "status": "OPTIMAL",
+      "det_time": 0.060663182239578686,
+      "wall_s": 2.966439800002263
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 30703.358,
+      "savings_pct": 24.76451878933571
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 29904.588,
+      "savings_pct": 26.721824088861656
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 29702.2715,
+      "savings_pct": 27.217580261015772,
+      "interruptions": 4
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 30785.643,
+      "savings_pct": 24.562887698318907,
+      "status": "OPTIMAL",
+      "det_time": 0.04453235130000057,
+      "wall_s": 2.828292300007888
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 30785.643,
+      "savings_pct": 24.562887698318907
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 29986.873,
+      "savings_pct": 26.520192997844855
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 29803.880999999998,
+      "savings_pct": 26.96859643233896,
+      "interruptions": 8
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 32768.945999999996,
+      "savings_pct": 19.703003786221938,
+      "status": "OPTIMAL",
+      "det_time": 0.06343120430330751,
+      "wall_s": 4.0956211000011535
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 32758.695499999998,
+      "savings_pct": 19.728121602330187
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 33558.2275,
+      "savings_pct": 17.768949098680096
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 34656.555,
+      "savings_pct": 15.077608366848553,
+      "interruptions": 15
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|0",
+   "window": "summer",
+   "slack": 5,
+   "i": 0,
+   "jobs_seed": 2388245995006864849,
+   "offset_slot": 1632,
+   "start_utc": "2026-07-05T00:00Z",
+   "horizon": 607,
+   "capacity": 13000,
+   "realised_contention": 0.9,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 26153.72
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 15135.6865,
+      "savings_pct": 42.12797835260147,
+      "status": "OPTIMAL",
+      "det_time": 0.0009570539999999999,
+      "wall_s": 3.075387100005173
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 15135.6865,
+      "savings_pct": 42.12797835260147
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 15135.6865,
+      "savings_pct": 42.12797835260147
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13952.43,
+      "savings_pct": 46.65221620480758,
+      "interruptions": 27
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 15448.2135,
+      "savings_pct": 40.933016412196814,
+      "status": "OPTIMAL",
+      "det_time": 0.0008810140000000001,
+      "wall_s": 3.5888635000010254
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 15433.0715,
+      "savings_pct": 40.990912573813596
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 15433.0715,
+      "savings_pct": 40.990912573813596
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 14671.093,
+      "savings_pct": 43.904373832862014,
+      "interruptions": 30
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 26085.7675,
+      "savings_pct": 0.259819635600593,
+      "status": "OPTIMAL",
+      "det_time": 0.0008268220000000001,
+      "wall_s": 3.4022274000017205
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 26085.7675,
+      "savings_pct": 0.259819635600593
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 26085.7675,
+      "savings_pct": 0.259819635600593
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 25890.0675,
+      "savings_pct": 1.008087950777175,
+      "interruptions": 27
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|1",
+   "window": "summer",
+   "slack": 5,
+   "i": 1,
+   "jobs_seed": 5985903920141939183,
+   "offset_slot": 2160,
+   "start_utc": "2026-07-16T00:00Z",
+   "horizon": 155,
+   "capacity": 5617,
+   "realised_contention": 0.899946590706783,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 17901.058
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11223.9735,
+      "savings_pct": 37.299943388820935,
+      "status": "OPTIMAL",
+      "det_time": 0.06373052401629654,
+      "wall_s": 3.896409399996628
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11488.2285,
+      "savings_pct": 35.823745724973364
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 11193.2865,
+      "savings_pct": 37.47136901070317
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 11143.711,
+      "savings_pct": 37.74831074230362,
+      "interruptions": 4
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11390.1965,
+      "savings_pct": 36.371378161000315,
+      "status": "OPTIMAL",
+      "det_time": 0.05148559035552522,
+      "wall_s": 4.041970299993409
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11532.076,
+      "savings_pct": 35.578802102088055
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 11407.8495,
+      "savings_pct": 36.27276387797861
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 11291.1605,
+      "savings_pct": 36.92461920407163,
+      "interruptions": 12
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11499.769,
+      "savings_pct": 35.759277468404385,
+      "status": "OPTIMAL",
+      "det_time": 0.041306109127669716,
+      "wall_s": 3.063806999998633
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11564.8385,
+      "savings_pct": 35.39578219343237
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 11373.2105,
+      "savings_pct": 36.46626640727046
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 4,
+      "carbon_g": 11664.2725,
+      "savings_pct": 34.84031781808651,
+      "interruptions": 13
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|2",
+   "window": "summer",
+   "slack": 5,
+   "i": 2,
+   "jobs_seed": 2580645570475950703,
+   "offset_slot": 3648,
+   "start_utc": "2026-08-16T00:00Z",
+   "horizon": 247,
+   "capacity": 2428,
+   "realised_contention": 0.8999176276771005,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 12166.599
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10666.6865,
+      "savings_pct": 12.328116509798674,
+      "status": "OPTIMAL",
+      "det_time": 0.17429663394019634,
+      "wall_s": 7.364020600012736
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10840.3275,
+      "savings_pct": 10.900922270882772
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 10628.815499999999,
+      "savings_pct": 12.639386734123493
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 10579.9365,
+      "savings_pct": 13.041134173979108,
+      "interruptions": 5
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10915.2645,
+      "savings_pct": 10.284998297387798,
+      "status": "OPTIMAL",
+      "det_time": 0.17615625171181937,
+      "wall_s": 5.760561299990513
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11017.0735,
+      "savings_pct": 9.448207342084668
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 10778.913999999999,
+      "savings_pct": 11.405693571391655
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 10887.201,
+      "savings_pct": 10.515658484347195,
+      "interruptions": 21
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11021.9695,
+      "savings_pct": 9.407966022386379,
+      "status": "OPTIMAL",
+      "det_time": 0.20759512747960757,
+      "wall_s": 5.360881100001279
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11178.2845,
+      "savings_pct": 8.123178054935487
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 11063.109,
+      "savings_pct": 9.06983126508895
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 11003.06,
+      "savings_pct": 9.563387434730123,
+      "interruptions": 5
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|3",
+   "window": "summer",
+   "slack": 5,
+   "i": 3,
+   "jobs_seed": 2492676566084540897,
+   "offset_slot": 3792,
+   "start_utc": "2026-08-19T00:00Z",
+   "horizon": 485,
+   "capacity": 2389,
+   "realised_contention": 0.8999581414817915,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 13382.2795
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8886.674,
+      "savings_pct": 33.59371996377747,
+      "status": "OPTIMAL",
+      "det_time": 0.2550913631000075,
+      "wall_s": 8.69088219999685
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8886.674,
+      "savings_pct": 33.59371996377747
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8886.674,
+      "savings_pct": 33.59371996377747
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8513.847,
+      "savings_pct": 36.37969525296494,
+      "interruptions": 15
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9303.7755,
+      "savings_pct": 30.476900441363526,
+      "status": "OPTIMAL",
+      "det_time": 0.2550897571000076,
+      "wall_s": 5.166965800002799
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9303.7755,
+      "savings_pct": 30.476900441363526
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9303.7755,
+      "savings_pct": 30.476900441363526
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 9153.344000000001,
+      "savings_pct": 31.601010126862167,
+      "interruptions": 37
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11049.731000000002,
+      "savings_pct": 17.43012840226509,
+      "status": "OPTIMAL",
+      "det_time": 0.25488960430000623,
+      "wall_s": 5.140748699996038
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11049.731000000002,
+      "savings_pct": 17.43012840226509
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11049.731000000002,
+      "savings_pct": 17.43012840226509
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10790.121000000001,
+      "savings_pct": 19.370081905702236,
+      "interruptions": 17
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|4",
+   "window": "summer",
+   "slack": 5,
+   "i": 4,
+   "jobs_seed": 6734794254326769941,
+   "offset_slot": 720,
+   "start_utc": "2026-06-16T00:00Z",
+   "horizon": 218,
+   "capacity": 3112,
+   "realised_contention": 0.8997429305912596,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 14395.567000000001
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9289.7395,
+      "savings_pct": 35.46805415861703,
+      "status": "OPTIMAL",
+      "det_time": 0.0891837230999918,
+      "wall_s": 4.535948899996583
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9289.7395,
+      "savings_pct": 35.46805415861703
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9289.7395,
+      "savings_pct": 35.46805415861703
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8975.9745,
+      "savings_pct": 37.64764875186924,
+      "interruptions": 7
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9391.507000000001,
+      "savings_pct": 34.76111778021664,
+      "status": "OPTIMAL",
+      "det_time": 0.09560761395426468,
+      "wall_s": 5.024584799990407
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9391.507000000001,
+      "savings_pct": 34.76111778021664
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9391.507000000001,
+      "savings_pct": 34.76111778021664
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9198.603000000001,
+      "savings_pct": 36.10114141388109,
+      "interruptions": 14
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11153.474,
+      "savings_pct": 22.521467893553623,
+      "status": "OPTIMAL",
+      "det_time": 0.0891819607999918,
+      "wall_s": 3.144748200007598
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11153.474,
+      "savings_pct": 22.521467893553623
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11153.474,
+      "savings_pct": 22.521467893553623
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10702.7975,
+      "savings_pct": 25.65212957572286,
+      "interruptions": 11
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|5",
+   "window": "summer",
+   "slack": 5,
+   "i": 5,
+   "jobs_seed": 4213955507531270083,
+   "offset_slot": 3984,
+   "start_utc": "2026-08-23T00:00Z",
+   "horizon": 320,
+   "capacity": 2000,
+   "realised_contention": 0.9,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 7620.0935
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6186.8475,
+      "savings_pct": 18.808771834623816,
+      "status": "OPTIMAL",
+      "det_time": 0.16422960229995628,
+      "wall_s": 7.359914500004379
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6186.8475,
+      "savings_pct": 18.808771834623816
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6186.8475,
+      "savings_pct": 18.808771834623816
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 6039.702,
+      "savings_pct": 20.739791447440897,
+      "interruptions": 18
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6332.4490000000005,
+      "savings_pct": 16.898014440373984,
+      "status": "OPTIMAL",
+      "det_time": 0.16423388799995625,
+      "wall_s": 4.878365399999893
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6332.4490000000005,
+      "savings_pct": 16.898014440373984
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6332.4490000000005,
+      "savings_pct": 16.898014440373984
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 6878.0735,
+      "savings_pct": 9.737675790986025,
+      "interruptions": 32
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6567.535,
+      "savings_pct": 13.812934185125158,
+      "status": "OPTIMAL",
+      "det_time": 0.26096339651725065,
+      "wall_s": 6.252484900003765
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6623.3775000000005,
+      "savings_pct": 13.080101969877397
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 6902.851500000001,
+      "savings_pct": 9.41250917721678
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 4,
+      "carbon_g": 6495.582,
+      "savings_pct": 14.757187690675968,
+      "interruptions": 21
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|6",
+   "window": "summer",
+   "slack": 5,
+   "i": 6,
+   "jobs_seed": 1952396381341771011,
+   "offset_slot": 1008,
+   "start_utc": "2026-06-22T00:00Z",
+   "horizon": 258,
+   "capacity": 5000,
+   "realised_contention": 0.9,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 17066.069
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10508.551,
+      "savings_pct": 38.424302632316795,
+      "status": "OPTIMAL",
+      "det_time": 0.08556427981572653,
+      "wall_s": 4.34315320001042
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12473.7205,
+      "savings_pct": 26.90923434096042
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 10459.6415,
+      "savings_pct": 38.71089177009656
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 10405.162,
+      "savings_pct": 39.03011876958894,
+      "interruptions": 10
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10743.387999999999,
+      "savings_pct": 37.04825639694766,
+      "status": "OPTIMAL",
+      "det_time": 0.1196086492331326,
+      "wall_s": 4.813164999999572
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12626.93,
+      "savings_pct": 26.01149098834652
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 10663.456,
+      "savings_pct": 37.51662436147422
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 10686.706,
+      "savings_pct": 37.380389121829985,
+      "interruptions": 25
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12752.5165,
+      "savings_pct": 25.27560681959038,
+      "status": "OPTIMAL",
+      "det_time": 0.08198349619999856,
+      "wall_s": 2.7607829999906244
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12762.345000000001,
+      "savings_pct": 25.21801593559711
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12762.345000000001,
+      "savings_pct": 25.21801593559711
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 11780.9765,
+      "savings_pct": 30.96842336685735,
+      "interruptions": 15
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|7",
+   "window": "summer",
+   "slack": 5,
+   "i": 7,
+   "jobs_seed": 4418629996483012573,
+   "offset_slot": 96,
+   "start_utc": "2026-06-03T00:00Z",
+   "horizon": 227,
+   "capacity": 5667,
+   "realised_contention": 0.899947061937533,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 18812.724
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 17491.259000000002,
+      "savings_pct": 7.0243150327405885,
+      "status": "OPTIMAL",
+      "det_time": 0.11602600128227453,
+      "wall_s": 6.0632257999968715
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 17491.259000000002,
+      "savings_pct": 7.0243150327405885
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 17491.259000000002,
+      "savings_pct": 7.0243150327405885
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 16178.531,
+      "savings_pct": 14.002188093547737,
+      "interruptions": 17
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 17959.106,
+      "savings_pct": 4.53745029162177,
+      "status": "OPTIMAL",
+      "det_time": 0.10868595079996303,
+      "wall_s": 3.9020886000071187
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 17835.1245,
+      "savings_pct": 5.1964803183207104
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 17968.9165,
+      "savings_pct": 4.485302075340068
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 16748.769,
+      "savings_pct": 10.97105873662952,
+      "interruptions": 39
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 18796.628,
+      "savings_pct": 0.08555911413997107,
+      "status": "OPTIMAL",
+      "det_time": 0.10836284909996349,
+      "wall_s": 3.5427176999946823
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 18796.628,
+      "savings_pct": 0.08555911413997107
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 18796.628,
+      "savings_pct": 0.08555911413997107
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 20315.5875,
+      "savings_pct": -7.9885480699127,
+      "interruptions": 9
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|8",
+   "window": "summer",
+   "slack": 5,
+   "i": 8,
+   "jobs_seed": 679712517504916430,
+   "offset_slot": 3696,
+   "start_utc": "2026-08-17T00:00Z",
+   "horizon": 171,
+   "capacity": 1500,
+   "realised_contention": 0.9,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 11326.488
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 7061.8975,
+      "savings_pct": 37.65148120052747,
+      "status": "OPTIMAL",
+      "det_time": 0.12134313492863703,
+      "wall_s": 5.4618524000106845
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8137.78,
+      "savings_pct": 28.152663032000742
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 9,
+      "carbon_g": 6972.2295,
+      "savings_pct": 38.44314760232827
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 9,
+      "carbon_g": 6940.4155,
+      "savings_pct": 38.724029019410075,
+      "interruptions": 10
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 7104.5505,
+      "savings_pct": 37.27490374774599,
+      "status": "OPTIMAL",
+      "det_time": 0.12549545797717965,
+      "wall_s": 4.658607799996389
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8178.5725,
+      "savings_pct": 27.792511677052932
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 9,
+      "carbon_g": 7013.022,
+      "savings_pct": 38.08299624738047
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 9,
+      "carbon_g": 7166.3285,
+      "savings_pct": 36.72947430836461,
+      "interruptions": 19
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 7997.477,
+      "savings_pct": 29.391378863421743,
+      "status": "OPTIMAL",
+      "det_time": 0.07582689889998526,
+      "wall_s": 2.6198258999938844
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 7977.2325,
+      "savings_pct": 29.570114761080397
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 7977.2325,
+      "savings_pct": 29.570114761080397
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 8370.318,
+      "savings_pct": 26.09961710991086,
+      "interruptions": 8
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|9",
+   "window": "summer",
+   "slack": 5,
+   "i": 9,
+   "jobs_seed": 7016373765095127518,
+   "offset_slot": 2352,
+   "start_utc": "2026-07-20T00:00Z",
+   "horizon": 214,
+   "capacity": 1645,
+   "realised_contention": 0.8996960486322189,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 4517.2205
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 3710.3050000000003,
+      "savings_pct": 17.863097451187073,
+      "status": "OPTIMAL",
+      "det_time": 0.0488807270005657,
+      "wall_s": 1.6476182000042172
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 3719.174,
+      "savings_pct": 17.666759902466577
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 3708.129,
+      "savings_pct": 17.91126866620747
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 3642.4145,
+      "savings_pct": 19.366023863568323,
+      "interruptions": 10
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 3722.5440000000003,
+      "savings_pct": 17.592156504204297,
+      "status": "OPTIMAL",
+      "det_time": 0.04425747870543359,
+      "wall_s": 2.4665565000032075
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 3771.2295,
+      "savings_pct": 16.514380911890406
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 3719.0725,
+      "savings_pct": 17.669006859417202
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 3669.4255,
+      "savings_pct": 18.76806766461811,
+      "interruptions": 19
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 4091.237,
+      "savings_pct": 9.430212671708194,
+      "status": "OPTIMAL",
+      "det_time": 0.05277048703161624,
+      "wall_s": 2.2263778999913484
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 4283.3535,
+      "savings_pct": 5.1772323268257585
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 4053.667,
+      "savings_pct": 10.261918806044566
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 3810.0825,
+      "savings_pct": 15.654272356197808,
+      "interruptions": 7
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|10",
+   "window": "summer",
+   "slack": 5,
+   "i": 10,
+   "jobs_seed": 8204654532695795896,
+   "offset_slot": 1824,
+   "start_utc": "2026-07-09T00:00Z",
+   "horizon": 256,
+   "capacity": 5612,
+   "realised_contention": 0.8998574483250178,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 35546.454
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 25502.6485,
+      "savings_pct": 28.255435830533195,
+      "status": "OPTIMAL",
+      "det_time": 0.11481544943204283,
+      "wall_s": 3.279776399998809
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 26130.984,
+      "savings_pct": 26.48778975253058
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 25479.1715,
+      "savings_pct": 28.321481799562896
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 24500.731,
+      "savings_pct": 31.07405031174136,
+      "interruptions": 10
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 25624.164,
+      "savings_pct": 27.913585979631044,
+      "status": "OPTIMAL",
+      "det_time": 0.08725244122446812,
+      "wall_s": 2.868117299993173
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 26195.578,
+      "savings_pct": 26.306072611349634
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 25595.910499999998,
+      "savings_pct": 27.99306929461937
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 24734.227,
+      "savings_pct": 30.417174663891934,
+      "interruptions": 13
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 26234.100000000002,
+      "savings_pct": 26.197701745439915,
+      "status": "OPTIMAL",
+      "det_time": 0.08648035577811643,
+      "wall_s": 2.761820200001239
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 26296.758,
+      "savings_pct": 26.021430998433758
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 26296.758,
+      "savings_pct": 26.021430998433758
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 25814.363,
+      "savings_pct": 27.378514323819747,
+      "interruptions": 5
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|11",
+   "window": "summer",
+   "slack": 5,
+   "i": 11,
+   "jobs_seed": 2495573675436377207,
+   "offset_slot": 1584,
+   "start_utc": "2026-07-04T00:00Z",
+   "horizon": 274,
+   "capacity": 6500,
+   "realised_contention": 0.9,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 14188.7235
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10131.151,
+      "savings_pct": 28.597163797011056,
+      "status": "OPTIMAL",
+      "det_time": 0.21822241348142002,
+      "wall_s": 5.529389199989964
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11430.4555,
+      "savings_pct": 19.43986011144695
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 10108.873,
+      "savings_pct": 28.754175807288096
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 9936.920499999998,
+      "savings_pct": 29.966071295983753,
+      "interruptions": 32
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10532.155999999999,
+      "savings_pct": 25.770940564174083,
+      "status": "OPTIMAL",
+      "det_time": 0.22264917691743907,
+      "wall_s": 6.015258799990988
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10975.5945,
+      "savings_pct": 22.645652373168033
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 10623.1725,
+      "savings_pct": 25.129469892059
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 10464.452,
+      "savings_pct": 26.248108224816708,
+      "interruptions": 35
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 15816.468499999999,
+      "savings_pct": -11.472103181093063,
+      "status": "OPTIMAL",
+      "det_time": 0.1643022556999118,
+      "wall_s": 3.0501937000080943
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 15816.468499999999,
+      "savings_pct": -11.472103181093063
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 15816.468499999999,
+      "savings_pct": -11.472103181093063
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 15882.529999999999,
+      "savings_pct": -11.937694747522558,
+      "interruptions": 25
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|12",
+   "window": "summer",
+   "slack": 5,
+   "i": 12,
+   "jobs_seed": 3145000338597627106,
+   "offset_slot": 1872,
+   "start_utc": "2026-07-10T00:00Z",
+   "horizon": 386,
+   "capacity": 7273,
+   "realised_contention": 0.8999037536092397,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 31814.542999999998
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 22142.094999999998,
+      "savings_pct": 30.40259921382495,
+      "status": "OPTIMAL",
+      "det_time": 0.2532422769454089,
+      "wall_s": 4.6531359999935376
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 22937.892999999996,
+      "savings_pct": 27.901233721949115
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 4,
+      "carbon_g": 21843.518999999997,
+      "savings_pct": 31.341088256398976
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 4,
+      "carbon_g": 21588.1275,
+      "savings_pct": 32.14383906127459,
+      "interruptions": 13
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 22169.6145,
+      "savings_pct": 30.316099464323592,
+      "status": "OPTIMAL",
+      "det_time": 0.19614781937021497,
+      "wall_s": 4.553860400003032
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 22602.8085,
+      "savings_pct": 28.954476888132575
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 4,
+      "carbon_g": 21884.3645,
+      "savings_pct": 31.212702002351563
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 4,
+      "carbon_g": 21689.922,
+      "savings_pct": 31.82387689805885,
+      "interruptions": 16
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 24689.7355,
+      "savings_pct": 22.39481327768876,
+      "status": "OPTIMAL",
+      "det_time": 0.23416634510281498,
+      "wall_s": 3.2200468000082765
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 25308.1495,
+      "savings_pct": 20.451004120976997
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 4,
+      "carbon_g": 24280.6075,
+      "savings_pct": 23.68079120294137
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 4,
+      "carbon_g": 23170.372499999998,
+      "savings_pct": 27.17050029604386,
+      "interruptions": 18
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|13",
+   "window": "summer",
+   "slack": 5,
+   "i": 13,
+   "jobs_seed": 3711051100634708328,
+   "offset_slot": 864,
+   "start_utc": "2026-06-19T00:00Z",
+   "horizon": 295,
+   "capacity": 4967,
+   "realised_contention": 0.8999396013690356,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 18961.539
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 15853.383,
+      "savings_pct": 16.3918973032727,
+      "status": "OPTIMAL",
+      "det_time": 0.14572980646625394,
+      "wall_s": 3.5070904000021983
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 15853.383,
+      "savings_pct": 16.3918973032727
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 15853.383,
+      "savings_pct": 16.3918973032727
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13694.967499999999,
+      "savings_pct": 27.775021320790476,
+      "interruptions": 33
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 16032.494499999999,
+      "savings_pct": 15.447293070462276,
+      "status": "OPTIMAL",
+      "det_time": 0.14523290039996,
+      "wall_s": 4.056342600000789
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 16032.494499999999,
+      "savings_pct": 15.447293070462276
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 16032.494499999999,
+      "savings_pct": 15.447293070462276
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 14256.610499999999,
+      "savings_pct": 24.81300964019852,
+      "interruptions": 32
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 16736.4505,
+      "savings_pct": 11.734746319905792,
+      "status": "OPTIMAL",
+      "det_time": 0.14426620119997022,
+      "wall_s": 2.7849243999953615
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 16736.4505,
+      "savings_pct": 11.734746319905792
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 16736.4505,
+      "savings_pct": 11.734746319905792
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 15161.556999999999,
+      "savings_pct": 20.040472453211745,
+      "interruptions": 10
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|14",
+   "window": "summer",
+   "slack": 5,
+   "i": 14,
+   "jobs_seed": 5445236374146933300,
+   "offset_slot": 2160,
+   "start_utc": "2026-07-16T00:00Z",
+   "horizon": 384,
+   "capacity": 2389,
+   "realised_contention": 0.8999581414817915,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 47391.126000000004
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 23477.207,
+      "savings_pct": 50.46075292661332,
+      "status": "OPTIMAL",
+      "det_time": 0.4018604479509719,
+      "wall_s": 8.376797299992177
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 23477.207,
+      "savings_pct": 50.46075292661332
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 23477.207,
+      "savings_pct": 50.46075292661332
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 21680.445,
+      "savings_pct": 54.25209985515011,
+      "interruptions": 14
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 23654.2795,
+      "savings_pct": 50.08711230030703,
+      "status": "OPTIMAL",
+      "det_time": 0.4010876539070266,
+      "wall_s": 6.169365499998094
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 23654.2795,
+      "savings_pct": 50.08711230030703
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 23654.2795,
+      "savings_pct": 50.08711230030703
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 22093.364,
+      "savings_pct": 53.3807996037064,
+      "interruptions": 19
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 29006.2905,
+      "savings_pct": 38.79383558010418,
+      "status": "OPTIMAL",
+      "det_time": 0.3712363930529571,
+      "wall_s": 6.036407600011444
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 29006.2905,
+      "savings_pct": 38.79383558010418
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 29006.2905,
+      "savings_pct": 38.79383558010418
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 25529.231,
+      "savings_pct": 46.13077773252318,
+      "interruptions": 22
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|15",
+   "window": "summer",
+   "slack": 5,
+   "i": 15,
+   "jobs_seed": 5218133085467375256,
+   "offset_slot": 2688,
+   "start_utc": "2026-07-27T00:00Z",
+   "horizon": 230,
+   "capacity": 1695,
+   "realised_contention": 0.8997050147492626,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 3631.9285
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 2529.857,
+      "savings_pct": 30.343975659212454,
+      "status": "OPTIMAL",
+      "det_time": 0.1734612536797509,
+      "wall_s": 3.878463399989414
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 2541.354,
+      "savings_pct": 30.02742207067127
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 2529.362,
+      "savings_pct": 30.3576047821426
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 2495.214,
+      "savings_pct": 31.297821529250918,
+      "interruptions": 9
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 2593.4785,
+      "savings_pct": 28.592247892545235,
+      "status": "OPTIMAL",
+      "det_time": 0.2471930999502609,
+      "wall_s": 5.307142200006638
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 2593.265,
+      "savings_pct": 28.598126312233298
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 2593.9055,
+      "savings_pct": 28.580491053169137
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 2575.2305,
+      "savings_pct": 29.094680690988266,
+      "interruptions": 18
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 3184.105,
+      "savings_pct": 12.330184914157863,
+      "status": "OPTIMAL",
+      "det_time": 0.17322690731923862,
+      "wall_s": 3.2200756999955047
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 3424.005,
+      "savings_pct": 5.724878669830638
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 3153.092,
+      "savings_pct": 13.184083882708592
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 3070.373,
+      "savings_pct": 15.4616342254535,
+      "interruptions": 19
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|16",
+   "window": "summer",
+   "slack": 5,
+   "i": 16,
+   "jobs_seed": 9115686378768042767,
+   "offset_slot": 672,
+   "start_utc": "2026-06-15T00:00Z",
+   "horizon": 229,
+   "capacity": 1750,
+   "realised_contention": 0.9,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 8241.344
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 7774.295499999999,
+      "savings_pct": 5.667139971344478,
+      "status": "OPTIMAL",
+      "det_time": 0.14571773098579144,
+      "wall_s": 3.8994633999973303
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 7774.295499999999,
+      "savings_pct": 5.667139971344478
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 7774.295499999999,
+      "savings_pct": 5.667139971344478
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 7630.3279999999995,
+      "savings_pct": 7.414033439206029,
+      "interruptions": 16
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 7827.1005,
+      "savings_pct": 5.026407100589414,
+      "status": "OPTIMAL",
+      "det_time": 0.11946517033845641,
+      "wall_s": 4.239645099994959
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 7826.6755,
+      "savings_pct": 5.031564026450042
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 7826.6755,
+      "savings_pct": 5.031564026450042
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 7755.7405,
+      "savings_pct": 5.892285287448253,
+      "interruptions": 22
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8052.737999999999,
+      "savings_pct": 2.288534491461584,
+      "status": "OPTIMAL",
+      "det_time": 0.16408317430198174,
+      "wall_s": 3.546492399997078
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8468.8915,
+      "savings_pct": -2.7610484406426985
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 4,
+      "carbon_g": 8040.251499999999,
+      "savings_pct": 2.4400449732470793
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 4,
+      "carbon_g": 8000.9655,
+      "savings_pct": 2.916739065861089,
+      "interruptions": 13
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|17",
+   "window": "summer",
+   "slack": 5,
+   "i": 17,
+   "jobs_seed": 1031633281778280061,
+   "offset_slot": 3696,
+   "start_utc": "2026-08-17T00:00Z",
+   "horizon": 282,
+   "capacity": 3195,
+   "realised_contention": 0.8998435054773083,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 19274.0865
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11578.0745,
+      "savings_pct": 39.92932168276821,
+      "status": "OPTIMAL",
+      "det_time": 0.2659855943250867,
+      "wall_s": 6.303646700005629
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11578.0745,
+      "savings_pct": 39.92932168276821
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11578.0745,
+      "savings_pct": 39.92932168276821
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11425.6695,
+      "savings_pct": 40.72004657652647,
+      "interruptions": 17
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11703.653,
+      "savings_pct": 39.27778107668034,
+      "status": "OPTIMAL",
+      "det_time": 0.28295317357455757,
+      "wall_s": 4.859479199993075
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11703.653,
+      "savings_pct": 39.27778107668034
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11703.653,
+      "savings_pct": 39.27778107668034
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11763.326500000001,
+      "savings_pct": 38.968176260908656,
+      "interruptions": 26
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12854.552,
+      "savings_pct": 33.30655644821352,
+      "status": "OPTIMAL",
+      "det_time": 0.26916775416450467,
+      "wall_s": 5.668363300006604
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12955.807,
+      "savings_pct": 32.78121378151956
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 12864.372,
+      "savings_pct": 33.255607211267844
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 12743.0835,
+      "savings_pct": 33.88488995315031,
+      "interruptions": 15
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|18",
+   "window": "summer",
+   "slack": 5,
+   "i": 18,
+   "jobs_seed": 5767523791677728721,
+   "offset_slot": 3792,
+   "start_utc": "2026-08-19T00:00Z",
+   "horizon": 287,
+   "capacity": 6467,
+   "realised_contention": 0.8999536106386269,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 19379.907499999998
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13166.779499999999,
+      "savings_pct": 32.059637023551325,
+      "status": "OPTIMAL",
+      "det_time": 0.14306159029997673,
+      "wall_s": 4.217341299998225
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13166.779499999999,
+      "savings_pct": 32.059637023551325
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13166.779499999999,
+      "savings_pct": 32.059637023551325
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13073.7685,
+      "savings_pct": 32.53957223480039,
+      "interruptions": 13
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13443.108,
+      "savings_pct": 30.633786564770745,
+      "status": "OPTIMAL",
+      "det_time": 0.1435494560962003,
+      "wall_s": 3.034089299995685
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13443.108,
+      "savings_pct": 30.633786564770745
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13443.108,
+      "savings_pct": 30.633786564770745
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13669.556999999999,
+      "savings_pct": 29.46531349543335,
+      "interruptions": 34
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 16476.891,
+      "savings_pct": 14.979516801099274,
+      "status": "OPTIMAL",
+      "det_time": 0.14305557459997192,
+      "wall_s": 2.6954727999982424
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 16476.891,
+      "savings_pct": 14.979516801099274
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 16476.891,
+      "savings_pct": 14.979516801099274
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 16304.9085,
+      "savings_pct": 15.866943637372874,
+      "interruptions": 15
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|19",
+   "window": "summer",
+   "slack": 5,
+   "i": 19,
+   "jobs_seed": 5287489086535535772,
+   "offset_slot": 336,
+   "start_utc": "2026-06-08T00:00Z",
+   "horizon": 317,
+   "capacity": 2000,
+   "realised_contention": 0.9,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 15306.009499999998
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10718.747,
+      "savings_pct": 29.97033616110064,
+      "status": "OPTIMAL",
+      "det_time": 0.13238312889998569,
+      "wall_s": 2.4381093000120018
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10718.747,
+      "savings_pct": 29.97033616110064
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10718.747,
+      "savings_pct": 29.97033616110064
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9136.703,
+      "savings_pct": 40.30643323460632,
+      "interruptions": 13
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10795.1215,
+      "savings_pct": 29.471352412266565,
+      "status": "OPTIMAL",
+      "det_time": 0.1323787811999857,
+      "wall_s": 2.538748900013161
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10795.1215,
+      "savings_pct": 29.471352412266565
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10795.1215,
+      "savings_pct": 29.471352412266565
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9348.0005,
+      "savings_pct": 38.92594604753119,
+      "interruptions": 18
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12605.0565,
+      "savings_pct": 17.646356485013275,
+      "status": "OPTIMAL",
+      "det_time": 0.13307402756637896,
+      "wall_s": 2.7946033000043826
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12605.5765,
+      "savings_pct": 17.64295912660971
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12605.5765,
+      "savings_pct": 17.64295912660971
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 14909.309,
+      "savings_pct": 2.591795725724586,
+      "interruptions": 27
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|20",
+   "window": "summer",
+   "slack": 5,
+   "i": 20,
+   "jobs_seed": 7467211615659131077,
+   "offset_slot": 1776,
+   "start_utc": "2026-07-08T00:00Z",
+   "horizon": 376,
+   "capacity": 2573,
+   "realised_contention": 0.8997279440342013,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 27835.1
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13467.055,
+      "savings_pct": 51.61844218271175,
+      "status": "OPTIMAL",
+      "det_time": 0.20028858422565335,
+      "wall_s": 3.1848019000026397
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13467.055,
+      "savings_pct": 51.61844218271175
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13467.055,
+      "savings_pct": 51.61844218271175
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12116.243999999999,
+      "savings_pct": 56.471347327654655,
+      "interruptions": 18
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13522.9285,
+      "savings_pct": 51.41771180990907,
+      "status": "OPTIMAL",
+      "det_time": 0.19981143871669008,
+      "wall_s": 3.5729525000060676
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13522.9285,
+      "savings_pct": 51.41771180990907
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13522.9285,
+      "savings_pct": 51.41771180990907
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 12231.43,
+      "savings_pct": 56.05753167763004,
+      "interruptions": 16
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 14244.835,
+      "savings_pct": 48.82420038009563,
+      "status": "OPTIMAL",
+      "det_time": 0.19914998181669055,
+      "wall_s": 3.2720306999981403
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 14244.835,
+      "savings_pct": 48.82420038009563
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 14244.835,
+      "savings_pct": 48.82420038009563
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 14352.172999999999,
+      "savings_pct": 48.43857934765817,
+      "interruptions": 11
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|21",
+   "window": "summer",
+   "slack": 5,
+   "i": 21,
+   "jobs_seed": 8441674985866264038,
+   "offset_slot": 336,
+   "start_utc": "2026-06-08T00:00Z",
+   "horizon": 164,
+   "capacity": 11362,
+   "realised_contention": 0.89992958986094,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 13427.092
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10005.5415,
+      "savings_pct": 25.482438788681876,
+      "status": "OPTIMAL",
+      "det_time": 0.033822869823013656,
+      "wall_s": 0.827495400008047
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10005.5415,
+      "savings_pct": 25.482438788681876
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 9897.6165,
+      "savings_pct": 26.286224150396826
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 9857.3915,
+      "savings_pct": 26.585805027626243,
+      "interruptions": 13
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10041.241,
+      "savings_pct": 25.21656215657121,
+      "status": "OPTIMAL",
+      "det_time": 0.050703590633860596,
+      "wall_s": 1.1512416999903508
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 10041.241,
+      "savings_pct": 25.21656215657121
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 9933.316,
+      "savings_pct": 26.02034751828616
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 9943.222,
+      "savings_pct": 25.9465713052387,
+      "interruptions": 18
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11356.675000000001,
+      "savings_pct": 15.41969772754964,
+      "status": "OPTIMAL",
+      "det_time": 0.03345123499999944,
+      "wall_s": 1.001346499993815
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11366.805,
+      "savings_pct": 15.344253245602252
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11366.805,
+      "savings_pct": 15.344253245602252
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 11538.7765,
+      "savings_pct": 14.06347331201723,
+      "interruptions": 16
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|22",
+   "window": "summer",
+   "slack": 5,
+   "i": 22,
+   "jobs_seed": 6393349034162396072,
+   "offset_slot": 1776,
+   "start_utc": "2026-07-08T00:00Z",
+   "horizon": 304,
+   "capacity": 4612,
+   "realised_contention": 0.8998265394622723,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 47153.8485
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 26735.9885,
+      "savings_pct": 43.30051660576549,
+      "status": "OPTIMAL",
+      "det_time": 0.23474365897066948,
+      "wall_s": 3.8814433999941684
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 26735.9885,
+      "savings_pct": 43.30051660576549
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 26735.9885,
+      "savings_pct": 43.30051660576549
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 25046.3545,
+      "savings_pct": 46.883753295343425,
+      "interruptions": 12
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 26996.4225,
+      "savings_pct": 42.74820961856379,
+      "status": "OPTIMAL",
+      "det_time": 0.16744058559999223,
+      "wall_s": 3.8755261000042083
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 26996.4225,
+      "savings_pct": 42.74820961856379
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 26996.4225,
+      "savings_pct": 42.74820961856379
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 25233.0625,
+      "savings_pct": 46.487798339514114,
+      "interruptions": 8
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 33653.47,
+      "savings_pct": 28.630491316101164,
+      "status": "OPTIMAL",
+      "det_time": 0.17071335876076393,
+      "wall_s": 2.715228599990951
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 33653.47,
+      "savings_pct": 28.630491316101164
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 33653.47,
+      "savings_pct": 28.630491316101164
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 28746.4225,
+      "savings_pct": 39.036953685763315,
+      "interruptions": 13
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|23",
+   "window": "summer",
+   "slack": 5,
+   "i": 23,
+   "jobs_seed": 1452608645046139397,
+   "offset_slot": 2304,
+   "start_utc": "2026-07-19T00:00Z",
+   "horizon": 230,
+   "capacity": 6650,
+   "realised_contention": 0.9,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 22395.1785
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 22019.429500000002,
+      "savings_pct": 1.6778120344073155,
+      "status": "OPTIMAL",
+      "det_time": 0.008466805000000003,
+      "wall_s": 1.0677088999946136
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 22019.429500000002,
+      "savings_pct": 1.6778120344073155
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 22019.429500000002,
+      "savings_pct": 1.6778120344073155
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 20346.170000000002,
+      "savings_pct": 9.149328727163303,
+      "interruptions": 15
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 22048.956000000002,
+      "savings_pct": 1.545968923623448,
+      "status": "OPTIMAL",
+      "det_time": 0.008499670000000004,
+      "wall_s": 1.1722758000105387
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 22048.956000000002,
+      "savings_pct": 1.545968923623448
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 22048.956000000002,
+      "savings_pct": 1.545968923623448
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 20572.905,
+      "savings_pct": 8.136900985183052,
+      "interruptions": 41
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 26276.476,
+      "savings_pct": -17.330951392059664,
+      "status": "OPTIMAL",
+      "det_time": 0.008514305000000003,
+      "wall_s": 1.072620499995537
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 26276.476,
+      "savings_pct": -17.330951392059664
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 26276.476,
+      "savings_pct": -17.330951392059664
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 21734.025,
+      "savings_pct": 2.9522135757926655,
+      "interruptions": 27
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|24",
+   "window": "summer",
+   "slack": 5,
+   "i": 24,
+   "jobs_seed": 7412049168209701036,
+   "offset_slot": 3264,
+   "start_utc": "2026-08-08T00:00Z",
+   "horizon": 316,
+   "capacity": 6678,
+   "realised_contention": 0.8999700509134472,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 30559.759
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 21128.5225,
+      "savings_pct": 30.861619360283566,
+      "status": "OPTIMAL",
+      "det_time": 0.3030403895276763,
+      "wall_s": 5.033117600003607
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 22853.0155,
+      "savings_pct": 25.218600382287036
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 7,
+      "carbon_g": 20971.436999999998,
+      "savings_pct": 31.375646646951637
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 7,
+      "carbon_g": 18430.3725,
+      "savings_pct": 39.69071385674212,
+      "interruptions": 26
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 21716.139,
+      "savings_pct": 28.938775335237427,
+      "status": "OPTIMAL",
+      "det_time": 0.29993502168950104,
+      "wall_s": 4.605684000009205
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 22273.92,
+      "savings_pct": 27.113561334040625
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 7,
+      "carbon_g": 21583.734,
+      "savings_pct": 29.37204118658134
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 7,
+      "carbon_g": 19237.985,
+      "savings_pct": 37.047981955616855,
+      "interruptions": 26
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 30440.553,
+      "savings_pct": 0.3900750657097732,
+      "status": "OPTIMAL",
+      "det_time": 0.2847032483902579,
+      "wall_s": 3.689070399996126
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 30440.553,
+      "savings_pct": 0.3900750657097732
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 30440.553,
+      "savings_pct": 0.3900750657097732
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 7,
+      "carbon_g": 20775.6335,
+      "savings_pct": 32.016369958938476,
+      "interruptions": 18
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|25",
+   "window": "summer",
+   "slack": 5,
+   "i": 25,
+   "jobs_seed": 9192011633565747250,
+   "offset_slot": 1392,
+   "start_utc": "2026-06-30T00:00Z",
+   "horizon": 215,
+   "capacity": 3917,
+   "realised_contention": 0.8999234107735512,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 18279.747499999998
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13547.9195,
+      "savings_pct": 25.88563107887567,
+      "status": "OPTIMAL",
+      "det_time": 0.06877651999999923,
+      "wall_s": 1.5989239000045927
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13547.9195,
+      "savings_pct": 25.88563107887567
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13547.9195,
+      "savings_pct": 25.88563107887567
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13382.328,
+      "savings_pct": 26.791505189007665,
+      "interruptions": 13
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13629.491,
+      "savings_pct": 25.43939132638456,
+      "status": "OPTIMAL",
+      "det_time": 0.06877404799999924,
+      "wall_s": 1.9711894999927608
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13629.491,
+      "savings_pct": 25.43939132638456
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13629.491,
+      "savings_pct": 25.43939132638456
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 13779.4265,
+      "savings_pct": 24.619163913505908,
+      "interruptions": 20
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 17157.3185,
+      "savings_pct": 6.140287222238691,
+      "status": "OPTIMAL",
+      "det_time": 0.06882415879999924,
+      "wall_s": 1.9891381999914302
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 17157.3185,
+      "savings_pct": 6.140287222238691
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 17157.3185,
+      "savings_pct": 6.140287222238691
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 17076.8435,
+      "savings_pct": 6.580528533011733,
+      "interruptions": 17
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|26",
+   "window": "summer",
+   "slack": 5,
+   "i": 26,
+   "jobs_seed": 7515818572948575436,
+   "offset_slot": 2496,
+   "start_utc": "2026-07-23T00:00Z",
+   "horizon": 149,
+   "capacity": 3178,
+   "realised_contention": 0.8999370673379484,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 7827.508
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6135.0735,
+      "savings_pct": 21.621625937654734,
+      "status": "OPTIMAL",
+      "det_time": 0.10066637389567325,
+      "wall_s": 2.737482099997578
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6332.6775,
+      "savings_pct": 19.09714432741557
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 4,
+      "carbon_g": 6049.8305,
+      "savings_pct": 22.710644307230346
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 6032.948,
+      "savings_pct": 22.926325977565266,
+      "interruptions": 7
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6225.822,
+      "savings_pct": 20.46227228384819,
+      "status": "OPTIMAL",
+      "det_time": 0.0975780283345032,
+      "wall_s": 2.5334332000056747
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6704.2005,
+      "savings_pct": 14.350767830579029
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 4,
+      "carbon_g": 6211.8835,
+      "savings_pct": 20.640343005717785
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 4,
+      "carbon_g": 6340.3075,
+      "savings_pct": 18.99966758258184,
+      "interruptions": 20
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6439.261,
+      "savings_pct": 17.735491295569414,
+      "status": "OPTIMAL",
+      "det_time": 0.05317058338432011,
+      "wall_s": 1.5004522999952314
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6310.701,
+      "savings_pct": 19.3779041809986
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 6203.761,
+      "savings_pct": 20.74411166363547
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 6279.0815,
+      "savings_pct": 19.781857776446856,
+      "interruptions": 10
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|27",
+   "window": "summer",
+   "slack": 5,
+   "i": 27,
+   "jobs_seed": 7773955572895858422,
+   "offset_slot": 2496,
+   "start_utc": "2026-07-23T00:00Z",
+   "horizon": 607,
+   "capacity": 4145,
+   "realised_contention": 0.8998793727382388,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 12079.1695
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 7918.258,
+      "savings_pct": 34.4469998537565,
+      "status": "OPTIMAL",
+      "det_time": 0.4746378377000293,
+      "wall_s": 5.603425499997684
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 7918.258,
+      "savings_pct": 34.4469998537565
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 7918.258,
+      "savings_pct": 34.4469998537565
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 7186.875,
+      "savings_pct": 40.50191116202153,
+      "interruptions": 15
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8129.8745,
+      "savings_pct": 32.69508719121791,
+      "status": "OPTIMAL",
+      "det_time": 0.4924457540666402,
+      "wall_s": 4.970840499998303
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 8349.1355,
+      "savings_pct": 30.879887892954887
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 8288.1935,
+      "savings_pct": 31.38440933377084
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 3,
+      "carbon_g": 7510.621,
+      "savings_pct": 37.821710341923755,
+      "interruptions": 35
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9382.8245,
+      "savings_pct": 22.322271411126398,
+      "status": "OPTIMAL",
+      "det_time": 0.4754653091000287,
+      "wall_s": 2.616550599996117
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 9423.4995,
+      "savings_pct": 21.985534684317496
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 9375.5295,
+      "savings_pct": 22.38266463600829
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 8733.86,
+      "savings_pct": 27.694863458948895,
+      "interruptions": 24
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|28",
+   "window": "summer",
+   "slack": 5,
+   "i": 28,
+   "jobs_seed": 4810759433176001005,
+   "offset_slot": 2112,
+   "start_utc": "2026-07-15T00:00Z",
+   "horizon": 156,
+   "capacity": 1806,
+   "realised_contention": 0.8997785160575859,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 8100.741
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6373.749000000001,
+      "savings_pct": 21.318938600802063,
+      "status": "OPTIMAL",
+      "det_time": 0.07379497290768455,
+      "wall_s": 2.5105437000020174
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6493.655500000001,
+      "savings_pct": 19.838746850442437
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 6,
+      "carbon_g": 6282.780500000001,
+      "savings_pct": 22.441903771519165
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 5,
+      "carbon_g": 5887.3015,
+      "savings_pct": 27.32391394811907,
+      "interruptions": 19
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6407.207,
+      "savings_pct": 20.905914656449326,
+      "status": "OPTIMAL",
+      "det_time": 0.07035937318835585,
+      "wall_s": 1.567127200003597
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6627.6385,
+      "savings_pct": 18.184787046024557
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 2,
+      "carbon_g": 6393.296,
+      "savings_pct": 21.077639687529818
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 5,
+      "carbon_g": 5957.868,
+      "savings_pct": 26.452802280680242,
+      "interruptions": 15
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6401.2475,
+      "savings_pct": 20.97948200047378,
+      "status": "OPTIMAL",
+      "det_time": 0.06544779935664773,
+      "wall_s": 1.6457228000072064
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6569.779,
+      "savings_pct": 18.899036520239314
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 6382.686500000001,
+      "savings_pct": 21.208609187727383
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 4,
+      "carbon_g": 5935.1265,
+      "savings_pct": 26.73353585801595,
+      "interruptions": 12
+     }
+    }
+   }
+  },
+  {
+   "key": "summer|5|29",
+   "window": "summer",
+   "slack": 5,
+   "i": 29,
+   "jobs_seed": 2595395869303095180,
+   "offset_slot": 2208,
+   "start_utc": "2026-07-17T00:00Z",
+   "horizon": 409,
+   "capacity": 2750,
+   "realised_contention": 0.9,
+   "asap": {
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 11984.364
+   },
+   "modes": {
+    "oracle": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6602.4664999999995,
+      "savings_pct": 44.90766051498436,
+      "status": "OPTIMAL",
+      "det_time": 0.23028639429996448,
+      "wall_s": 3.0835315000003902
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6602.4664999999995,
+      "savings_pct": 44.90766051498436
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6602.4664999999995,
+      "savings_pct": 44.90766051498436
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 6512.9039999999995,
+      "savings_pct": 45.65498844995028,
+      "interruptions": 13
+     }
+    },
+    "forecast": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6625.249,
+      "savings_pct": 44.71755864558186,
+      "status": "OPTIMAL",
+      "det_time": 0.3018291643699097,
+      "wall_s": 4.2594987000047695
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6622.023999999999,
+      "savings_pct": 44.744468709395015
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6622.023999999999,
+      "savings_pct": 44.744468709395015
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6570.448,
+      "savings_pct": 45.17482946946538,
+      "interruptions": 18
+     }
+    },
+    "persistence": {
+     "cpsat": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6993.6725,
+      "savings_pct": 41.64335712767069,
+      "status": "OPTIMAL",
+      "det_time": 0.23069071355494264,
+      "wall_s": 1.7463310999883106
+     },
+     "greedy": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6993.6725,
+      "savings_pct": 41.64335712767069
+     },
+     "wiesner_ni": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 0,
+      "carbon_g": 6993.6725,
+      "savings_pct": 41.64335712767069
+     },
+     "wiesner_int": {
+      "unscheduled": 0,
+      "late": 0,
+      "capacity_violations": 1,
+      "carbon_g": 7012.9915,
+      "savings_pct": 41.482155415172635,
+      "interruptions": 9
+     }
+    }
+   }
+  }
+ ]
+}

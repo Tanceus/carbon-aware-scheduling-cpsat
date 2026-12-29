@@ -6,6 +6,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "experiments")]
 
@@ -209,8 +211,8 @@ def _online_run(window: str, ahead: set) -> dict:
 def test_online_verdict_follows_the_pre_registered_rule():
     both = {(100, "high", "loose"), (250, "high", "loose")}
     cases = (
-        (both, both, "pays off online", 4),
-        (both, set(), "pays off online in part", 2),
+        (both, both, "pays off", 4),
+        (both, set(), "pays off in part", 2),
         ({(25, "med", "med")}, set(), "does not pay off", 0),
     )
     for a, b, word, met in cases:
@@ -288,3 +290,26 @@ def test_scaling_figure_is_deterministic(tmp_path):
         files[-1].write_text(json.dumps(_scaling_run(name, [2.0**i / (k + 1) for i in range(5)], 3)))
     first = plots.scaling_figure(files, tmp_path).read_bytes()
     assert plots.scaling_figure(files, tmp_path).read_bytes() == first
+
+
+# ---- committed results: the fixed wording of the README must follow from them ------------
+
+
+def test_trace_comparison_wording_matches_the_committed_results():
+    f = S.trace_comparison(S.load("trace_vs_synthetic.json"))
+    assert f["word"] == "replicates" and f["h1"] == {"met": 6, "cells": 6}
+    assert f["smaller"] > 0 == f["larger"]  # "The gaps are smaller, though"
+    for run in ("exp_b_trace", "exp_b_trace_summer"):
+        r = S.load(f"{run}.json")
+        assert len(r["instances"]) == 1350 and len(r["cells"]) == 45
+        cells = {(c["n_jobs"], c["contention"], c["slack"]): c["gap_pct"]["mean"] for c in r["cells"]}
+        for w, c in f["key"]:
+            if w == S.TRACE_WINDOW[run]:
+                g = [
+                    x["gap_pct"]
+                    for x in r["instances"]
+                    if (x["n_jobs"], x["contention"], x["slack"]) == (c["n_jobs"], "high", "loose")
+                    and x["gap_pct"] is not None
+                ]
+                assert c["trace_gap_pct"] == pytest.approx(sum(g) / len(g), abs=1e-9)
+                assert cells[c["n_jobs"], "high", "loose"] == c["trace_gap_pct"]

@@ -141,7 +141,9 @@ contention and slack cell and in both windows.
 
 ### Deviations
 
-None.
+- Execution only: the summer run of 2a was interrupted several times (memory, a restart) and continued
+  from its saved instances with 1 to 8 workers. The schedules do not depend on the number of workers;
+  the wall times of that run do and are not comparable between cells.
 
 ### Note on 2b, added 2026-12-27 after its result was known
 

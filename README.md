@@ -285,6 +285,19 @@ Gap of greedy over CP-SAT, % [bootstrap 95% CI]:
 | summer | high (1.3) | med (1) | 2.07 [0.98, 3.31] | 1.58 [0.74, 2.56] | 0.94 [0.45, 1.50] | 0.47 [0.22, 0.77] |
 | summer | high (1.3) | loose (3) | 8.17 [6.24, 10.32] | 5.73 [4.34, 7.29] | 3.60 [2.69, 4.62] | 1.71 [1.28, 2.20] |
 
+**Experiment B with jobs from a real cluster.** The same grid with durations, GPU requests and submission times from the Alibaba GPU cluster trace 2020. By the pre-registered rule the synthetic finding **replicates**: with high contention, loose slack and at least 100 jobs CP-SAT beats greedy in 6 of 6 cells after Holm's correction. The gaps are smaller, though: over all cells the trace gap is clearly below the synthetic one in 30 of 79 and clearly above it in 0. Mean gap, %:
+
+| window | jobs | gap on trace jobs | gap on synthetic jobs | difference, points [95% CI] |
+|---|---|---|---|---|
+| winter | 100 | 3.26 | 6.03 | -2.78 [-4.82, -0.77] |
+| winter | 250 | 3.34 | 5.59 | -2.25 [-3.97, -0.49] |
+| winter | 500 | 4.57 | 6.34 | -1.76 [-3.69, 0.19] |
+| summer | 100 | 3.22 | 7.68 | -4.46 [-6.48, -2.38] |
+| summer | 250 | 5.04 | 6.74 | -1.70 [-3.72, 0.57] |
+| summer | 500 | 3.40 | 6.87 | -3.47 [-5.49, -1.51] |
+
+Crossover cells of 45 with at least 10 paired instances (after Holm's correction): winter 15 (9); summer 16 (12).
+
 <!-- RESULTS:END -->
 
 ## 5. Reproduce
@@ -295,7 +308,7 @@ experiments then take most of the run time, almost all of it Experiment B
 (per-solve wall times and the worker count are recorded in
 `results/exp_b_crossover.json`).
 
-Test suite: <!-- TESTS:BEGIN (generated from results/test_counts.json) -->148 test functions, 1203 parametrized cases<!-- TESTS:END -->.
+Test suite: <!-- TESTS:BEGIN (generated from results/test_counts.json) -->149 test functions, 1208 parametrized cases<!-- TESTS:END -->.
 
 bash:
 
@@ -327,7 +340,7 @@ used here: compare its SHA-256 with `DATASETS.md`.
 ## 6. Limitations
 
 - **Average, not marginal, intensity.** The API reports the average intensity of the GB generation mix. Shifting load changes which plant runs at the margin, which this study does not model.
-- **Synthetic workloads.** Durations, releases, power and GPU demand are drawn from round-number distributions (`docs/workloads.md`), not from a real trace. The Experiment D job mix (training / batch / ETL) and its power ranges are assumptions too.
+- **Workloads.** In the synthetic workload, durations, releases, power and GPU demand are drawn from round-number distributions (`docs/workloads.md`). The Experiment D job mix (training / batch / ETL) and its power ranges are assumptions too. The trace jobs have real durations, GPU requests and submission times, but the trace has no deadlines and no power: slack, power per GPU and cluster size are assumptions there as well, and it is one cluster in one two-month period.
 - **Fixed-duration, non-preemptive, independent jobs** with constant power; no precedence, no pausing, no speed scaling.
 - **Single region (GB)**, no spatial shifting or price arbitrage, and **one 90-day window per season** (winter 2025-26, summer 2026); Experiment B runs the same jobs on both. A day with any missing or zero actual intensity is dropped whole; the days used per window are stated with the results above.
 - **No live execution.** Jobs are never run; carbon is computed from the data.

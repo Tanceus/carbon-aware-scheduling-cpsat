@@ -650,6 +650,10 @@ Secondary analysis of Experiments B and D, specified in `docs/preregistration.md
 | D, cold | 16 | n >= 10 | 13 | 13 | 12 |
 | D, warm start | 16 | n >= 2 | 16 | 15 | 14 |
 | D, warm start | 16 | n >= 10 | 14 | 14 | 14 |
+| B on trace jobs, winter | 43 | n >= 2 | 15 | 13 | 9 |
+| B on trace jobs, winter | 43 | n >= 10 | 15 | 13 | 9 |
+| B on trace jobs, summer | 43 | n >= 2 | 16 | 16 | 12 |
+| B on trace jobs, summer | 43 | n >= 10 | 16 | 16 | 12 |
 
 Crossover cells (CI rule) that do not survive the correction:
 
@@ -672,6 +676,16 @@ Crossover cells (CI rule) that do not survive the correction:
 | D, cold | 500 | high | med | 5 | 5 | 0.0312 | 0.0625 |
 | D, warm start | 250 | high | med | 6 | 6 | 0.0156 | 0.0312 |
 | D, warm start | 500 | high | med | 5 | 5 | 0.0312 | 0.0312 |
+| B on trace jobs, winter | 25 | high | med | 17 | 7 | 0.0078 | 0.2422 |
+| B on trace jobs, winter | 100 | med | med | 30 | 5 | 0.0312 | 0.9375 |
+| B on trace jobs, winter | 100 | med | loose | 30 | 10 | 0.0010 | 0.0332 |
+| B on trace jobs, winter | 100 | high | med | 14 | 9 | 0.0020 | 0.0645 |
+| B on trace jobs, winter | 250 | med | med | 29 | 4 | 0.0625 | 1.0000 |
+| B on trace jobs, winter | 500 | med | med | 30 | 8 | 0.0039 | 0.1250 |
+| B on trace jobs, summer | 4 | high | loose | 30 | 9 | 0.0020 | 0.0605 |
+| B on trace jobs, summer | 25 | med | loose | 30 | 7 | 0.0078 | 0.2266 |
+| B on trace jobs, summer | 25 | high | med | 15 | 6 | 0.0156 | 0.4375 |
+| B on trace jobs, summer | 100 | med | med | 30 | 9 | 0.0020 | 0.0605 |
 
 The solver's own carbon against the grams it saves is in `results/payoff.json` and `results/fig_payoff.pdf`. It depends on recorded wall times, so it is not repeated here.
 
@@ -714,15 +728,480 @@ Known overstatement of the model: the instances of a job used 81.67 % of the GPU
 
 ## Experiment B on trace jobs, winter
 
-PENDING (results file not found)
+Data: NESO GB Carbon Intensity API, national half-hourly, `winter` 2025-12-01T00:00Z to 2026-03-01T00:00Z (end exclusive, 90 of 90 days used), SHA-256 `519883800db8ddee268737b4c0f8e59db59b0f87c2766b8644d34c119c7e0fae`. CI mode: oracle (scheduled and scored on actual).
+N = 30 instances per cell; bootstrap 10000 resamples, percentile 95% CI of the mean.
+CP-SAT: 1 worker, seed 0, deterministic time limit 30, cost scale 1000 (mg CO2), time-indexed capacity rows on.
+Code fingerprint: `94ed097e652cceb0ea5328e1c481c3c283903d7d5cab9e5eb224e824353556d7`; git commit: db38ad7cf1b2cc003a782cc3a2d13a8f6533a3d2.
+
+gap % = (greedy - CP-SAT) / greedy x 100 on instances where both placed every job (`paired`). Crossover = CI lower bound > 0 with at least n paired instances; reported for n >= 2 and n >= 10. `greedy failed, CP-SAT complete` = % of the cell's N instances where CP-SAT placed every job and greedy did not (count/N).
+
+| jobs | contention | slack | gap % mean [95% CI] | paired | crossover (n >= 2) | CP-SAT status | greedy incomplete | greedy failed, CP-SAT complete % | proven infeasible | ASAP late jobs | CP-SAT det. time median / p95 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 4 | low (0.5) | tight (0.25) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.000 / 0.000 |
+| 4 | low (0.5) | med (1) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.000 / 0.000 |
+| 4 | low (0.5) | loose (3) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.000 / 0.004 |
+| 4 | med (0.9) | tight (0.25) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.000 / 0.000 |
+| 4 | med (0.9) | med (1) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.000 / 0.004 |
+| 4 | med (0.9) | loose (3) | 0.10 [0.00, 0.31] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.001 / 0.032 |
+| 4 | high (1.3) | tight (0.25) | 0.00 [0.00, 0.00] | 16 | no | INFEASIBLE 12, OPTIMAL 18 | 14 | 6.67 (2/30) | 12 | 14 | 0.000 / 0.000 |
+| 4 | high (1.3) | med (1) | 0.66 [0.00, 1.98] | 25 | no | OPTIMAL 30 | 5 | 16.67 (5/30) | 0 | 7 | 0.000 / 0.008 |
+| 4 | high (1.3) | loose (3) | 5.54 [1.84, 10.27] | 30 | yes | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 4 | 0.005 / 0.182 |
+| 25 | low (0.5) | tight (0.25) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.000 / 0.000 |
+| 25 | low (0.5) | med (1) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.000 / 0.001 |
+| 25 | low (0.5) | loose (3) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.003 / 0.009 |
+| 25 | med (0.9) | tight (0.25) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.000 / 0.000 |
+| 25 | med (0.9) | med (1) | 0.25 [0.00, 0.74] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.002 / 0.013 |
+| 25 | med (0.9) | loose (3) | 0.05 [0.00, 0.13] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.044 / 0.149 |
+| 25 | high (1.3) | tight (0.25) | n/a | 0 | no | INFEASIBLE 30 | 30 | 0.00 (0/30) | 30 | 62 | 0.000 / 0.000 |
+| 25 | high (1.3) | med (1) | 0.57 [0.13, 1.26] | 17 | yes | INFEASIBLE 5, OPTIMAL 25 | 13 | 26.67 (8/30) | 5 | 37 | 0.004 / 0.019 |
+| 25 | high (1.3) | loose (3) | 4.59 [2.17, 7.71] | 29 | yes | OPTIMAL 30 | 1 | 3.33 (1/30) | 0 | 13 | 0.072 / 0.250 |
+| 100 | low (0.5) | tight (0.25) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.000 / 0.000 |
+| 100 | low (0.5) | med (1) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.001 / 0.003 |
+| 100 | low (0.5) | loose (3) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.011 / 0.481 |
+| 100 | med (0.9) | tight (0.25) | 0.00 [0.00, 0.00] | 27 | no | OPTIMAL 30 | 3 | 10.00 (3/30) | 0 | 0 | 0.000 / 0.002 |
+| 100 | med (0.9) | med (1) | 1.14 [0.11, 2.64] | 30 | yes | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.029 / 0.265 |
+| 100 | med (0.9) | loose (3) | 1.68 [0.72, 2.78] | 30 | yes | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.409 / 3.340 |
+| 100 | high (1.3) | tight (0.25) | 0.06 [0.00, 0.12] | 2 | no | INFEASIBLE 26, OPTIMAL 4 | 28 | 6.67 (2/30) | 26 | 192 | 0.000 / 0.001 |
+| 100 | high (1.3) | med (1) | 2.38 [1.03, 3.89] | 14 | yes | INFEASIBLE 2, OPTIMAL 28 | 16 | 46.67 (14/30) | 2 | 52 | 0.099 / 5.682 |
+| 100 | high (1.3) | loose (3) | 3.26 [2.01, 4.56] | 30 | yes | FEASIBLE 3, OPTIMAL 27 | 0 | 0.00 (0/30) | 0 | 8 | 1.364 / 30.000 |
+| 250 | low (0.5) | tight (0.25) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.000 / 0.001 |
+| 250 | low (0.5) | med (1) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.004 / 0.010 |
+| 250 | low (0.5) | loose (3) | 0.02 [0.00, 0.07] | 30 | no | FEASIBLE 1, OPTIMAL 29 | 0 | 0.00 (0/30) | 0 | 0 | 0.040 / 3.271 |
+| 250 | med (0.9) | tight (0.25) | 0.00 [0.00, 0.00] | 29 | no | OPTIMAL 30 | 1 | 3.33 (1/30) | 0 | 0 | 0.001 / 0.009 |
+| 250 | med (0.9) | med (1) | 0.03 [0.00, 0.07] | 29 | yes | FEASIBLE 1, OPTIMAL 29 | 1 | 3.33 (1/30) | 0 | 0 | 0.129 / 0.590 |
+| 250 | med (0.9) | loose (3) | 1.87 [0.98, 2.89] | 30 | yes | FEASIBLE 5, OPTIMAL 25 | 0 | 0.00 (0/30) | 0 | 0 | 2.819 / 30.000 |
+| 250 | high (1.3) | tight (0.25) | 0.00 (n<2) | 1 | no | INFEASIBLE 26, OPTIMAL 4 | 29 | 10.00 (3/30) | 26 | 655 | 0.000 / 0.007 |
+| 250 | high (1.3) | med (1) | 2.57 [1.35, 3.98] | 18 | yes | FEASIBLE 8, INFEASIBLE 1, OPTIMAL 21 | 12 | 36.67 (11/30) | 1 | 121 | 2.032 / 30.001 |
+| 250 | high (1.3) | loose (3) | 3.34 [2.11, 4.71] | 30 | yes | FEASIBLE 19, OPTIMAL 11 | 0 | 0.00 (0/30) | 0 | 6 | 30.000 / 30.015 |
+| 500 | low (0.5) | tight (0.25) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.001 / 0.001 |
+| 500 | low (0.5) | med (1) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.008 / 0.022 |
+| 500 | low (0.5) | loose (3) | 0.13 [0.00, 0.33] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 1.708 / 6.555 |
+| 500 | med (0.9) | tight (0.25) | 0.04 [0.00, 0.13] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.001 / 0.014 |
+| 500 | med (0.9) | med (1) | 0.59 [0.17, 1.08] | 30 | yes | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.690 / 3.551 |
+| 500 | med (0.9) | loose (3) | 3.53 [2.11, 5.00] | 30 | yes | FEASIBLE 14, OPTIMAL 16 | 0 | 0.00 (0/30) | 0 | 0 | 16.381 / 30.047 |
+| 500 | high (1.3) | tight (0.25) | 0.00 [0.00, 0.00] | 2 | no | INFEASIBLE 20, OPTIMAL 10 | 28 | 26.67 (8/30) | 20 | 1900 | 0.000 / 0.257 |
+| 500 | high (1.3) | med (1) | 3.46 [1.51, 5.88] | 18 | yes | FEASIBLE 18, OPTIMAL 12 | 12 | 40.00 (12/30) | 0 | 255 | 30.000 / 30.002 |
+| 500 | high (1.3) | loose (3) | 4.57 [3.21, 6.06] | 30 | yes | FEASIBLE 26, OPTIMAL 4 | 0 | 0.00 (0/30) | 0 | 2 | 30.001 / 30.011 |
+
+Cells: 45; with >= 2 paired instances: 43; crossover cells: 15 (n >= 2).
+Crossover cells (CI lower bound > 0) by minimum paired instances: n >= 2: 15 of 45; n >= 10: 15 of 45.
+
+### Crossover cells: status of the CP-SAT solves behind each gap
+
+| jobs | contention | slack | gap % mean [95% CI] | paired | OPTIMAL | FEASIBLE | crossover n >= 2 | crossover n >= 10 |
+|---|---|---|---|---|---|---|---|---|
+| 4 | high (1.3) | loose (3) | 5.54 [1.84, 10.27] | 30 | 30 | 0 | yes | yes |
+| 25 | high (1.3) | med (1) | 0.57 [0.13, 1.26] | 17 | 17 | 0 | yes | yes |
+| 25 | high (1.3) | loose (3) | 4.59 [2.17, 7.71] | 29 | 29 | 0 | yes | yes |
+| 100 | med (0.9) | med (1) | 1.14 [0.11, 2.64] | 30 | 30 | 0 | yes | yes |
+| 100 | med (0.9) | loose (3) | 1.68 [0.72, 2.78] | 30 | 30 | 0 | yes | yes |
+| 100 | high (1.3) | med (1) | 2.38 [1.03, 3.89] | 14 | 14 | 0 | yes | yes |
+| 100 | high (1.3) | loose (3) | 3.26 [2.01, 4.56] | 30 | 27 | 3 | yes | yes |
+| 250 | med (0.9) | med (1) | 0.03 [0.00, 0.07] | 29 | 28 | 1 | yes | yes |
+| 250 | med (0.9) | loose (3) | 1.87 [0.98, 2.89] | 30 | 25 | 5 | yes | yes |
+| 250 | high (1.3) | med (1) | 2.57 [1.35, 3.98] | 18 | 13 | 5 | yes | yes |
+| 250 | high (1.3) | loose (3) | 3.34 [2.11, 4.71] | 30 | 11 | 19 | yes | yes |
+| 500 | med (0.9) | med (1) | 0.59 [0.17, 1.08] | 30 | 30 | 0 | yes | yes |
+| 500 | med (0.9) | loose (3) | 3.53 [2.11, 5.00] | 30 | 16 | 14 | yes | yes |
+| 500 | high (1.3) | med (1) | 3.46 [1.51, 5.88] | 18 | 9 | 9 | yes | yes |
+| 500 | high (1.3) | loose (3) | 4.57 [3.21, 6.06] | 30 | 4 | 26 | yes | yes |
+
+Gaps use CP-SAT's best schedule found. Where CP-SAT hit its time limit (FEASIBLE), the reported gap is a lower bound.
+
+Paired instances: 1157; negative gaps: 5.
+Greedy incomplete where CP-SAT found a complete schedule: 71 instances.
+CP-SAT status over 1350 solves: FEASIBLE 95, INFEASIBLE 122, OPTIMAL 1133; largest relative gap between a FEASIBLE incumbent and its proven bound, (incumbent - bound) / incumbent: 4.08 %.
+
+### Wiesner-style shifting (re-implemented; ignores capacity, as in the paper)
+
+Capacity exceeded = % of the cell's N instances whose schedule uses more than the capacity in at least one slot (count/N). Carbon vs CP-SAT % = (method - CP-SAT) / CP-SAT x 100 on instances where CP-SAT placed every job; a negative value means less carbon than CP-SAT, which these strategies reach only by exceeding capacity or, for the interrupting one, by also splitting jobs.
+
+| jobs | contention | slack | non-interrupting: capacity exceeded % | non-interrupting: carbon vs CP-SAT % [95% CI] | interrupting: capacity exceeded % | interrupting: carbon vs CP-SAT % [95% CI] |
+|---|---|---|---|---|---|---|
+| 4 | low (0.5) | tight (0.25) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -0.79 [-1.36, -0.33] |
+| 4 | low (0.5) | med (1) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -1.95 [-3.34, -0.84] |
+| 4 | low (0.5) | loose (3) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -3.74 [-6.26, -1.66] |
+| 4 | med (0.9) | tight (0.25) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 3.33 (1/30) | -0.79 [-1.36, -0.33] |
+| 4 | med (0.9) | med (1) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -1.95 [-3.35, -0.85] |
+| 4 | med (0.9) | loose (3) | 3.33 (1/30) | -0.01 [-0.03, 0.00] | 13.33 (4/30) | -3.75 [-6.29, -1.63] |
+| 4 | high (1.3) | tight (0.25) | 50.00 (15/30) | -0.20 [-0.47, 0.00] | 50.00 (15/30) | -0.45 [-0.88, -0.14] |
+| 4 | high (1.3) | med (1) | 56.67 (17/30) | -4.14 [-7.59, -1.38] | 56.67 (17/30) | -6.06 [-9.62, -3.16] |
+| 4 | high (1.3) | loose (3) | 50.00 (15/30) | -1.96 [-3.17, -0.96] | 63.33 (19/30) | -5.65 [-8.24, -3.37] |
+| 25 | low (0.5) | tight (0.25) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -1.62 [-2.72, -0.77] |
+| 25 | low (0.5) | med (1) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -3.40 [-5.00, -2.20] |
+| 25 | low (0.5) | loose (3) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -5.20 [-7.04, -3.61] |
+| 25 | med (0.9) | tight (0.25) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 6.67 (2/30) | -1.62 [-2.77, -0.78] |
+| 25 | med (0.9) | med (1) | 10.00 (3/30) | -0.05 [-0.15, 0.00] | 23.33 (7/30) | -3.45 [-5.07, -2.24] |
+| 25 | med (0.9) | loose (3) | 16.67 (5/30) | -0.05 [-0.12, -0.01] | 40.00 (12/30) | -5.25 [-7.10, -3.60] |
+| 25 | high (1.3) | tight (0.25) | 100.00 (30/30) | n/a | 100.00 (30/30) | n/a |
+| 25 | high (1.3) | med (1) | 86.67 (26/30) | -2.16 [-4.13, -0.87] | 90.00 (27/30) | -5.82 [-8.26, -3.76] |
+| 25 | high (1.3) | loose (3) | 83.33 (25/30) | -2.02 [-3.72, -0.87] | 96.67 (29/30) | -7.12 [-9.48, -5.10] |
+| 100 | low (0.5) | tight (0.25) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -0.84 [-1.06, -0.64] |
+| 100 | low (0.5) | med (1) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -2.67 [-3.42, -2.00] |
+| 100 | low (0.5) | loose (3) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -4.61 [-5.71, -3.61] |
+| 100 | med (0.9) | tight (0.25) | 13.33 (4/30) | -0.16 [-0.38, -0.00] | 16.67 (5/30) | -1.01 [-1.31, -0.73] |
+| 100 | med (0.9) | med (1) | 20.00 (6/30) | -0.23 [-0.51, -0.01] | 40.00 (12/30) | -2.89 [-3.69, -2.15] |
+| 100 | med (0.9) | loose (3) | 33.33 (10/30) | -0.34 [-0.68, -0.10] | 56.67 (17/30) | -4.92 [-6.19, -3.83] |
+| 100 | high (1.3) | tight (0.25) | 96.67 (29/30) | -1.13 [-2.03, -0.22] | 100.00 (30/30) | -2.33 [-2.79, -1.46] |
+| 100 | high (1.3) | med (1) | 96.67 (29/30) | -2.67 [-4.80, -1.26] | 96.67 (29/30) | -5.36 [-7.36, -3.79] |
+| 100 | high (1.3) | loose (3) | 83.33 (25/30) | -2.03 [-3.15, -1.08] | 90.00 (27/30) | -6.52 [-8.30, -4.97] |
+| 250 | low (0.5) | tight (0.25) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -1.53 [-1.87, -1.22] |
+| 250 | low (0.5) | med (1) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -4.74 [-5.70, -3.85] |
+| 250 | low (0.5) | loose (3) | 3.33 (1/30) | -0.00 [-0.00, 0.00] | 6.67 (2/30) | -5.96 [-7.12, -4.84] |
+| 250 | med (0.9) | tight (0.25) | 3.33 (1/30) | -0.00 [-0.00, 0.00] | 16.67 (5/30) | -1.53 [-1.87, -1.22] |
+| 250 | med (0.9) | med (1) | 16.67 (5/30) | -0.02 [-0.05, -0.00] | 56.67 (17/30) | -4.76 [-5.71, -3.86] |
+| 250 | med (0.9) | loose (3) | 53.33 (16/30) | -0.23 [-0.46, -0.06] | 96.67 (29/30) | -6.18 [-7.33, -5.09] |
+| 250 | high (1.3) | tight (0.25) | 96.67 (29/30) | -0.39 [-0.84, -0.07] | 96.67 (29/30) | -1.58 [-2.32, -0.69] |
+| 250 | high (1.3) | med (1) | 93.33 (28/30) | -0.55 [-0.79, -0.34] | 96.67 (29/30) | -5.37 [-6.27, -4.50] |
+| 250 | high (1.3) | loose (3) | 93.33 (28/30) | -1.62 [-2.43, -0.95] | 100.00 (30/30) | -7.49 [-8.76, -6.28] |
+| 500 | low (0.5) | tight (0.25) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -1.63 [-1.96, -1.32] |
+| 500 | low (0.5) | med (1) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -3.76 [-4.61, -2.96] |
+| 500 | low (0.5) | loose (3) | 6.67 (2/30) | -0.00 [-0.00, 0.00] | 23.33 (7/30) | -6.31 [-7.52, -5.13] |
+| 500 | med (0.9) | tight (0.25) | 3.33 (1/30) | -0.00 [-0.00, 0.00] | 6.67 (2/30) | -1.63 [-1.95, -1.32] |
+| 500 | med (0.9) | med (1) | 26.67 (8/30) | -0.01 [-0.02, -0.00] | 66.67 (20/30) | -3.76 [-4.59, -2.97] |
+| 500 | med (0.9) | loose (3) | 73.33 (22/30) | -0.74 [-1.17, -0.36] | 93.33 (28/30) | -7.00 [-8.24, -5.81] |
+| 500 | high (1.3) | tight (0.25) | 93.33 (28/30) | -1.21 [-3.08, -0.12] | 100.00 (30/30) | -3.12 [-4.83, -1.99] |
+| 500 | high (1.3) | med (1) | 93.33 (28/30) | -0.82 [-1.17, -0.52] | 100.00 (30/30) | -4.55 [-5.42, -3.72] |
+| 500 | high (1.3) | loose (3) | 100.00 (30/30) | -3.00 [-4.08, -1.99] | 100.00 (30/30) | -9.12 [-10.61, -7.56] |
+
+Non-interrupting schedules within capacity (instances where CP-SAT placed every job): 883; carbon equal to CP-SAT in 883, lower in 0, higher in 0.
+
+### Longer deterministic time limit on mostly time-limited cells
+
+Cells with 500 jobs where more than 50 % of CP-SAT solves stopped FEASIBLE at the standard limit (30); the first 10 instances of each were solved again with a limit of 300. Gap change = gap at the longer limit minus gap at the standard limit, percentage points, on instances paired at both limits.
+
+| jobs | contention | slack | instances | status at longer limit | objective improved | paired | gap % standard limit [95% CI] | gap % longer limit [95% CI] | change, pp [95% CI] |
+|---|---|---|---|---|---|---|---|---|---|
+| 500 | high | loose | 10 | FEASIBLE 6, OPTIMAL 4 | 8 of 10 | 10 | 3.89 [1.94, 6.21] | 4.12 [2.24, 6.36] | 0.22 [0.03, 0.47] |
+| 500 | high | med | 10 | FEASIBLE 4, OPTIMAL 6 | 4 of 10 | 5 | 1.07 [0.07, 2.44] | 1.08 [0.08, 2.44] | 0.02 [0.00, 0.05] |
 
 ## Experiment B on trace jobs, summer
 
-PENDING (results file not found)
+Data: NESO GB Carbon Intensity API, national half-hourly, `summer` 2026-06-01T00:00Z to 2026-08-30T00:00Z (end exclusive, 89 of 90 days used), SHA-256 `556744bb1cb4616e7be09c720e253016f2d9929037c1affbeea5ca14c4b1604a`. CI mode: oracle (scheduled and scored on actual).
+N = 30 instances per cell; bootstrap 10000 resamples, percentile 95% CI of the mean.
+CP-SAT: 1 worker, seed 0, deterministic time limit 30, cost scale 1000 (mg CO2), time-indexed capacity rows on.
+Code fingerprint: `94ed097e652cceb0ea5328e1c481c3c283903d7d5cab9e5eb224e824353556d7`; git commit: db38ad7cf1b2cc003a782cc3a2d13a8f6533a3d2.
+
+gap % = (greedy - CP-SAT) / greedy x 100 on instances where both placed every job (`paired`). Crossover = CI lower bound > 0 with at least n paired instances; reported for n >= 2 and n >= 10. `greedy failed, CP-SAT complete` = % of the cell's N instances where CP-SAT placed every job and greedy did not (count/N).
+
+| jobs | contention | slack | gap % mean [95% CI] | paired | crossover (n >= 2) | CP-SAT status | greedy incomplete | greedy failed, CP-SAT complete % | proven infeasible | ASAP late jobs | CP-SAT det. time median / p95 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 4 | low (0.5) | tight (0.25) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.000 / 0.000 |
+| 4 | low (0.5) | med (1) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.000 / 0.001 |
+| 4 | low (0.5) | loose (3) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.000 / 0.005 |
+| 4 | med (0.9) | tight (0.25) | 0.11 [0.00, 0.33] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.000 / 0.000 |
+| 4 | med (0.9) | med (1) | 0.11 [0.00, 0.33] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.000 / 0.004 |
+| 4 | med (0.9) | loose (3) | 0.10 [0.00, 0.30] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.001 / 0.032 |
+| 4 | high (1.3) | tight (0.25) | 0.00 [0.00, 0.00] | 17 | no | INFEASIBLE 12, OPTIMAL 18 | 13 | 3.33 (1/30) | 12 | 14 | 0.000 / 0.000 |
+| 4 | high (1.3) | med (1) | 0.39 [0.00, 0.98] | 21 | no | OPTIMAL 30 | 9 | 30.00 (9/30) | 0 | 7 | 0.000 / 0.008 |
+| 4 | high (1.3) | loose (3) | 2.73 [0.49, 5.81] | 30 | yes | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 4 | 0.005 / 0.189 |
+| 25 | low (0.5) | tight (0.25) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.000 / 0.000 |
+| 25 | low (0.5) | med (1) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.000 / 0.001 |
+| 25 | low (0.5) | loose (3) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.002 / 0.010 |
+| 25 | med (0.9) | tight (0.25) | 0.00 [0.00, 0.00] | 28 | no | OPTIMAL 30 | 2 | 6.67 (2/30) | 0 | 0 | 0.000 / 0.000 |
+| 25 | med (0.9) | med (1) | 0.42 [0.00, 1.16] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.002 / 0.012 |
+| 25 | med (0.9) | loose (3) | 0.28 [0.06, 0.55] | 30 | yes | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.044 / 0.197 |
+| 25 | high (1.3) | tight (0.25) | n/a | 0 | no | INFEASIBLE 30 | 30 | 0.00 (0/30) | 30 | 62 | 0.000 / 0.000 |
+| 25 | high (1.3) | med (1) | 0.44 [0.10, 0.89] | 15 | yes | INFEASIBLE 5, OPTIMAL 25 | 15 | 33.33 (10/30) | 5 | 37 | 0.004 / 0.024 |
+| 25 | high (1.3) | loose (3) | 4.04 [2.48, 5.82] | 30 | yes | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 13 | 0.068 / 0.231 |
+| 100 | low (0.5) | tight (0.25) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.000 / 0.000 |
+| 100 | low (0.5) | med (1) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.001 / 0.003 |
+| 100 | low (0.5) | loose (3) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.010 / 0.495 |
+| 100 | med (0.9) | tight (0.25) | 0.00 [0.00, 0.00] | 29 | no | OPTIMAL 30 | 1 | 3.33 (1/30) | 0 | 0 | 0.000 / 0.002 |
+| 100 | med (0.9) | med (1) | 0.63 [0.23, 1.11] | 30 | yes | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.029 / 0.551 |
+| 100 | med (0.9) | loose (3) | 1.66 [0.76, 2.70] | 30 | yes | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.371 / 5.728 |
+| 100 | high (1.3) | tight (0.25) | 0.25 [0.00, 0.51] | 2 | no | INFEASIBLE 26, OPTIMAL 4 | 28 | 6.67 (2/30) | 26 | 192 | 0.000 / 0.001 |
+| 100 | high (1.3) | med (1) | 4.11 [2.52, 5.93] | 19 | yes | INFEASIBLE 2, OPTIMAL 28 | 11 | 30.00 (9/30) | 2 | 52 | 0.099 / 3.003 |
+| 100 | high (1.3) | loose (3) | 3.22 [1.83, 4.75] | 29 | yes | OPTIMAL 30 | 1 | 3.33 (1/30) | 0 | 8 | 0.738 / 20.316 |
+| 250 | low (0.5) | tight (0.25) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.000 / 0.001 |
+| 250 | low (0.5) | med (1) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.004 / 0.007 |
+| 250 | low (0.5) | loose (3) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.051 / 1.748 |
+| 250 | med (0.9) | tight (0.25) | 0.00 [0.00, 0.00] | 27 | no | OPTIMAL 30 | 3 | 10.00 (3/30) | 0 | 0 | 0.001 / 0.009 |
+| 250 | med (0.9) | med (1) | 1.01 [0.39, 1.79] | 30 | yes | FEASIBLE 1, OPTIMAL 29 | 0 | 0.00 (0/30) | 0 | 0 | 0.172 / 3.782 |
+| 250 | med (0.9) | loose (3) | 1.86 [1.14, 2.63] | 30 | yes | FEASIBLE 5, OPTIMAL 25 | 0 | 0.00 (0/30) | 0 | 0 | 3.177 / 30.000 |
+| 250 | high (1.3) | tight (0.25) | 0.00 [0.00, 0.00] | 2 | no | INFEASIBLE 26, OPTIMAL 4 | 28 | 6.67 (2/30) | 26 | 655 | 0.000 / 0.005 |
+| 250 | high (1.3) | med (1) | 3.53 [2.08, 5.19] | 14 | yes | FEASIBLE 16, INFEASIBLE 1, OPTIMAL 13 | 16 | 50.00 (15/30) | 1 | 121 | 30.000 / 30.003 |
+| 250 | high (1.3) | loose (3) | 5.04 [3.25, 7.19] | 29 | yes | FEASIBLE 22, OPTIMAL 8 | 1 | 3.33 (1/30) | 0 | 6 | 30.001 / 30.007 |
+| 500 | low (0.5) | tight (0.25) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.000 / 0.001 |
+| 500 | low (0.5) | med (1) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 0.009 / 0.021 |
+| 500 | low (0.5) | loose (3) | 0.00 [0.00, 0.00] | 30 | no | OPTIMAL 30 | 0 | 0.00 (0/30) | 0 | 0 | 1.915 / 4.706 |
+| 500 | med (0.9) | tight (0.25) | 0.00 [0.00, 0.00] | 29 | no | OPTIMAL 30 | 1 | 3.33 (1/30) | 0 | 0 | 0.001 / 0.013 |
+| 500 | med (0.9) | med (1) | 1.27 [0.70, 1.89] | 30 | yes | FEASIBLE 2, OPTIMAL 28 | 0 | 0.00 (0/30) | 0 | 0 | 0.972 / 26.262 |
+| 500 | med (0.9) | loose (3) | 2.05 [1.29, 2.89] | 30 | yes | FEASIBLE 11, OPTIMAL 19 | 0 | 0.00 (0/30) | 0 | 0 | 9.791 / 30.013 |
+| 500 | high (1.3) | tight (0.25) | 1.56 (n<2) | 1 | no | FEASIBLE 1, INFEASIBLE 20, OPTIMAL 9 | 29 | 30.00 (9/30) | 20 | 1900 | 0.000 / 5.682 |
+| 500 | high (1.3) | med (1) | 4.17 [2.91, 5.45] | 16 | yes | FEASIBLE 24, OPTIMAL 6 | 14 | 46.67 (14/30) | 0 | 255 | 30.000 / 30.035 |
+| 500 | high (1.3) | loose (3) | 3.40 [1.71, 4.97] | 29 | yes | FEASIBLE 26, OPTIMAL 4 | 1 | 3.33 (1/30) | 0 | 2 | 30.001 / 30.087 |
+
+Cells: 45; with >= 2 paired instances: 43; crossover cells: 16 (n >= 2).
+Crossover cells (CI lower bound > 0) by minimum paired instances: n >= 2: 16 of 45; n >= 10: 16 of 45.
+
+### Crossover cells: status of the CP-SAT solves behind each gap
+
+| jobs | contention | slack | gap % mean [95% CI] | paired | OPTIMAL | FEASIBLE | crossover n >= 2 | crossover n >= 10 |
+|---|---|---|---|---|---|---|---|---|
+| 4 | high (1.3) | loose (3) | 2.73 [0.49, 5.81] | 30 | 30 | 0 | yes | yes |
+| 25 | med (0.9) | loose (3) | 0.28 [0.06, 0.55] | 30 | 30 | 0 | yes | yes |
+| 25 | high (1.3) | med (1) | 0.44 [0.10, 0.89] | 15 | 15 | 0 | yes | yes |
+| 25 | high (1.3) | loose (3) | 4.04 [2.48, 5.82] | 30 | 30 | 0 | yes | yes |
+| 100 | med (0.9) | med (1) | 0.63 [0.23, 1.11] | 30 | 30 | 0 | yes | yes |
+| 100 | med (0.9) | loose (3) | 1.66 [0.76, 2.70] | 30 | 30 | 0 | yes | yes |
+| 100 | high (1.3) | med (1) | 4.11 [2.52, 5.93] | 19 | 19 | 0 | yes | yes |
+| 100 | high (1.3) | loose (3) | 3.22 [1.83, 4.75] | 29 | 29 | 0 | yes | yes |
+| 250 | med (0.9) | med (1) | 1.01 [0.39, 1.79] | 30 | 29 | 1 | yes | yes |
+| 250 | med (0.9) | loose (3) | 1.86 [1.14, 2.63] | 30 | 25 | 5 | yes | yes |
+| 250 | high (1.3) | med (1) | 3.53 [2.08, 5.19] | 14 | 7 | 7 | yes | yes |
+| 250 | high (1.3) | loose (3) | 5.04 [3.25, 7.19] | 29 | 7 | 22 | yes | yes |
+| 500 | med (0.9) | med (1) | 1.27 [0.70, 1.89] | 30 | 28 | 2 | yes | yes |
+| 500 | med (0.9) | loose (3) | 2.05 [1.29, 2.89] | 30 | 19 | 11 | yes | yes |
+| 500 | high (1.3) | med (1) | 4.17 [2.91, 5.45] | 16 | 4 | 12 | yes | yes |
+| 500 | high (1.3) | loose (3) | 3.40 [1.71, 4.97] | 29 | 4 | 25 | yes | yes |
+
+Gaps use CP-SAT's best schedule found. Where CP-SAT hit its time limit (FEASIBLE), the reported gap is a lower bound.
+
+Paired instances: 1147; negative gaps: 1.
+Greedy incomplete where CP-SAT found a complete schedule: 81 instances.
+CP-SAT status over 1350 solves: FEASIBLE 108, INFEASIBLE 122, OPTIMAL 1120; largest relative gap between a FEASIBLE incumbent and its proven bound, (incumbent - bound) / incumbent: 17.75 %.
+
+### Wiesner-style shifting (re-implemented; ignores capacity, as in the paper)
+
+Capacity exceeded = % of the cell's N instances whose schedule uses more than the capacity in at least one slot (count/N). Carbon vs CP-SAT % = (method - CP-SAT) / CP-SAT x 100 on instances where CP-SAT placed every job; a negative value means less carbon than CP-SAT, which these strategies reach only by exceeding capacity or, for the interrupting one, by also splitting jobs.
+
+| jobs | contention | slack | non-interrupting: capacity exceeded % | non-interrupting: carbon vs CP-SAT % [95% CI] | interrupting: capacity exceeded % | interrupting: carbon vs CP-SAT % [95% CI] |
+|---|---|---|---|---|---|---|
+| 4 | low (0.5) | tight (0.25) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -1.20 [-2.24, -0.38] |
+| 4 | low (0.5) | med (1) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -3.47 [-5.76, -1.63] |
+| 4 | low (0.5) | loose (3) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -3.65 [-5.58, -2.02] |
+| 4 | med (0.9) | tight (0.25) | 3.33 (1/30) | -0.00 [-0.01, 0.00] | 3.33 (1/30) | -1.21 [-2.23, -0.40] |
+| 4 | med (0.9) | med (1) | 3.33 (1/30) | -0.00 [-0.01, 0.00] | 6.67 (2/30) | -3.48 [-5.74, -1.63] |
+| 4 | med (0.9) | loose (3) | 3.33 (1/30) | -0.01 [-0.04, 0.00] | 13.33 (4/30) | -3.67 [-5.57, -1.98] |
+| 4 | high (1.3) | tight (0.25) | 50.00 (15/30) | -0.86 [-2.29, 0.00] | 53.33 (16/30) | -1.65 [-3.53, -0.17] |
+| 4 | high (1.3) | med (1) | 46.67 (14/30) | -3.59 [-5.90, -1.56] | 53.33 (16/30) | -6.84 [-10.33, -3.76] |
+| 4 | high (1.3) | loose (3) | 46.67 (14/30) | -1.53 [-3.11, -0.49] | 50.00 (15/30) | -5.14 [-7.41, -3.19] |
+| 25 | low (0.5) | tight (0.25) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -1.31 [-1.90, -0.83] |
+| 25 | low (0.5) | med (1) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -4.28 [-5.58, -3.08] |
+| 25 | low (0.5) | loose (3) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -5.75 [-7.68, -4.07] |
+| 25 | med (0.9) | tight (0.25) | 6.67 (2/30) | -0.22 [-0.59, 0.00] | 6.67 (2/30) | -1.54 [-2.20, -0.99] |
+| 25 | med (0.9) | med (1) | 20.00 (6/30) | -0.40 [-1.06, -0.01] | 23.33 (7/30) | -4.67 [-6.03, -3.38] |
+| 25 | med (0.9) | loose (3) | 30.00 (9/30) | -0.18 [-0.38, -0.05] | 36.67 (11/30) | -5.92 [-7.88, -4.20] |
+| 25 | high (1.3) | tight (0.25) | 100.00 (30/30) | n/a | 100.00 (30/30) | n/a |
+| 25 | high (1.3) | med (1) | 90.00 (27/30) | -2.71 [-4.27, -1.38] | 96.67 (29/30) | -7.36 [-9.21, -5.64] |
+| 25 | high (1.3) | loose (3) | 80.00 (24/30) | -1.76 [-2.79, -0.93] | 90.00 (27/30) | -7.43 [-9.42, -5.62] |
+| 100 | low (0.5) | tight (0.25) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -1.39 [-1.89, -0.96] |
+| 100 | low (0.5) | med (1) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -3.82 [-4.59, -3.09] |
+| 100 | low (0.5) | loose (3) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -8.12 [-9.89, -6.50] |
+| 100 | med (0.9) | tight (0.25) | 3.33 (1/30) | -0.03 [-0.10, 0.00] | 20.00 (6/30) | -1.42 [-1.93, -0.98] |
+| 100 | med (0.9) | med (1) | 30.00 (9/30) | -0.02 [-0.06, -0.00] | 40.00 (12/30) | -3.84 [-4.60, -3.09] |
+| 100 | med (0.9) | loose (3) | 40.00 (12/30) | -0.12 [-0.21, -0.05] | 66.67 (20/30) | -8.24 [-10.02, -6.60] |
+| 100 | high (1.3) | tight (0.25) | 96.67 (29/30) | -1.33 [-2.65, -0.33] | 96.67 (29/30) | -2.04 [-3.28, -1.10] |
+| 100 | high (1.3) | med (1) | 90.00 (27/30) | -2.11 [-3.75, -0.99] | 96.67 (29/30) | -5.86 [-7.74, -4.48] |
+| 100 | high (1.3) | loose (3) | 76.67 (23/30) | -1.32 [-2.10, -0.70] | 90.00 (27/30) | -9.33 [-11.27, -7.52] |
+| 250 | low (0.5) | tight (0.25) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -1.77 [-2.26, -1.33] |
+| 250 | low (0.5) | med (1) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -4.91 [-5.84, -4.06] |
+| 250 | low (0.5) | loose (3) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -8.15 [-9.84, -6.57] |
+| 250 | med (0.9) | tight (0.25) | 10.00 (3/30) | -0.01 [-0.02, 0.00] | 16.67 (5/30) | -1.77 [-2.27, -1.32] |
+| 250 | med (0.9) | med (1) | 43.33 (13/30) | -0.05 [-0.12, -0.01] | 73.33 (22/30) | -4.96 [-5.88, -4.11] |
+| 250 | med (0.9) | loose (3) | 70.00 (21/30) | -0.24 [-0.51, -0.06] | 86.67 (26/30) | -8.37 [-10.08, -6.82] |
+| 250 | high (1.3) | tight (0.25) | 93.33 (28/30) | -2.32 [-6.91, 0.00] | 96.67 (29/30) | -4.39 [-8.08, -1.21] |
+| 250 | high (1.3) | med (1) | 96.67 (29/30) | -1.15 [-1.66, -0.72] | 100.00 (30/30) | -6.13 [-6.98, -5.33] |
+| 250 | high (1.3) | loose (3) | 93.33 (28/30) | -1.46 [-2.02, -0.95] | 100.00 (30/30) | -9.51 [-11.12, -8.05] |
+| 500 | low (0.5) | tight (0.25) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -2.06 [-2.56, -1.62] |
+| 500 | low (0.5) | med (1) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 0.00 (0/30) | -5.85 [-7.03, -4.73] |
+| 500 | low (0.5) | loose (3) | 0.00 (0/30) | 0.00 [0.00, 0.00] | 6.67 (2/30) | -8.44 [-10.16, -6.85] |
+| 500 | med (0.9) | tight (0.25) | 3.33 (1/30) | -0.00 [-0.00, 0.00] | 3.33 (1/30) | -2.06 [-2.56, -1.62] |
+| 500 | med (0.9) | med (1) | 63.33 (19/30) | -0.03 [-0.07, -0.01] | 90.00 (27/30) | -5.88 [-7.02, -4.75] |
+| 500 | med (0.9) | loose (3) | 76.67 (23/30) | -0.18 [-0.30, -0.08] | 90.00 (27/30) | -8.60 [-10.32, -7.03] |
+| 500 | high (1.3) | tight (0.25) | 100.00 (30/30) | -1.57 [-2.39, -0.87] | 100.00 (30/30) | -3.57 [-4.78, -2.48] |
+| 500 | high (1.3) | med (1) | 100.00 (30/30) | -1.05 [-1.39, -0.76] | 100.00 (30/30) | -6.85 [-7.99, -5.73] |
+| 500 | high (1.3) | loose (3) | 96.67 (29/30) | -1.59 [-3.01, -0.74] | 100.00 (30/30) | -9.88 [-12.04, -7.96] |
+
+Non-interrupting schedules within capacity (instances where CP-SAT placed every job): 851; carbon equal to CP-SAT in 851, lower in 0, higher in 0.
+
+### Longer deterministic time limit on mostly time-limited cells
+
+Cells with 500 jobs where more than 50 % of CP-SAT solves stopped FEASIBLE at the standard limit (30); the first 10 instances of each were solved again with a limit of 300. Gap change = gap at the longer limit minus gap at the standard limit, percentage points, on instances paired at both limits.
+
+| jobs | contention | slack | instances | status at longer limit | objective improved | paired | gap % standard limit [95% CI] | gap % longer limit [95% CI] | change, pp [95% CI] |
+|---|---|---|---|---|---|---|---|---|---|
+| 500 | high | loose | 10 | FEASIBLE 7, OPTIMAL 3 | 9 of 10 | 9 | 0.75 [-2.75, 3.08] | 2.56 [1.83, 3.38] | 1.81 [0.06, 5.23] |
+| 500 | high | med | 10 | FEASIBLE 6, OPTIMAL 4 | 7 of 10 | 4 | 3.18 [1.55, 4.79] | 3.18 [1.55, 4.80] | 0.00 [0.00, 0.01] |
+
+## Trace jobs against synthetic jobs
+
+Pre-registered in `docs/preregistration.md`, section 2; `results/trace_vs_synthetic.json`.
+
+- Hypothesis 1 (crossover after Holm's correction at high contention, loose slack, at least 100 jobs): met in 6 of 6 cells. By the registered rule the synthetic finding **replicates**.
+- Hypothesis 2 (gap below 0.1 % at low contention with tight or medium slack): met in 20 of 20 cells.
+- Hypothesis 3 (no proven-optimal schedule above greedy's carbon): 0 of 2,136 such schedules are above it.
+- Difference between the mean gaps, trace minus synthetic, over 79 cells with a confidence interval: above zero in 0, below zero in 30.
+- Experiment A on trace jobs, winter: savings above zero with oracle and forecast information: met; ordered oracle, forecast, persistence: met.
+- Experiment A on trace jobs, summer: savings above zero with oracle and forecast information: met; ordered oracle, forecast, persistence: met.
+
+Mean carbon gap of greedy over CP-SAT, %, in the cells of hypothesis 1:
+
+| window | jobs | gap on trace jobs | gap on synthetic jobs | difference, points [95% CI] |
+|---|---|---|---|---|
+| winter | 100 | 3.26 | 6.03 | -2.78 [-4.82, -0.77] |
+| winter | 250 | 3.34 | 5.59 | -2.25 [-3.97, -0.49] |
+| winter | 500 | 4.57 | 6.34 | -1.76 [-3.69, 0.19] |
+| summer | 100 | 3.22 | 7.68 | -4.46 [-6.48, -2.38] |
+| summer | 250 | 5.04 | 6.74 | -1.70 [-3.72, 0.57] |
+| summer | 500 | 3.40 | 6.87 | -3.47 [-5.49, -1.51] |
+
+All cells:
+
+| window | jobs | contention | slack | trace gap % | synthetic gap % | difference, points |
+|---|---|---|---|---|---|---|
+| winter | 4 | low | tight | 0.00 | 0.00 | 0.00 [0.00, 0.00] |
+| winter | 4 | low | med | 0.00 | 0.00 | 0.00 [0.00, 0.00] |
+| winter | 4 | low | loose | 0.00 | 0.47 | -0.47 [-1.20, 0.00] |
+| winter | 4 | med | tight | 0.00 | 0.01 | -0.01 [-0.02, 0.00] |
+| winter | 4 | med | med | 0.00 | 0.24 | -0.24 [-0.73, 0.00] |
+| winter | 4 | med | loose | 0.10 | 1.68 | -1.58 [-3.95, -0.12] |
+| winter | 4 | high | tight | 0.00 | 0.34 | -0.34 [-1.01, 0.00] |
+| winter | 4 | high | med | 0.66 | 1.63 | -0.97 [-3.03, 1.00] |
+| winter | 4 | high | loose | 5.54 | 6.32 | -0.77 [-6.31, 5.22] |
+| winter | 25 | low | tight | 0.00 | 0.00 | 0.00 [0.00, 0.00] |
+| winter | 25 | low | med | 0.00 | 0.00 | 0.00 [0.00, 0.00] |
+| winter | 25 | low | loose | 0.00 | 0.09 | -0.09 [-0.28, 0.00] |
+| winter | 25 | med | tight | 0.00 | 0.01 | -0.01 [-0.03, 0.00] |
+| winter | 25 | med | med | 0.25 | 0.68 | -0.43 [-1.03, 0.25] |
+| winter | 25 | med | loose | 0.05 | 2.84 | -2.79 [-4.07, -1.68] |
+| winter | 25 | high | tight | n/a | 0.00 | n/a |
+| winter | 25 | high | med | 0.57 | 1.71 | -1.14 [-1.97, -0.26] |
+| winter | 25 | high | loose | 4.59 | 4.47 | 0.12 [-2.63, 3.47] |
+| winter | 100 | low | tight | 0.00 | 0.00 | 0.00 [0.00, 0.00] |
+| winter | 100 | low | med | 0.00 | 0.00 | 0.00 [0.00, 0.00] |
+| winter | 100 | low | loose | 0.00 | 0.72 | -0.72 [-1.21, -0.31] |
+| winter | 100 | med | tight | 0.00 | 0.01 | -0.01 [-0.03, 0.00] |
+| winter | 100 | med | med | 1.14 | 1.35 | -0.21 [-1.48, 1.43] |
+| winter | 100 | med | loose | 1.68 | 4.46 | -2.78 [-4.31, -1.21] |
+| winter | 100 | high | tight | 0.06 | n/a | n/a |
+| winter | 100 | high | med | 2.38 | 2.10 | 0.28 [-1.69, 2.16] |
+| winter | 100 | high | loose | 3.26 | 6.03 | -2.78 [-4.82, -0.77] |
+| winter | 250 | low | tight | 0.00 | 0.00 | 0.00 [0.00, 0.00] |
+| winter | 250 | low | med | 0.00 | 0.00 | 0.00 [0.00, 0.00] |
+| winter | 250 | low | loose | 0.02 | 1.24 | -1.22 [-2.04, -0.53] |
+| winter | 250 | med | tight | 0.00 | 0.02 | -0.02 [-0.04, -0.00] |
+| winter | 250 | med | med | 0.03 | 1.94 | -1.91 [-2.47, -1.37] |
+| winter | 250 | med | loose | 1.87 | 4.49 | -2.62 [-3.95, -1.24] |
+| winter | 250 | high | tight | 0.00 | n/a | n/a |
+| winter | 250 | high | med | 2.57 | n/a | n/a |
+| winter | 250 | high | loose | 3.34 | 5.59 | -2.25 [-3.97, -0.49] |
+| winter | 500 | low | tight | 0.00 | 0.00 | 0.00 [0.00, 0.00] |
+| winter | 500 | low | med | 0.00 | 0.00 | 0.00 [0.00, 0.00] |
+| winter | 500 | low | loose | 0.13 | 1.50 | -1.38 [-2.45, -0.45] |
+| winter | 500 | med | tight | 0.04 | 0.01 | 0.04 [-0.02, 0.13] |
+| winter | 500 | med | med | 0.59 | 1.81 | -1.22 [-2.03, -0.40] |
+| winter | 500 | med | loose | 3.53 | 4.91 | -1.37 [-3.25, 0.53] |
+| winter | 500 | high | tight | 0.00 | n/a | n/a |
+| winter | 500 | high | med | 3.46 | 5.41 | -1.95 [-4.94, 1.32] |
+| winter | 500 | high | loose | 4.57 | 6.34 | -1.76 [-3.69, 0.19] |
+| summer | 4 | low | tight | 0.00 | 0.00 | 0.00 [0.00, 0.00] |
+| summer | 4 | low | med | 0.00 | 0.00 | 0.00 [0.00, 0.00] |
+| summer | 4 | low | loose | 0.00 | 0.00 | 0.00 [0.00, 0.00] |
+| summer | 4 | med | tight | 0.11 | 0.00 | 0.11 [0.00, 0.33] |
+| summer | 4 | med | med | 0.11 | 0.59 | -0.48 [-1.58, 0.22] |
+| summer | 4 | med | loose | 0.10 | 1.17 | -1.07 [-2.43, -0.04] |
+| summer | 4 | high | tight | 0.00 | 0.08 | -0.08 [-0.25, 0.00] |
+| summer | 4 | high | med | 0.39 | 2.80 | -2.41 [-5.50, -0.18] |
+| summer | 4 | high | loose | 2.73 | 5.97 | -3.23 [-7.37, 1.07] |
+| summer | 25 | low | tight | 0.00 | 0.00 | 0.00 [0.00, 0.00] |
+| summer | 25 | low | med | 0.00 | 0.00 | 0.00 [0.00, 0.00] |
+| summer | 25 | low | loose | 0.00 | 0.00 | 0.00 [0.00, 0.00] |
+| summer | 25 | med | tight | 0.00 | 0.00 | 0.00 [0.00, 0.00] |
+| summer | 25 | med | med | 0.42 | 1.60 | -1.18 [-2.51, 0.06] |
+| summer | 25 | med | loose | 0.28 | 3.94 | -3.66 [-5.36, -2.24] |
+| summer | 25 | high | tight | n/a | 0.20 | n/a |
+| summer | 25 | high | med | 0.44 | 4.47 | -4.03 [-6.38, -1.92] |
+| summer | 25 | high | loose | 4.04 | 7.26 | -3.21 [-5.52, -0.88] |
+| summer | 100 | low | tight | 0.00 | 0.00 | 0.00 [0.00, 0.00] |
+| summer | 100 | low | med | 0.00 | 0.00 | 0.00 [0.00, 0.00] |
+| summer | 100 | low | loose | 0.00 | 0.59 | -0.59 [-1.05, -0.20] |
+| summer | 100 | med | tight | 0.00 | 0.02 | -0.02 [-0.04, 0.00] |
+| summer | 100 | med | med | 0.63 | 2.27 | -1.64 [-2.73, -0.66] |
+| summer | 100 | med | loose | 1.66 | 6.01 | -4.36 [-6.05, -2.70] |
+| summer | 100 | high | tight | 0.25 | n/a | n/a |
+| summer | 100 | high | med | 4.11 | 3.15 | 0.96 [-1.64, 3.42] |
+| summer | 100 | high | loose | 3.22 | 7.68 | -4.46 [-6.48, -2.38] |
+| summer | 250 | low | tight | 0.00 | 0.00 | 0.00 [0.00, 0.00] |
+| summer | 250 | low | med | 0.00 | 0.00 | 0.00 [0.00, 0.00] |
+| summer | 250 | low | loose | 0.00 | 3.54 | -3.54 [-4.87, -2.34] |
+| summer | 250 | med | tight | 0.00 | 0.02 | -0.02 [-0.04, -0.01] |
+| summer | 250 | med | med | 1.01 | 2.40 | -1.39 [-2.33, -0.38] |
+| summer | 250 | med | loose | 1.86 | 5.96 | -4.10 [-5.19, -2.97] |
+| summer | 250 | high | tight | 0.00 | 0.00 | n/a |
+| summer | 250 | high | med | 3.53 | 3.24 | n/a |
+| summer | 250 | high | loose | 5.04 | 6.74 | -1.70 [-3.72, 0.57] |
+| summer | 500 | low | tight | 0.00 | 0.00 | 0.00 [0.00, 0.00] |
+| summer | 500 | low | med | 0.00 | 0.00 | 0.00 [0.00, 0.00] |
+| summer | 500 | low | loose | 0.00 | 2.71 | -2.71 [-3.70, -1.82] |
+| summer | 500 | med | tight | 0.00 | 0.04 | -0.04 [-0.10, -0.00] |
+| summer | 500 | med | med | 1.27 | 2.19 | -0.92 [-2.12, 0.21] |
+| summer | 500 | med | loose | 2.05 | 6.14 | -4.09 [-5.35, -2.85] |
+| summer | 500 | high | tight | 1.56 | n/a | n/a |
+| summer | 500 | high | med | 4.17 | 2.06 | n/a |
+| summer | 500 | high | loose | 3.40 | 6.87 | -3.47 [-5.49, -1.51] |
 
 ## Experiment A on trace jobs
 
-PENDING (results file not found)
+Savings % = (ASAP - method) / ASAP x 100, each method scheduled on the mode's CI and scored on actual CI; mean [bootstrap 95% CI]. Negative values are kept.
+25 jobs, contention 0.9, N = 30 instances per slack and window; bootstrap 10000 resamples.
+The `forecast` and `persistence` rows use information from after the decision, so they are not achievable savings; the realistic case is the `issued` mode (Experiments A and C with forecasts as issued).
+Data: `winter` 2025-12-01T00:00Z to 2026-03-01T00:00Z (end exclusive, 90 of 90 days used), SHA-256 `519883800db8ddee268737b4c0f8e59db59b0f87c2766b8644d34c119c7e0fae`; `summer` 2026-06-01T00:00Z to 2026-08-30T00:00Z (end exclusive, 89 of 90 days used), SHA-256 `556744bb1cb4616e7be09c720e253016f2d9929037c1affbeea5ca14c4b1604a`.
+CP-SAT: 1 worker, seed 0, deterministic time limit 30, cost scale 1000 (mg CO2), time-indexed capacity rows on.
+Code fingerprint: `94ed097e652cceb0ea5328e1c481c3c283903d7d5cab9e5eb224e824353556d7`; git commit: db38ad7cf1b2cc003a782cc3a2d13a8f6533a3d2.
+
+### winter
+
+| slack | oracle: cpsat | oracle: greedy | forecast: cpsat | forecast: greedy | persistence: cpsat | persistence: greedy |
+|---|---|---|---|---|---|---|
+| 5 | 24.91 [20.25, 30.02] | 24.26 [19.40, 29.32] | 23.65 [19.04, 28.56] | 23.03 [18.25, 28.19] | 9.63 [1.92, 16.46] | 8.23 [0.09, 15.83] |
+
+### summer
+
+| slack | oracle: cpsat | oracle: greedy | forecast: cpsat | forecast: greedy | persistence: cpsat | persistence: greedy |
+|---|---|---|---|---|---|---|
+| 5 | 29.13 [24.59, 33.35] | 27.54 [23.04, 31.96] | 28.09 [23.53, 32.43] | 26.73 [22.15, 31.22] | 17.21 [11.96, 22.43] | 16.49 [11.07, 22.11] |
+
+Negative-savings instances (window, mode, slack, method: count of N):
+- winter, persistence, 5, cpsat: 9 of 30
+- winter, persistence, 5, greedy: 10 of 30
+- summer, persistence, 5, cpsat: 2 of 30
+- summer, persistence, 5, greedy: 3 of 30
+
+Cells with unscheduled jobs, late jobs or capacity violations (method):
+- none
+
+ASAP deadline check: late jobs (instances with a late job) per window and slack:
+
+| window | slack 5 |
+|---|---|
+| winter | 0 (0) |
+| summer | 0 (0) |
+
+ASAP met every deadline in all 60 Experiment A instances, so the savings are measured against a valid schedule and no deadline-respecting ASAP variant is needed.
+
+CP-SAT status over all Experiment A solves: OPTIMAL 180.
+
+### Wiesner-style shifting (re-implemented; ignores capacity, as in the paper)
+
+Savings vs ASAP as above; capacity exceeded = instances whose schedule uses more than the capacity in at least one slot (count of N).
+
+#### winter
+
+| slack | CI used | wiesner_ni: savings % [95% CI] | wiesner_ni: capacity exceeded | wiesner_int: savings % [95% CI] | wiesner_int: capacity exceeded |
+|---|---|---|---|---|---|
+| 5 | oracle | 25.11 [20.29, 30.11] | 11 of 30 | 30.41 [25.84, 34.94] | 18 of 30 |
+| 5 | forecast | 23.84 [19.20, 28.82] | 13 of 30 | 27.88 [23.35, 32.44] | 17 of 30 |
+| 5 | persistence | 9.85 [2.44, 16.80] | 12 of 30 | 12.37 [5.44, 19.05] | 18 of 30 |
+
+#### summer
+
+| slack | CI used | wiesner_ni: savings % [95% CI] | wiesner_ni: capacity exceeded | wiesner_int: savings % [95% CI] | wiesner_int: capacity exceeded |
+|---|---|---|---|---|---|
+| 5 | oracle | 29.34 [24.82, 33.68] | 13 of 30 | 32.43 [27.99, 36.69] | 17 of 30 |
+| 5 | forecast | 28.19 [23.63, 32.61] | 15 of 30 | 30.28 [25.70, 34.73] | 19 of 30 |
+| 5 | persistence | 17.28 [11.95, 22.52] | 12 of 30 | 20.27 [14.90, 25.59] | 17 of 30 |
 
 ## Experiments A and C with forecasts as they were issued
 
@@ -1200,4 +1679,4 @@ So the stored value is the last version, published too late for scheduling. Savi
 
 ## Test suite
 
-148 test functions, 1203 parametrized cases (results/test_counts.json).
+149 test functions, 1208 parametrized cases (results/test_counts.json).
