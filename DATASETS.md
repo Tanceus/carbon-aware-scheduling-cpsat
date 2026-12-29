@@ -96,7 +96,9 @@ with `start <= from < end` and de-duplicates on `from`.
 
 # 2. Cluster trace
 
-Used by `exp_b_trace` and `exp_a_trace` only. All other experiments use synthetic jobs.
+Used by Experiments A and B on trace jobs (`exp_b_trace`, `exp_b_trace_summer`, `exp_a_trace`,
+`exp_a_trace_issued`), by the heuristics runs on them, by the online experiment (`exp_online`) and by
+`exp_scaling_trace`. All other experiments use synthetic jobs.
 
 | | |
 |---|---|

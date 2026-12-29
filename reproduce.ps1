@@ -1,7 +1,5 @@
-# PowerShell twin of reproduce.sh:
-#   fetch GB data (only windows that are missing) -> Experiment B (winter, summer)
-#   -> A -> C -> D (cold, then warm-started with greedy's schedule) -> E
-#   -> figures -> test counts -> results/SUMMARY.md and the README results block.
+# PowerShell twin of reproduce.sh, same steps in the same order (listed there).
+# Runtime: more than a day with 8 workers.
 #
 # Usage:  pwsh -File reproduce.ps1
 # Env:    $env:PYTHON   interpreter command (default: "uv run --locked python" if uv

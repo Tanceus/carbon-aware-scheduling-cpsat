@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # Reproduce every number and figure in this repository:
-#   fetch GB data and the cluster trace (only files that are missing) -> job pool
-#   -> Experiment B (winter, summer) -> A -> C -> D (cold, then warm-started with
-#   greedy's schedule) -> E -> B and A on trace jobs -> stronger heuristics
-#   -> figures -> test counts -> results/SUMMARY.md and the README results block.
+#   fetch GB data, the cluster trace and the forecast archive (only files that are
+#   missing) -> job pool -> Experiment B (winter, summer) -> A -> C -> D (cold, then
+#   warm-started with greedy's schedule) -> E -> B and A on trace jobs -> A and C with
+#   issued forecasts -> stronger heuristics -> online (F) -> scaling (G) -> figures -> test counts -> results/SUMMARY.md and the README results block.
 #
 # Usage:  bash reproduce.sh
 # Env:    PYTHON   interpreter command (default: "uv run --locked python" if uv is
 #                  on PATH, else "python")
 #         WORKERS  parallel processes (default: CPU count - 2). Results do not
 #                  depend on it; only wall-clock times do.
-# Runtime: several hours on a 16-core machine; Experiments B and D (including their
+# Runtime: more than a day with 8 workers; Experiments B and D (including their
 #          longer-time-limit re-solves) dominate. A, C and E take minutes.
 set -euo pipefail
 cd "$(dirname "$0")"
