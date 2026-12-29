@@ -432,7 +432,8 @@ All entries below still need to be checked against the publisher's page. [VERIFY
 6. R. Bostandoost, W. A. Hanafy, A. Lechowicz, N. Bashir, P. Shenoy, M. Hajiesmaili. "Data-driven Algorithm Selection for Carbon-Aware Scheduling." ACM SIGEnergy Energy Informatics Review, 2024. Closest in spirit to this study's question. [VERIFY]
 7. Google OR-Tools, Google LLC, v9.15. Software; CP-SAT solver, https://developers.google.com/optimization/cp/cp_solver. [VERIFY]
 8. A. Bruce, L. Ruff, J. Kelloway, F. MacMillan, A. Rogers. "Carbon Intensity Forecast Methodology." National Grid ESO (now NESO), January 2021. Source of the forecast and actual series used here. [VERIFY]
-9. Q. Weng et al. "MLaaS in the Wild: Workload Analysis and Scheduling in Large-Scale Heterogeneous GPU Clusters." USENIX NSDI 2022. The paper that describes the cluster trace used here. [VERIFY]
+
+Source of the cluster trace: Q. Weng et al. "MLaaS in the Wild: Workload Analysis and Scheduling in Large-Scale Heterogeneous GPU Clusters." USENIX NSDI 2022. The paper that describes the trace. [VERIFY]
 
 ## 8. Citation
 
