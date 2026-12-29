@@ -624,7 +624,7 @@ def readme_payoff(p: dict) -> list[str]:
         f"the solver emits ({p['watts_per_core_assumed']:g} W per core is an assumption, not a measurement). "
         "Number of cells in which the mean net saving is above zero (pays), contains zero (unclear) or is "
         "below zero (does not pay: CP-SAT saves practically nothing there). `results/fig_payoff.pdf` shows "
-        "the four runs with synthetic jobs.",
+        "solve time against the gap to greedy for the four runs with synthetic jobs.",
         "",
         *payoff_lines(p),
     ]
@@ -901,7 +901,7 @@ def readme_heuristics(runs: list[dict]) -> list[str]:
 
 
 def medium_cells(cells: list[dict]) -> list[dict]:
-    """High contention, medium slack, at least 100 jobs: outside the hypotheses, but not empty."""
+    """High contention, medium slack, at least 100 jobs: not key cells, but not empty."""
     return [c for c in cells if c["contention"] == "high" and c["slack"] == "med" and c["n_jobs"] >= 100]
 
 
@@ -940,7 +940,7 @@ def readme_heuristics_medium(runs: list[dict]) -> list[str]:
     ]
     return [
         "The advantage is not limited to loose slack. With high contention, *medium* slack and at least 100 "
-        f"jobs, which no hypothesis covered, the gap to the best heuristic is {ranges(medium_cells)}. "
+        f"jobs, outside the key cells, the gap to the best heuristic is {ranges(medium_cells)}. "
         "Instances in which no heuristic places every job have no gap. At *medium* contention, with medium "
         f"or loose slack and as many jobs, it is {ranges(medium_contention_cells)}.",
         "",
@@ -1553,7 +1553,7 @@ def issued_section(results: tuple[dict, dict]) -> list[str]:
 
 
 def issued_greedy_text(synthetic: dict, trace: dict) -> str:
-    """With issued forecasts at the largest slack: greedy next to CP-SAT, and instances worse than ASAP."""
+    """With issued forecasts at the largest slack: greedy's savings, and instances worse than ASAP."""
     parts = []
     for jobs, r in (("synthetic", synthetic), ("trace", trace)):
         top = max(c["slack_ratio"] for c in r["cells"])
@@ -1566,12 +1566,12 @@ def issued_greedy_text(synthetic: dict, trace: dict) -> str:
                 )
                 for m in ("greedy", "cpsat")
             }
-            n = x["cpsat"]
+            worse = {m: c["negative_savings_instances"] for m, c in x.items()}
             parts.append(
-                f"{jobs} {w} {ci(x['greedy']['savings_pct'])} (CP-SAT worse than ASAP in "
-                f"{n['negative_savings_instances']} of {n['n_instances']} instances)"
+                f"{jobs} {w} {ci(x['greedy']['savings_pct'])} (worse than ASAP: greedy {worse['greedy']}, "
+                f"CP-SAT {worse['cpsat']} of {x['cpsat']['n_instances']} instances)"
             )
-    return "Greedy with the issued forecast saves, %: " + "; ".join(parts) + "."
+    return f"Greedy with the issued forecast at slack {top:g} saves, %: " + "; ".join(parts) + "."
 
 
 def readme_issued(synthetic: dict, trace: dict) -> list[str]:

@@ -42,8 +42,9 @@ job in an instance. Ratio 0 means the job must start at its release.
 no capacity limit, divided by capacity. Capacity is set to
 `ceil(peak / contention)`, and never below the largest single-job demand (so
 every job fits on its own). Because of the rounding and that floor, the
-realised contention can be below the target. With 4 jobs it is clearly below: at the
-high level some of these instances do not exceed capacity at all. The realised value is recorded per instance in every results file.
+realised contention can be below the target. At the high level with 4 jobs it is clearly below,
+and some of these instances do not exceed capacity at all. The realised value is recorded
+per instance in every results file.
 
 With contention <= 1 the all-at-release schedule fits, so a deadline-respecting
 schedule always exists. With contention > 1 some instances have no
