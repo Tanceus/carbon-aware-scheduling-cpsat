@@ -26,12 +26,14 @@ $PYTHON scripts/fetch_gb.py
 $PYTHON experiments/exp_crossover.py --workers "$WORKERS" --fresh
 $PYTHON experiments/exp_slack.py --workers "$WORKERS"
 $PYTHON experiments/exp_baseline.py --workers "$WORKERS"
+$PYTHON experiments/plots.py --readme
 $PYTHON scripts/make_summary.py
 
 echo
 echo "Results written to:"
 for f in results/exp_b_crossover.json results/exp_a_slack.json results/exp_c_baseline.json \
          results/fig_b_gap_heatmap.pdf results/fig_b_runtime.pdf results/fig_a_savings.pdf \
-         results/fig_c_baselines.pdf results/SUMMARY.md README.md; do
+         results/fig_c_baselines.pdf results/fig_b_gap_heatmap.png results/fig_a_savings.png \
+         results/SUMMARY.md README.md; do
   echo "  $f"
 done
