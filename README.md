@@ -313,7 +313,7 @@ Gap of greedy over CP-SAT, % [bootstrap 95% CI]:
 
 Crossover cells of 45 with at least 10 paired instances (after Holm's correction): winter 15 (9); summer 16 (12).
 
-**CP-SAT against stronger heuristics.** The same instances, compared with the best of greedy, greedy in 32 random job orders, and a local search from greedy's schedule. By the pre-registered rule CP-SAT's advantage **partly survives**: with high contention, loose slack and at least 100 jobs it stays ahead in 11 of 12 cells after Holm's correction, by much less than against greedy alone. Mean gap in those cells, % [bootstrap 95% CI]:
+**CP-SAT against stronger heuristics.** The same instances, compared with the best of greedy, greedy in 32 random job orders, and a local search from greedy's schedule. By the pre-registered rule CP-SAT's advantage **partly survives**: with high contention, loose slack and at least 100 jobs it stays ahead in 11 of 12 cells after Holm's correction, by much less than against greedy alone. Mean gap in those cells, % [bootstrap 95% CI] (the intervals against greedy differ slightly from those above: same gaps, another seeded bootstrap draw):
 
 | run | jobs | gap to greedy | gap to the best heuristic |
 |---|---|---|---|

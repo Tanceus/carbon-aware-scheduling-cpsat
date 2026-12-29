@@ -798,7 +798,8 @@ def readme_heuristics(runs: list[dict]) -> list[str]:
         f"greedy in {opt['k']} random job orders, and a local search from greedy's schedule. By the "
         f"pre-registered rule CP-SAT's advantage **{f['word']}**: with high contention, loose slack and at "
         f"least 100 jobs it stays ahead in {f['met']} of {f['cells']} cells after Holm's correction, by "
-        "much less than against greedy alone. Mean gap in those cells, % [bootstrap 95% CI]:",
+        "much less than against greedy alone. Mean gap in those cells, % [bootstrap 95% CI] (the intervals "
+        "against greedy differ slightly from those above: same gaps, another seeded bootstrap draw):",
         "",
         "| run | jobs | gap to greedy | gap to the best heuristic |",
         "|---|---|---|---|",
