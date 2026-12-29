@@ -249,7 +249,7 @@ computed on the 2023 windows, so no savings were known for them.**
 
 None in the runs. Note added 2026-12-29: `results/forecast_vintage.json`, the data check this section starts
 from, was written before its script was committed; it recorded a changed working tree and a code fingerprint
-that matches no commit.
+that matches no commit. It was written again on that day from committed code, with the same values.
 
 ## 5. Online rolling horizon (Experiment F)
 

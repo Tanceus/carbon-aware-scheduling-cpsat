@@ -1,7 +1,7 @@
 {
  "check": "stored API forecast against forecasts by issue time",
  "unit": "gCO2/kWh, mean absolute error against the actual intensity",
- "created_utc": "2026-12-27T08:14:34Z",
+ "created_utc": "2026-12-29T04:44:02Z",
  "datasets": [
   {
    "name": "NESO GB Carbon Intensity API, national half-hourly",
@@ -47,11 +47,11 @@
   "requests": "2.34.2"
  },
  "git": {
-  "commit": "fd4e6fde85c9cc9b2279cf5c248ac6c3e1433ba9",
-  "dirty": true,
+  "commit": "50873c3ee0fb0efb65ad074ff3ca324364a6ccd3",
+  "dirty": false,
   "dirty_scope": "tracked and untracked files outside results/",
   "note": null,
-  "code_sha256": "6e751f7c04ffd176c4d321056994e2bc816439a5742ea3d3be1fa04119b17a04"
+  "code_sha256": "f7a75e28bb6e6bb65abdc1e58044c9eff1d0d402744dcd0a8a3db323364940e8"
  },
  "archive": {
   "national_2023-06.sqlite": "be24b1d4be6c6c1713e51b8434ce7198cc731a229f3209dd89ae81562c8203cc",
