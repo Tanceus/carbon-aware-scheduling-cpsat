@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import math
+import sys
 from itertools import pairwise
 from pathlib import Path
 
@@ -1977,6 +1978,16 @@ def main() -> int:
         f"{tests_text(tests)} (results/test_counts.json)." if tests else "PENDING (no test_counts.json)",
         "",
     ]
+    if len(heuristics) == 4 and len(online) == 2:
+        sys.path.insert(0, str(ROOT / "experiments"))
+        import plots
+
+        names = [f"heuristics_{n}.json" for n in RUN_LABEL]
+        plots.edge_figure(
+            [RESULTS / n for n in names if (RESULTS / n).exists()],
+            [RESULTS / f"exp_online_{w}.json" for w in ("winter_2023", "summer_2023")],
+            RESULTS,
+        )
     out = RESULTS / "SUMMARY.md"
     out.write_text("\n".join(lines), encoding="utf-8", newline="\n")
     print(f"wrote {out}")

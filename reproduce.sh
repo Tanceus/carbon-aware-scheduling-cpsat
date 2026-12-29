@@ -71,7 +71,7 @@ for f in results/exp_b_crossover.json results/exp_b_crossover_summer.json result
          results/heuristics_exp_b_trace.json \
          results/heuristics_exp_b_trace_summer.json \
          results/exp_online_summer_2023.json results/exp_online_winter_2023.json \
-         results/exp_scaling.json results/exp_scaling_trace.json results/fig_scaling.pdf \
+         results/exp_scaling.json results/exp_scaling_trace.json results/fig_scaling.pdf results/fig_edge.pdf \
          results/payoff.json results/fig_payoff.pdf results/crossover_tests.json \
          results/test_counts.json results/SUMMARY.md README.md; do
   echo "  $f"

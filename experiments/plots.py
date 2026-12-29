@@ -324,6 +324,74 @@ def scaling_figure(json_paths: list[Path], out_dir: Path, fmt: str = "pdf") -> P
     return path
 
 
+def edge_figure(heuristics: list[Path], online: list[Path], out_dir: Path, fmt: str = "pdf") -> Path:
+    """CP-SAT's gap to greedy, to the best heuristic, and online: high contention, loose slack."""
+
+    def rows(path: Path) -> tuple[dict, list[dict]]:
+        res = json.loads(Path(path).read_text(encoding="utf-8"))
+        keep = [c for c in res["cells"] if c["contention"] == "high" and c["slack"] == "loose"]
+        return res, sorted((c for c in keep if c["n_jobs"] >= 100), key=lambda c: c["n_jobs"])
+
+    panels: list[tuple[str, list]] = [
+        ("Offline, against greedy", []),
+        ("Offline, against the best heuristic", []),
+        ("Online, against the best heuristic", []),
+    ]
+    for p in heuristics:
+        res, cells = rows(p)
+        look = ("trace" if "trace" in res["source"] else "synthetic", "summer" in res["source"])
+        for i, h in enumerate(("greedy", "best")):
+            panels[i][1].append((*look, [(c["n_jobs"], c["versus"][h]["gap_pct"]) for c in cells]))
+    for p in online:
+        res, cells = rows(p)
+        gaps = [(c["n_jobs"], c["gap_pct"]["best_heuristic"]) for c in cells]
+        panels[2][1].append(("trace", "summer" in res["window"], gaps))
+    sizes = sorted({n for _, runs in panels for *_, g in runs for n, _ in g})
+    fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.2), sharey=True)
+    fig.patch.set_facecolor(SURFACE)
+    shift = {
+        ("synthetic", False): -0.24,
+        ("synthetic", True): -0.08,
+        ("trace", False): 0.08,
+        ("trace", True): 0.24,
+    }
+    for ax, (title, runs) in zip(axes, panels, strict=True):
+        _style(ax)
+        ax.grid(False, axis="x")
+        ax.axhline(0, color=INK_2, linewidth=0.8)
+        for jobs, summer, gaps in runs:
+            k = 0 if jobs == "synthetic" else 1
+            ax.errorbar(
+                [sizes.index(n) + shift[jobs, summer] for n, _ in gaps],
+                [g["mean"] for _, g in gaps],
+                yerr=[[g["mean"] - g["lo"] for _, g in gaps], [g["hi"] - g["mean"] for _, g in gaps]],
+                color=SERIES[k],
+                marker=MARKERS[k],
+                markersize=5,
+                markerfacecolor=SURFACE if summer else SERIES[k],
+                linestyle="none",
+                elinewidth=1.2,
+                label=f"{jobs} jobs, {'summer' if summer else 'winter'}",
+            )
+        ax.set_title(title, fontsize=8, color=INK)
+        ax.set_xticks(range(len(sizes)), [str(n) for n in sizes])
+        ax.set_xlim(-0.5, len(sizes) - 0.5)
+        ax.set_xlabel("jobs", fontsize=8, color=INK_2)
+    absent = [n for n in sizes if all(n != m for *_, g in panels[2][1] for m, _ in g)]
+    for n in absent:
+        axes[2].text(sizes.index(n), 0.35, "not run", fontsize=7, color=INK_2, ha="center")
+    axes[0].set_ylabel("mean carbon gap, %", fontsize=8, color=INK_2)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(
+        handles, labels, fontsize=7.5, frameon=False, ncol=4, loc="lower center", bbox_to_anchor=(0.5, 0.97)
+    )
+    fig.tight_layout()
+    path = Path(out_dir) / f"fig_edge.{fmt}"
+    fig.savefig(path, metadata=PDF_META if fmt == "pdf" else None, facecolor=SURFACE, bbox_inches="tight")
+    plt.close(fig)
+    return path
+
+
 def exp_a_figures(json_path: Path, out_dir: Path, fmt: str = "pdf") -> list[Path]:
     res = json.loads(Path(json_path).read_text(encoding="utf-8"))
     cells = res["cells"]

@@ -2014,4 +2014,4 @@ So the stored value is the last version, published too late for scheduling. Savi
 
 ## Test suite
 
-153 test functions, 1212 parametrized cases (results/test_counts.json).
+154 test functions, 1213 parametrized cases (results/test_counts.json).

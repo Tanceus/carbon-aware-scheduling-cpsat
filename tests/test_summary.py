@@ -379,3 +379,10 @@ def test_committed_scaling_results_and_verdicts():
             assert c["gap_pct"]["mean"] == pytest.approx(sum(g) / len(g), abs=1e-9)
     text = "\n".join(S.scaling_section(runs))
     assert text.count(": met") == 3 and "not met" not in text
+
+
+def test_edge_figure_is_drawn_the_same_twice(tmp_path):
+    heur = [S.RESULTS / f"heuristics_{n}.json" for n in ("exp_b_crossover", "exp_b_trace_summer")]
+    online = [S.RESULTS / "exp_online_winter_2023.json"]
+    first = plots.edge_figure(heur, online, tmp_path).read_bytes()
+    assert plots.edge_figure(heur, online, tmp_path).read_bytes() == first

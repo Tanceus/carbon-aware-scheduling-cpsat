@@ -117,7 +117,7 @@ How each source was checked:
 # References cited in the paper only
 
 Checked 2026-12-27 in the same way (doi.org redirect and Crossref record). These entries are not in
-the README. Each carries `[VERIFY]` until the author has checked it.
+the README, except entry 12, which is in both. Each carries `[VERIFY]` until the author has checked it.
 
 ## 9. Federgruen and Groenevelt, Operations Research 1986 [VERIFY]
 
@@ -148,3 +148,15 @@ the README. Each carries `[VERIFY]` until the author has checked it.
 - Year: 2025 (June).
 - DOI: 10.1016/j.cie.2025.111065
 - Used for: a constraint-programming model of flexible job shops with energy cost, peak demand and emissions as objectives (from the abstract; full text not read).
+
+## 12. Weng et al., NSDI 2022 [VERIFY]
+
+Checked 2026-12-29.
+
+- URL checked: https://github.com/alibaba/clusterdata/tree/master/cluster-trace-gpu-v2020 (README of the trace; its BibTeX entry read). The USENIX page and dblp refused automated access and were not read.
+- Title: "MLaaS in the Wild: Workload Analysis and Scheduling in Large-Scale Heterogeneous GPU Clusters"
+- Authors: Qizhen Weng; Wencong Xiao; Yinghao Yu; Wei Wang; Cheng Wang; Jian He; Yong Li; Liping Zhang; Wei Lin; Yu Ding.
+- Venue: 19th USENIX Symposium on Networked Systems Design and Implementation (NSDI 22). Page numbers are not in that entry and are left out.
+- Year: 2022.
+- DOI: none given.
+- Used for: the source of the cluster trace (README and paper). The paper itself was not read.

@@ -1,13 +1,23 @@
 # carbon-aware-scheduling-cpsat
 
-Status: research code, version 0.3.0. **Paper: in preparation, not submitted.**
+Status: research code, version 0.4.0. **Paper: in preparation, not submitted.**
+
+**New in 0.4.0** (each experiment was specified in `docs/preregistration.md` before it was run; results in section 4):
+
+- Experiments A and B repeated with jobs from a real GPU cluster trace.
+- Two stronger heuristics, best-of-k and a local search, next to greedy.
+- Experiment F: online scheduling. Jobs arrive over time and only the forecasts issued by then are known.
+- Experiments A and C repeated with forecasts as they had been issued. The forecast rows of earlier versions used values published too late to plan with.
+- Experiment G: solve time and gap for up to 1000 jobs.
+- An estimate of the solver's own carbon, and crossover counts corrected for multiple tests.
 
 ## 1. Problem
 
 When does an exact constraint-programming scheduler (CP-SAT) place
 deadline-constrained compute jobs on a capacity-limited cluster with less
 carbon than a greedy heuristic, given half-hourly carbon intensity of the GB
-grid, and when is greedy already enough?
+grid, and when is a simple heuristic already enough? Does the answer change when
+jobs arrive over time and only a forecast is known?
 
 ## 2. Why it matters
 
@@ -21,7 +31,7 @@ The answer depends on slack, capacity contention and how good the carbon forecas
  NESO GB Carbon Intensity API --> data/raw/*.csv --> src/data.py --> CI per 30-min slot
                                                      (oracle = actual | forecast | persistence)
                                                                      |
- src/jobs.py: seeded synthetic jobs ----------------------------+    |
+ src/jobs.py: seeded synthetic jobs, or trace jobs -------------+    |
    (release, duration, deadline from slack, kW, GPU demand)     |    |
    capacity from target contention                              v    v
                                                     Instance(jobs, CI, capacity)
@@ -37,12 +47,14 @@ The answer depends on slack, capacity contention and how good the carbon forecas
                        results/*.json --> results/SUMMARY.md, results/fig_*.pdf, this README
 ```
 
-- **Jobs**: fixed duration, release time, hard deadline, constant power draw, integer GPU demand; 30-minute slots; workloads are synthetic (see `docs/workloads.md`).
+- **Jobs**: fixed duration, release time, hard deadline, constant power draw, integer resource demand; 30-minute slots. Synthetic jobs come from a seeded generator, trace jobs from the Alibaba GPU cluster trace 2020 (both in `docs/workloads.md`).
 - **CP-SAT**: one interval per job with start in `[release, deadline - duration]`, `AddCumulative` per resource plus redundant time-indexed capacity rows, objective = sum of power x slot hours x CI over occupied slots in integer milligrams; one worker, fixed seed, deterministic time limit (`src/scheduler/params.py`). No schedule means the status is `INFEASIBLE`, never a fallback.
 - **Greedy**: earliest deadline first; each job takes its cheapest window that still fits every resource; a job that does not fit is reported unscheduled, never placed late.
+- **Stronger heuristics** (`src/scheduler/heuristics.py`): *best-of-k*, the best of greedy in 32 random job orders and its own; *local search*, which re-places single jobs and pairs starting from greedy's schedule. The *best heuristic* is the best of all three per instance.
+- **Online** (`src/online.py`): in every slot with waiting jobs the policy plans all of them again with the newest forecast issued by then. It is never given a later job, a later forecast or an actual intensity (`tests/test_online.py`).
 - **ASAP** and the other counterfactuals in `src/baselines.py` (latest start, random start) ignore carbon; ASAP may run late and records it.
 - **Wiesner-style shifting** (`src/scheduler/wiesner.py`), re-implemented from the paper text of Wiesner et al. (Middleware 2021, section 5.2.1; their code was not consulted): every job is shifted on its own to its cheapest contiguous window (non-interrupting) or to its cheapest individual slots (interrupting). As in the paper, capacity is ignored, so these schedules are compared on carbon and on how often they exceed capacity, not offered as feasible alternatives.
-- **Experiments.** B: CP-SAT vs greedy over job count x contention x slack (winter, and the same jobs on the summer window). A: savings vs slack under three CI information modes, repeated on two 2023 windows with forecasts as they had been issued at the decision. C: savings against three counterfactuals. D: scale with a training / batch / ETL job mix and two capacity-limited resources (GPU count and power). E: a stylized greener-grid sensitivity that shrinks the CI's variation around its mean.
+- **Experiments.** B: CP-SAT vs greedy over job count x contention x slack (winter, and the same jobs on the summer window). A: savings vs slack under three CI information modes, repeated on two 2023 windows with forecasts as they had been issued at the decision. C: savings against three counterfactuals. D: scale with a training / batch / ETL job mix and two capacity-limited resources (GPU count and power). E: a stylized greener-grid sensitivity that shrinks the CI's variation around its mean. F: online, trace jobs, issued forecasts. G: scaling to 1000 jobs.
 - Every schedule is scored on the **actual** CI, whatever CI it was planned on. Means carry percentile bootstrap 95% confidence intervals over N seeded instances. Full model and the audit of the code it was extracted from: `docs/extraction_audit.md`.
 
 ## 4. Results
@@ -53,7 +65,10 @@ Figures: `results/fig_b_gap_heatmap.pdf`, `results/fig_b_runtime.pdf`,
 `results/fig_b_summer_gap_heatmap.pdf`, `results/fig_b_summer_runtime.pdf`,
 `results/fig_a_savings.pdf`, `results/fig_c_baselines.pdf`,
 `results/fig_d_gap_heatmap.pdf`, `results/fig_d_runtime.pdf`,
-`results/fig_e_sensitivity.pdf`.
+`results/fig_e_sensitivity.pdf`, `results/fig_payoff.pdf`,
+`results/fig_trace_workload.pdf`, `results/fig_b_trace_gap_heatmap.pdf`,
+`results/fig_b_trace_summer_gap_heatmap.pdf`, `results/fig_scaling.pdf` and
+`results/fig_edge.pdf` (CP-SAT's gap to greedy, to the best heuristic, and online).
 
 <!-- RESULTS:BEGIN (generated by scripts/make_summary.py from results/*.json; do not edit) -->
 
@@ -347,13 +362,15 @@ N = 30 per cell. The oracle knows all jobs and the actual intensity in advance. 
 
 ## 5. Reproduce
 
-Requires Python >= 3.11 and [uv](https://docs.astral.sh/uv/). The GB data is
-downloaded by the first step (about 15 requests, one per second); the
-experiments then take most of the run time, almost all of it Experiment B
-(per-solve wall times and the worker count are recorded in
-`results/exp_b_crossover.json`).
+Requires Python >= 3.11 and [uv](https://docs.astral.sh/uv/). The first steps
+download the data: the GB series (one request per second), three files of the
+cluster trace and nine files of the forecast archive (sizes in `DATASETS.md`).
+The experiments then take more than a day on a laptop with 8 workers, most of it
+Experiments B and D on both job types (per-solve wall times and the worker count are
+recorded in the results files). An interrupted run continues from its saved solves if
+the experiment is started again without `--fresh`.
 
-Test suite: <!-- TESTS:BEGIN (generated from results/test_counts.json) -->153 test functions, 1212 parametrized cases<!-- TESTS:END -->.
+Test suite: <!-- TESTS:BEGIN (generated from results/test_counts.json) -->154 test functions, 1213 parametrized cases<!-- TESTS:END -->.
 
 bash:
 
@@ -375,8 +392,9 @@ uv run --locked ruff check .
 pwsh -File scripts/banned_terms.ps1
 ```
 
-`reproduce.sh` runs: fetch (only missing windows) -> Experiment B -> A -> C ->
-figures -> test counts -> `results/SUMMARY.md` and the generated blocks of this README. Results do not
+`reproduce.sh` runs: fetch (only missing files) -> trace jobs -> Experiments B, A, C, D, E ->
+B and A on trace jobs -> A and C with issued forecasts -> stronger heuristics -> online ->
+scaling -> figures -> test counts -> `results/SUMMARY.md` and the generated blocks of this README. Results do not
 depend on the number of worker processes or on the Python version (3.11 and
 3.13 compared on one machine); only wall-clock times do. The API
 can revise historical values, so a fresh download may differ from the files
@@ -388,13 +406,15 @@ used here: compare its SHA-256 with `DATASETS.md`.
 - **Workloads.** In the synthetic workload, durations, releases, power and GPU demand are drawn from round-number distributions (`docs/workloads.md`). The Experiment D job mix (training / batch / ETL) and its power ranges are assumptions too. The trace jobs have real durations, GPU requests and submission times, but the trace has no deadlines and no power: slack, power per GPU and cluster size are assumptions there as well, and it is one cluster in one two-month period.
 - **Fixed-duration, non-preemptive, independent jobs** with constant power; no precedence, no pausing, no speed scaling.
 - **Single region (GB)**, no spatial shifting or price arbitrage, and **one 90-day window per season** (winter 2025-26, summer 2026); Experiment B runs the same jobs on both. A day with any missing or zero actual intensity is dropped whole; the days used per window are stated with the results above.
-- **No live execution.** Jobs are never run; carbon is computed from the data.
-- **Oracle mode is an upper bound.** Experiment B and the oracle rows of A and C schedule with perfect knowledge of the actual CI.
+- **No live execution.** Jobs are never run; carbon is computed from the data. Every scheduler knows the exact duration of a job once it has arrived.
+- **Online and offline results use different carbon data.** Forecasts by issue time exist only for the 2023 windows, so the step from the offline gaps to the online gaps is not a controlled comparison. The online policies plan with one forecast; none models its uncertainty or future arrivals.
+- **The best heuristic is the best of three simple ones**, chosen per instance. A better one may close more of the gap.
+- **Oracle mode is an upper bound.** Experiments B, D, E and G and the oracle rows of A and C schedule with perfect knowledge of the actual CI.
 - **The baseline is a modelling assumption.** Savings depend on which carbon-unaware counterfactual is assumed (Experiment C); there is no single "true" baseline.
 - **The forecast rows of Experiments A and C are optimistic.** They use the forecast that the API returns for past slots. The API overwrites its forecasts, and a comparison with archived snapshots shows that this value is the last version, not one a scheduler could have had when it planned. The persistence rows have the same kind of problem: they use the intensity 24 hours before each slot, but all jobs are planned at the start, so for slots more than a day ahead those values were not known yet either. The rerun with archived forecasts (`docs/preregistration.md`, section 4; results above) shows clearly smaller savings and is the realistic case. It covers two other windows, because no archive exists for winter 2025-26, so it corrects the size of the effect, not the individual rows. No other forecaster was tried.
 - **Null and weak findings.** With tight slack, or when capacity does not bind, CP-SAT and greedy give the same or practically the same carbon (Experiment B). Persistence forecasts in winter give the weakest savings, with confidence intervals that reach zero at the largest slack and individual instances that emit more than ASAP (Experiment A). Some tight-slack Experiment B cells clear the crossover rule with mean gaps far below any practical significance (see the crossover table above).
 - **Time-limited solves.** In the larger cells under medium or high contention, many CP-SAT solves stop at the deterministic time limit with a feasible, not proven optimal, schedule. Where CP-SAT hit its time limit (FEASIBLE), the reported gap is a lower bound. The OPTIMAL and FEASIBLE counts behind every crossover cell are listed in the results above.
-- **"Never worse than greedy" holds only where CP-SAT proves optimality.** In Experiment B (one resource) no paired instance had CP-SAT above greedy in either season. In Experiment D (job mix, two resources) most larger solves stop at the time limit, some far above their proven bound, and in some of those time-limited instances CP-SAT's schedule emitted more than greedy's (negative gaps, counted in the results above). A tenfold longer limit on a subset left most of those cells unproven and moved the gap only slightly.
+- **"Never worse than greedy" holds only where CP-SAT proves optimality.** In Experiment B (one resource) no paired instance had CP-SAT above greedy in either season. On trace jobs this happened in a few time-limited instances (negative gaps, counted in `results/SUMMARY.md`). In Experiment D (job mix, two resources) most larger solves stop at the time limit, some far above their proven bound, and in some of those time-limited instances CP-SAT's schedule emitted more than greedy's (negative gaps, counted in the results above). A tenfold longer limit on a subset left most of those cells unproven and moved the gap only slightly.
 - **Selection in some cells.** Where greedy fails to place every job, those instances have no gap value; the gap in those cells uses the remaining instances only and is shown with its smaller n.
 - **Wiesner-style baseline.** A re-implementation from the paper text, not the authors' code. It ignores capacity as the paper does, so its lower carbon under contention comes from exceeding capacity (and, when interrupting, from splitting jobs with no checkpoint cost); it is a reference point, not a feasible schedule.
 - **Greener-grid sensitivity is stylized, not a forecast.** Experiment E rescales one observed trace around its mean. A real greener grid would also change the mean and the daily shape. Because the rescaling is affine, it can change which schedule is cheapest only through cost rounding and ties; most CP-SAT and greedy schedules are identical across factors (counts in `results/SUMMARY.md`), and the change is mainly in how much is saved.
@@ -412,6 +432,7 @@ All entries below still need to be checked against the publisher's page. [VERIFY
 6. R. Bostandoost, W. A. Hanafy, A. Lechowicz, N. Bashir, P. Shenoy, M. Hajiesmaili. "Data-driven Algorithm Selection for Carbon-Aware Scheduling." ACM SIGEnergy Energy Informatics Review, 2024. Closest in spirit to this study's question. [VERIFY]
 7. Google OR-Tools, Google LLC, v9.15. Software; CP-SAT solver, https://developers.google.com/optimization/cp/cp_solver. [VERIFY]
 8. A. Bruce, L. Ruff, J. Kelloway, F. MacMillan, A. Rogers. "Carbon Intensity Forecast Methodology." National Grid ESO (now NESO), January 2021. Source of the forecast and actual series used here. [VERIFY]
+9. Q. Weng et al. "MLaaS in the Wild: Workload Analysis and Scheduling in Large-Scale Heterogeneous GPU Clusters." USENIX NSDI 2022. The paper that describes the cluster trace used here. [VERIFY]
 
 ## 8. Citation
 
@@ -422,7 +443,7 @@ repository" button), or:
 @software{nalawade_carbon_aware_scheduling_cpsat,
   author  = {Nalawade, Tanishq},
   title   = {carbon-aware-scheduling-cpsat: CP-SAT vs greedy carbon-aware scheduling on GB grid data},
-  version = {0.3.0},
+  version = {0.4.0},
   year    = {2026},
   note    = {Paper in preparation, not submitted}
 }
@@ -432,21 +453,22 @@ repository" button), or:
 
 Code was developed with AI coding assistance; every reported number is generated by the scripts in this repository and reproducible with reproduce.sh.
 
-The results files of Experiments A, B, C and E record git commit `eef8105` (eef8105ed2766e809e07a9bbae055f4e4667e271). Commit messages were edited before publication, which renamed that commit to `e10e82f` (e10e82f7ff43bcd3222d681a2636a5c3d84a4d20) with identical content; the code fingerprint recorded in those files (`0879769d503abb4abc1bff8bc6feba7467afbf0fc5b3ac9da3b1a4c6da22678d`) still matches the code at that commit. Experiment D (cold and warm start) was run at `9076b6b` (9076b6b803133dd6b8ede14e7287f99779d38fff), after the edit. The cell averages of Experiments B and D were later switched from Python's built-in `sum`, whose last digits depend on the Python version, to an exactly rounded sum; the recorded values did not change, and a test rebuilds them from the recorded instances.
+The results files of Experiments A, B, C and E record git commit `eef8105` (eef8105ed2766e809e07a9bbae055f4e4667e271). Commit messages were edited before publication, which renamed that commit to `e10e82f` (e10e82f7ff43bcd3222d681a2636a5c3d84a4d20) with identical content; the code fingerprint recorded in those files (`0879769d503abb4abc1bff8bc6feba7467afbf0fc5b3ac9da3b1a4c6da22678d`) still matches the code at that commit. Experiment D (cold and warm start) was run at `9076b6b` (9076b6b803133dd6b8ede14e7287f99779d38fff), after the edit. The cell averages of Experiments B and D were later switched from Python's built-in `sum`, whose last digits depend on the Python version, to an exactly rounded sum; the recorded values did not change, and a test rebuilds them from the recorded instances. The experiments added in 0.4.0 record the commit they were run at in their results files.
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
-| `src/` | model, schedulers (`scheduler/cpsat.py`, `greedy.py`, `asap.py`, `wiesner.py`, `params.py`), baselines, metrics, generators (single type and job mix), seeds, data loader; standard library + OR-Tools only |
-| `experiments/` | `exp_crossover.py` (B and D), `exp_slack.py` (A), `exp_baseline.py` (C), `exp_sensitivity.py` (E), `config.yaml`, plots |
-| `scripts/` | `fetch_gb.py`, `count_tests.py`, `make_summary.py`, `banned_terms.sh` / `.ps1` |
+| `src/` | model, schedulers (`scheduler/cpsat.py`, `greedy.py`, `heuristics.py`, `asap.py`, `wiesner.py`, `params.py`), online simulator (`online.py`), issued forecasts (`issued.py`), baselines, metrics, generators (single type, job mix, trace jobs), seeds, data loader; standard library + OR-Tools only |
+| `experiments/` | `exp_crossover.py` (B, D and G), `exp_slack.py` (A), `exp_baseline.py` (C), `exp_sensitivity.py` (E), `exp_heuristics.py`, `exp_online.py` (F), `analysis_bd.py`, `config.yaml`, plots |
+| `scripts/` | `fetch_gb.py`, `fetch_trace.py`, `fetch_forecasts.py`, `extract_trace.py`, `check_forecast_vintage.py`, `count_tests.py`, `make_summary.py`, `banned_terms.sh` / `.ps1` |
 | `tests/` | pytest suite (deadline, capacity, CP-SAT <= greedy, determinism, baselines, metrics, data loader, experiment summaries); counts in section 5 |
 | `results/` | JSON results, figures, `SUMMARY.md` |
 | `data/sample/` | 7-day sample of the GB data used by the tests |
-| `docs/` | `extraction_audit.md`, `workloads.md`, `citations.md`, `related_work_notes.md` |
+| `docs/` | `preregistration.md`, `extraction_audit.md`, `workloads.md`, `citations.md`, `related_work_notes.md` |
 
 ## Licence and data
 
-Code: Apache-2.0 (`LICENSE`). Data: NESO GB Carbon Intensity API, CC BY 4.0;
-attribution in `NOTICE` and details in `DATASETS.md`. No other data source is used.
+Code: Apache-2.0 (`LICENSE`). Data: NESO GB Carbon Intensity API (CC BY 4.0), Alibaba GPU
+cluster trace 2020 (CC BY 4.0) and an archive of NESO forecasts by issue time (MIT);
+attribution in `NOTICE`, details in `DATASETS.md`. No other data source is used.
