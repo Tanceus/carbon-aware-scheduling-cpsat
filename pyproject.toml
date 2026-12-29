@@ -1,6 +1,6 @@
 [project]
 name = "carbon-aware-scheduling-cpsat"
-version = "0.1.0"
+version = "0.4.0"
 description = "CP-SAT vs greedy carbon-aware scheduling of deadline-constrained jobs on GB grid data"
 readme = "README.md"
 license = "Apache-2.0"
