@@ -26,10 +26,12 @@ Invoke-Step @('scripts/fetch_gb.py')
 Invoke-Step @('experiments/exp_crossover.py', '--workers', "$workers", '--fresh')
 Invoke-Step @('experiments/exp_slack.py', '--workers', "$workers")
 Invoke-Step @('experiments/exp_baseline.py', '--workers', "$workers")
+Invoke-Step @('experiments/plots.py', '--readme')
 Invoke-Step @('scripts/make_summary.py')
 
 Write-Output ''
 Write-Output 'Results written to:'
 @('results/exp_b_crossover.json', 'results/exp_a_slack.json', 'results/exp_c_baseline.json',
   'results/fig_b_gap_heatmap.pdf', 'results/fig_b_runtime.pdf', 'results/fig_a_savings.pdf',
-  'results/fig_c_baselines.pdf', 'results/SUMMARY.md', 'README.md') | ForEach-Object { "  $_" }
+  'results/fig_c_baselines.pdf', 'results/fig_b_gap_heatmap.png', 'results/fig_a_savings.png',
+  'results/SUMMARY.md', 'README.md') | ForEach-Object { "  $_" }

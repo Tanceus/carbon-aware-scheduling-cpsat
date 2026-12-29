@@ -23,6 +23,10 @@ This study uses **one** data source. No other data is used.
 The **persistence** CI mode is derived, not fetched: `actual` lagged by 24 h
 (48 slots).
 
+**⚠ Results that use the forecast or the persistence CI mode are not reliable and
+are being rerun.** Both modes contain values from after the moment of planning; the
+note at the top of `README.md` says why.
+
 These are *average* intensities of the GB grid mix, not *marginal* emission
 factors (see README limitations).
 

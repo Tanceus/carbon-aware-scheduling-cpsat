@@ -10,6 +10,8 @@ with a grey midpoint when any value is negative.
 from __future__ import annotations
 
 import json
+import shutil
+import tempfile
 from pathlib import Path
 
 import matplotlib
@@ -238,6 +240,17 @@ MODE_LABEL = {
     "persistence": "persistence (actual, 24 h lag)",
 }
 METHOD_LABEL = {"cpsat": "CP-SAT", "greedy": "greedy"}
+# Modes that use information from after the moment of planning (see the note at the top of README.md).
+UNRELIABLE = ("forecast", "persistence")
+WARN = "#a3261f"
+
+
+def _mode_title(ax, mode: str) -> None:
+    label = MODE_LABEL.get(mode, mode)
+    if mode in UNRELIABLE:
+        ax.set_title(f"{label}\n⚠ not reliable, being rerun", fontsize=8.5, color=WARN)
+    else:
+        ax.set_title(label, fontsize=8.5, color=INK)
 
 
 def _savings(cell: dict) -> tuple[float | None, float | None, float | None]:
@@ -294,8 +307,8 @@ def exp_a_figures(json_path: Path, out_dir: Path, fmt: str = "pdf") -> list[Path
                     label=METHOD_LABEL.get(method, method),
                 )
             ax.set_xticks(xs, [f"{s:g}" for s in slacks])
-            if r == 0:
-                ax.set_title(MODE_LABEL.get(mode, mode), fontsize=8.5, color=INK)
+            if r == 0 or mode in UNRELIABLE:
+                _mode_title(ax, mode)
             if r == len(windows) - 1:
                 ax.set_xlabel("slack ratio", fontsize=8, color=INK_2)
             if c == 0:
@@ -359,7 +372,7 @@ def exp_c_figures(json_path: Path, out_dir: Path, fmt: str = "pdf") -> list[Path
                     label=window if yi == 0 else None,
                 )
         ax.set_yticks(range(len(bases)), [b.replace("_", " ") for b in bases], fontsize=8)
-        ax.set_title(MODE_LABEL.get(mode, mode), fontsize=8.5, color=INK)
+        _mode_title(ax, mode)
         ax.set_xlabel("CP-SAT savings vs baseline, %", fontsize=8, color=INK_2)
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(
@@ -386,9 +399,24 @@ def exp_c_figures(json_path: Path, out_dir: Path, fmt: str = "pdf") -> list[Path
     return [p]
 
 
+README_CHARTS = ("fig_b_gap_heatmap.png", "fig_a_savings.png")
+
+
+def readme_charts(results: Path) -> list[Path]:
+    """The two charts shown in README.md, as PNG images."""
+    with tempfile.TemporaryDirectory() as tmp:
+        exp_b_figures(results / "exp_b_crossover.json", Path(tmp), "png")
+        exp_a_figures(results / "exp_a_slack.json", Path(tmp), "png")
+        return [Path(shutil.copyfile(Path(tmp) / name, results / name)) for name in README_CHARTS]
+
+
 if __name__ == "__main__":
     import sys
 
+    if sys.argv[1] == "--readme":
+        for f in readme_charts(Path(__file__).resolve().parents[1] / "results"):
+            print(f"wrote {f}")
+        raise SystemExit(0)
     src = Path(sys.argv[1])
     dst = Path(sys.argv[2]) if len(sys.argv) > 2 else src.parent
     fmt = sys.argv[3] if len(sys.argv) > 3 else "pdf"

@@ -41,3 +41,32 @@ def test_empty_results_give_pending_block():
     block = S.readme_block(None, None, None)
     assert block[0] == S.BEGIN and block[-1] == S.END
     assert any("PENDING" in line for line in block)
+
+
+def _committed():
+    return (S.load(f"exp_{name}.json") for name in ("b_crossover", "a_slack", "c_baseline"))
+
+
+def test_every_forecast_and_persistence_row_is_marked():
+    b, a, c = _committed()
+    texts = {"README": S.readme_block(b, a, c), "summary": S.exp_a_section(a) + S.exp_c_section(c)}
+    for name, lines in texts.items():
+        assert any("| oracle |" in x for x in lines), name
+        rows = [x for x in lines if x.startswith(("| winter |", "| summer |", "- winter, ", "- summer, "))]
+        modes = [x for x in rows if any(m in x for m in S.UNRELIABLE)]
+        assert modes, name
+        assert all(S.MARK in x for x in modes), name
+        assert not any("⚠" in x for x in rows if x not in modes), name
+    heads = [x for x in S.exp_a_section(a) if x.startswith("| slack |")]
+    assert len(heads) == 2
+    assert all(x.count("⚠ forecast:") == x.count("⚠ persistence:") == 2 for x in heads)
+    assert not any("⚠ oracle" in x for x in heads)
+
+
+def test_committed_readme_and_summary_are_up_to_date():
+    b, a, c = _committed()
+    assert "\n".join(S.readme_block(b, a, c)) in S.README.read_text(encoding="utf-8")
+    summary = (S.RESULTS / "SUMMARY.md").read_text(encoding="utf-8")
+    assert S.NOTE in summary.split("## Experiment B")[0]
+    for section in (S.exp_b_section(b), S.exp_a_section(a), S.exp_c_section(c)):
+        assert "\n".join(section) in summary
