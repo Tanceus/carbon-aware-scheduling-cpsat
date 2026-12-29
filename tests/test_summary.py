@@ -332,3 +332,29 @@ def test_best_heuristic_is_never_above_another_one():
     for n in ("exp_b_crossover", "exp_b_crossover_summer", "exp_b_trace", "exp_b_trace_summer"):
         for c in S.load(f"heuristics_{n}.json")["cells"]:
             assert sum(c["best_is"].values()) <= c["n_instances"]
+
+
+def test_committed_online_cells_follow_from_the_instances():
+    import exp_online as F
+
+    runs = [S.load(f"exp_online_{w}.json") for w in ("summer_2023", "winter_2023")]
+    for r in runs:
+        assert len(r["instances"]) == 360 and len(r["cells"]) == 12
+        for c in r["cells"]:
+            key = (c["n_jobs"], c["contention"], c["slack"])
+            rows = [x for x in r["instances"] if (x["n_jobs"], x["contention"], x["slack"]) == key]
+            derived = [F.compare(x) for x in rows]
+            for name in ("savings_pct", "regret_pct", "gap_pct"):
+                for m, stat in c[name].items():
+                    v = [d[name][m] for d in derived if d[name][m] is not None]
+                    assert stat["n"] == len(v) and stat["mean"] == pytest.approx(sum(v) / len(v), abs=1e-9)
+            for m in c["late_jobs"]:
+                assert c["late_jobs"][m] == sum(x[m]["late"] for x in rows)
+                assert c["capacity_violations"][m] == 0
+            for x in rows:  # every online job ran, and no schedule beats a proven oracle on time
+                assert all(x[p]["unscheduled"] == 0 for p in F.POLICIES)
+                for p in F.POLICIES:
+                    if x["oracle"]["status"] == "OPTIMAL" and x[p]["late"] == 0:
+                        assert x[p]["carbon_g"] >= x["oracle"]["carbon_g"] * (1 - 1e-6)
+    f = S.online_facts(runs)
+    assert (f["word"], f["h1"], f["h2"], f["h3"]) == ("does not pay off", (24, 24), (0, 4), (0, True))

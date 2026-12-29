@@ -317,6 +317,17 @@ Crossover cells of 45 with at least 10 paired instances (after Holm's correction
 
 Crossover cells of 45 with at least 10 paired instances (after Holm's correction), against greedy and against the best heuristic: B, winter: 21 (17) and 22 (17); B, summer: 21 (16) and 22 (15); B on trace jobs, winter: 15 (9) and 13 (7); B on trace jobs, summer: 16 (12) and 14 (8).
 
+**Experiment F: online, with trace arrivals and issued forecasts.** Jobs arrive over the day; in every slot the waiting jobs are planned again, knowing only what had arrived and the newest forecast issued by then. CP-SAT saves carbon against running immediately (CI above zero in 24 of 24 cells), but it is ahead of the best heuristic in 0 of 24. By the pre-registered rule exact re-planning **does not pay off** online. The four cells with high contention, loose slack and at least 100 jobs, % [bootstrap 95% CI]:
+
+| window | jobs | savings: greedy | savings: best heuristic | savings: CP-SAT | savings: offline oracle | gap of CP-SAT to the best heuristic | late jobs: run immediately / best heuristic / CP-SAT |
+|---|---|---|---|---|---|---|---|
+| summer_2023 | 100 | 8.95 [4.66, 12.98] | 10.19 [6.69, 13.72] | 10.22 [6.75, 13.84] | 16.89 [13.52, 20.35] | 0.02 [-0.07, 0.14] | 18 / 2 / 2 |
+| summer_2023 | 250 | 13.09 [8.72, 17.51] | 13.19 [8.80, 17.76] | 13.29 [8.87, 17.67] | 19.29 [15.55, 22.94] | 0.10 [-0.01, 0.22] | 6 / 1 / 0 |
+| winter_2023 | 100 | 14.13 [8.97, 19.63] | 15.02 [10.58, 20.03] | 15.22 [10.92, 20.15] | 21.90 [17.16, 27.05] | 0.20 [-0.20, 0.59] | 18 / 11 / 10 |
+| winter_2023 | 250 | 14.89 [9.11, 20.89] | 16.83 [11.76, 22.30] | 17.51 [12.50, 22.80] | 22.87 [18.36, 27.61] | 0.72 [0.09, 1.54] | 6 / 7 / 0 |
+
+N = 30 per cell. The oracle knows all jobs and the actual intensity in advance. Late jobs can occur although every job could have been on time: a policy that waits for a cleaner hour can lose the capacity to a later arrival. All cells, regret and re-plan times: `results/SUMMARY.md`.
+
 <!-- RESULTS:END -->
 
 ## 5. Reproduce
@@ -327,7 +338,7 @@ experiments then take most of the run time, almost all of it Experiment B
 (per-solve wall times and the worker count are recorded in
 `results/exp_b_crossover.json`).
 
-Test suite: <!-- TESTS:BEGIN (generated from results/test_counts.json) -->151 test functions, 1210 parametrized cases<!-- TESTS:END -->.
+Test suite: <!-- TESTS:BEGIN (generated from results/test_counts.json) -->152 test functions, 1211 parametrized cases<!-- TESTS:END -->.
 
 bash:
 
