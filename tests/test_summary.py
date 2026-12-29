@@ -313,3 +313,22 @@ def test_trace_comparison_wording_matches_the_committed_results():
                 ]
                 assert c["trace_gap_pct"] == pytest.approx(sum(g) / len(g), abs=1e-9)
                 assert cells[c["n_jobs"], "high", "loose"] == c["trace_gap_pct"]
+
+
+def test_heuristics_wording_matches_the_committed_results():
+    runs = [S.load(f"heuristics_{n}.json") for n in ("exp_b_crossover", "exp_b_crossover_summer")]
+    runs += [S.load(f"heuristics_{n}.json") for n in ("exp_b_trace", "exp_b_trace_summer")]
+    f = S.heuristics_facts(runs)
+    assert (f["word"], f["met"], f["cells"]) == ("partly survives", 11, 12)
+    for r in runs:
+        source = S.load(r["source"])
+        assert r["source_code_sha256"] == source["git"]["code_sha256"]
+        for c in S.key_cells(r["cells"]):
+            v = c["versus"]
+            assert v["best"]["gap_pct"]["mean"] < v["greedy"]["gap_pct"]["mean"] / 2  # "by much less"
+
+
+def test_best_heuristic_is_never_above_another_one():
+    for n in ("exp_b_crossover", "exp_b_crossover_summer", "exp_b_trace", "exp_b_trace_summer"):
+        for c in S.load(f"heuristics_{n}.json")["cells"]:
+            assert sum(c["best_is"].values()) <= c["n_instances"]

@@ -298,6 +298,25 @@ Gap of greedy over CP-SAT, % [bootstrap 95% CI]:
 
 Crossover cells of 45 with at least 10 paired instances (after Holm's correction): winter 15 (9); summer 16 (12).
 
+**CP-SAT against stronger heuristics.** The same instances, compared with the best of greedy, greedy in 32 random job orders, and a local search from greedy's schedule. By the pre-registered rule CP-SAT's advantage **partly survives**: with high contention, loose slack and at least 100 jobs it stays ahead in 11 of 12 cells after Holm's correction, by much less than against greedy alone. Mean gap in those cells, % [bootstrap 95% CI]:
+
+| run | jobs | gap to greedy | gap to the best heuristic |
+|---|---|---|---|
+| B, winter | 100 | 6.03 [4.57, 7.79] | 1.90 [1.31, 2.78] |
+| B, winter | 250 | 5.59 [4.58, 6.76] | 1.18 [0.97, 1.40] |
+| B, winter | 500 | 6.34 [5.05, 7.79] | 1.41 [0.95, 2.03] |
+| B, summer | 100 | 7.68 [6.32, 9.15] | 2.45 [1.87, 3.08] |
+| B, summer | 250 | 6.74 [5.90, 7.62] | 1.65 [1.33, 2.01] |
+| B, summer | 500 | 6.87 [5.73, 8.16] | 1.43 [1.12, 1.81] |
+| B on trace jobs, winter | 100 | 3.26 [2.02, 4.60] | 0.68 [0.35, 1.08] |
+| B on trace jobs, winter | 250 | 3.34 [2.13, 4.71] | 0.62 [0.30, 0.93] |
+| B on trace jobs, winter | 500 | 4.57 [3.20, 6.05] | 1.24 [0.70, 1.84] |
+| B on trace jobs, summer | 100 | 3.22 [1.82, 4.74] | 0.36 [0.14, 0.65] |
+| B on trace jobs, summer | 250 | 5.04 [3.23, 7.16] | 0.85 [0.44, 1.31] |
+| B on trace jobs, summer | 500 | 3.40 [1.74, 4.96] | 0.14 [-1.27, 1.03] |
+
+Crossover cells of 45 with at least 10 paired instances (after Holm's correction), against greedy and against the best heuristic: B, winter: 21 (17) and 22 (17); B, summer: 21 (16) and 22 (15); B on trace jobs, winter: 15 (9) and 13 (7); B on trace jobs, summer: 16 (12) and 14 (8).
+
 <!-- RESULTS:END -->
 
 ## 5. Reproduce
@@ -308,7 +327,7 @@ experiments then take most of the run time, almost all of it Experiment B
 (per-solve wall times and the worker count are recorded in
 `results/exp_b_crossover.json`).
 
-Test suite: <!-- TESTS:BEGIN (generated from results/test_counts.json) -->149 test functions, 1208 parametrized cases<!-- TESTS:END -->.
+Test suite: <!-- TESTS:BEGIN (generated from results/test_counts.json) -->151 test functions, 1210 parametrized cases<!-- TESTS:END -->.
 
 bash:
 
