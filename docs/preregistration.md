@@ -73,7 +73,9 @@ exclusions, including solves whose wall time is inflated because the machine was
 
 ### Deviations
 
-None.
+None in the analysis. Correction to the description above, added 2026-12-29: the cold and the warm run of
+Experiment D ran at the same time, so up to 16 solves, not 8, ran at once. Wall time stays an upper bound on
+the solver's CPU-seconds.
 
 ## 2. Trace jobs: Experiments B and A with a real cluster workload
 
@@ -245,7 +247,9 @@ computed on the 2023 windows, so no savings were known for them.**
 
 ### Deviations
 
-None.
+None in the runs. Note added 2026-12-29: `results/forecast_vintage.json`, the data check this section starts
+from, was written before its script was committed; it recorded a changed working tree and a code fingerprint
+that matches no commit.
 
 ## 5. Online rolling horizon (Experiment F)
 
@@ -305,7 +309,9 @@ computed on an instance of the grid.**
 
 ### Deviations
 
-None.
+None in the runs. Correction to *What was already known*, added 2026-12-29: of section 2a, the winter run had
+finished on 2026-12-27 at 12:49 UTC, before this section was committed at 18:44 UTC; only its summer run was
+unfinished. What is said there about not having seen results applies to both.
 
 ## 6. Scaling (Experiment G)
 
@@ -335,3 +341,5 @@ grid. Their results were not looked at, and they are solved again in the run.
 
 - Execution only: the run with trace jobs was interrupted once and continued from its saved instances, with
   the same 4 workers.
+- Correction to *What was already known*, added 2026-12-29: of section 2a only the summer run was unfinished;
+  the winter run had finished (see section 5). What is said there about not having looked applies to both.

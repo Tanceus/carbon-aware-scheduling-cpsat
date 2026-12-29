@@ -328,6 +328,36 @@ def test_heuristics_wording_matches_the_committed_results():
             assert v["best"]["gap_pct"]["mean"] < v["greedy"]["gap_pct"]["mean"] / 2  # "by much less"
 
 
+def test_ci_n_shows_the_pairs_only_where_some_are_missing():
+    g = {"n": 29, "mean": 1.0, "lo": 0.5, "hi": 1.5}
+    assert S.ci_n(g, 30) == "1.00 [0.50, 1.50] n=29"
+    assert S.ci_n(g, 29) == "1.00 [0.50, 1.50]"
+    assert S.ci_n(None, 30) == "n/a"
+
+
+def test_payoff_table_counts_every_cell_once():
+    payoff = json.loads((S.RESULTS / "payoff.json").read_text(encoding="utf-8"))
+    rows = [x.strip("|").split("|") for x in S.payoff_lines(payoff) if x.startswith("|")][2:]
+    assert len(rows) == len(payoff["runs"])
+    for row in rows:
+        cells, *classes = (int(x) for x in row[1:6])
+        assert cells == sum(classes)
+
+
+def test_medium_slack_paragraph_follows_from_the_committed_cells():
+    runs = [json.loads((S.RESULTS / f"heuristics_{n}.json").read_text(encoding="utf-8")) for n in S.RUN_LABEL
+            if (S.RESULTS / f"heuristics_{n}.json").exists()]  # fmt: skip
+    text = " ".join(S.readme_heuristics_medium(runs))
+    trace = [c["versus"]["best"] for r in runs if "trace" in r["source"] for c in S.medium_cells(r["cells"])]
+    assert len(trace) == 6
+    means = [v["gap_pct"]["mean"] for v in trace]
+    assert f"{min(means):.2f} to {max(means):.2f} % on trace jobs" in text
+    for r in runs:
+        for c in S.key_cells(r["cells"]):
+            named = f"{c['local_search_capped']} of {c['n_instances']} ({S.RUN_LABEL[r['source'][:-5]]})"
+            assert (named in text) == (c["local_search_capped"] > c["n_instances"] / 2)
+
+
 def test_best_heuristic_is_the_lowest_complete_schedule():
     for n in ("exp_b_crossover", "exp_b_crossover_summer", "exp_b_trace", "exp_b_trace_summer"):
         for x in S.load(f"heuristics_{n}.json")["instances"]:

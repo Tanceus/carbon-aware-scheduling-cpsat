@@ -48,7 +48,7 @@ commercial CI data adapter, container files, and all report-integrity code.
 | reporting module | a crypto helper module | none |
 
 Result for this repository: **zero** imports of any of the above. `src/` imports
-only the standard library and `ortools` (see the grep in REPORT section 1.3).
+only the standard library and `ortools` (check with `grep -rhE "^(import|from)" src`).
 The account-scoping id field had no role in any scheduling decision and was not
 carried over (if ever needed, the agreed name is `stream_id`).
 

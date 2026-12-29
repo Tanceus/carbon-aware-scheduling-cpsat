@@ -687,7 +687,20 @@ Crossover cells (CI rule) that do not survive the correction:
 | B on trace jobs, summer | 25 | high | med | 15 | 6 | 0.0156 | 0.4375 |
 | B on trace jobs, summer | 100 | med | med | 30 | 9 | 0.0020 | 0.0605 |
 
-The solver's own carbon against the grams it saves is in `results/payoff.json` and `results/fig_payoff.pdf`. It depends on recorded wall times, so it is not repeated here.
+The solver's own carbon against the grams it saves (section 1a) is in `results/payoff.json` and `results/fig_payoff.pdf`. Its amounts depend on recorded wall times; the class counts are in the next section.
+
+## Does the solver pay for its own carbon?
+
+Pre-registered in `docs/preregistration.md`, section 1a; `results/payoff.json`. Grams saved over greedy minus grams emitted by the solver at an assumed 15 W per core, per cell: *pays* if the 95 % CI of the mean is above zero, *does not pay* if below, *unclear* if it contains zero, *no data* with fewer than two pairs.
+
+| run | cells | pays | unclear | does not pay | no data | crossover cells that pay |
+|---|---|---|---|---|---|---|
+| B, winter | 45 | 23 | 7 | 10 | 5 | 23 of 23 |
+| B, summer | 45 | 22 | 4 | 14 | 5 | 22 of 22 |
+| D, cold | 16 | 15 | 1 | 0 | 0 | 15 of 15 |
+| D, warm start | 16 | 16 | 0 | 0 | 0 | 16 of 16 |
+| B on trace jobs, winter | 45 | 15 | 8 | 20 | 2 | 15 of 15 |
+| B on trace jobs, summer | 45 | 16 | 6 | 21 | 2 | 16 of 16 |
 
 ## Trace jobs: extraction and comparison with the synthetic jobs
 
@@ -1040,12 +1053,12 @@ Mean carbon gap of greedy over CP-SAT, %, in the cells of hypothesis 1:
 
 | window | jobs | gap on trace jobs | gap on synthetic jobs | difference, points [95% CI] |
 |---|---|---|---|---|
-| winter | 100 | 3.26 | 6.03 | -2.78 [-4.82, -0.77] |
-| winter | 250 | 3.34 | 5.59 | -2.25 [-3.97, -0.49] |
-| winter | 500 | 4.57 | 6.34 | -1.76 [-3.69, 0.19] |
-| summer | 100 | 3.22 | 7.68 | -4.46 [-6.48, -2.38] |
-| summer | 250 | 5.04 | 6.74 | -1.70 [-3.72, 0.57] |
-| summer | 500 | 3.40 | 6.87 | -3.47 [-5.49, -1.51] |
+| winter | 100 | 3.26 (n=30) | 6.03 (n=29) | -2.78 [-4.82, -0.77] |
+| winter | 250 | 3.34 (n=30) | 5.59 (n=29) | -2.25 [-3.97, -0.49] |
+| winter | 500 | 4.57 (n=30) | 6.34 (n=30) | -1.76 [-3.69, 0.19] |
+| summer | 100 | 3.22 (n=29) | 7.68 (n=30) | -4.46 [-6.48, -2.38] |
+| summer | 250 | 5.04 (n=29) | 6.74 (n=30) | -1.70 [-3.72, 0.57] |
+| summer | 500 | 3.40 (n=29) | 6.87 (n=30) | -3.47 [-5.49, -1.51] |
 
 All cells:
 
@@ -2014,4 +2027,4 @@ So the stored value is the last version, published too late for scheduling. Savi
 
 ## Test suite
 
-154 test functions, 1213 parametrized cases (results/test_counts.json).
+157 test functions, 1216 parametrized cases (results/test_counts.json).

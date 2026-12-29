@@ -6,6 +6,9 @@ Version 2.0 (see LICENSE).
 
 Third-party data
 ----------------
+Licences are given as the publishers state them; DATASETS.md records which of them
+the author has confirmed.
+
 data/sample/gb_sample.csv, and every number and figure in results/, are
 derived from the GB Carbon Intensity API (https://api.carbonintensity.org.uk/),
 published by the National Energy System Operator (NESO), and used under the
@@ -15,12 +18,13 @@ https://creativecommons.org/licenses/by/4.0/).
 Attribution: Contains carbon intensity data from the National Energy System Operator (NESO), Carbon Intensity API (carbonintensity.org.uk), licensed under CC BY 4.0.
 
 Changes made: national half-hourly values were downloaded for the
-windows listed in DATASETS.md. Values are kept as returned; one summer day whose
-actual intensity was recorded as 0 is excluded from use, and a 24-hour lagged
+windows listed in DATASETS.md. Values are kept as returned; two summer days with
+an actual intensity recorded as 0 (2023-06-07, 2026-08-06) are excluded from use, and a 24-hour lagged
 copy of the actual series is derived as a persistence forecast.
 
-results/trace_workload.json, and the results and figures named "trace", are also
-derived from the Alibaba GPU cluster trace 2020 (cluster-trace-gpu-v2020,
+results/trace_workload.json, the results and figures named "trace", results/exp_online_*.json,
+results/fig_edge.pdf and results/fig_scaling.pdf, and the parts of results/SUMMARY.md and README.md that
+report them, are also derived from the Alibaba GPU cluster trace 2020 (cluster-trace-gpu-v2020,
 https://github.com/alibaba/clusterdata), published by Alibaba Group under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/).
 
@@ -28,6 +32,7 @@ Changes made: jobs were filtered, aggregated from tasks and instances, rounded t
 30-minute slots and sampled, as described in docs/workloads.md. No trace data is
 redistributed in this repository.
 
-results/forecast_vintage.json is also derived from snapshots of the same NESO API stored by
+results/forecast_vintage.json, results/exp_a_issued.json, results/exp_a_trace_issued.json,
+results/exp_c_issued.json, results/exp_online_*.json and results/fig_edge.pdf are also derived from snapshots of the same NESO API stored by
 https://github.com/nmpowell/carbon-intensity-forecast-tracking (MIT licence). None of its files is
 redistributed in this repository.

@@ -2,10 +2,11 @@
 
 Two kinds of jobs are used:
 
-* **Synthetic jobs** (Experiments A to E), from the seeded generator in
-  `src/jobs.py`. They are described first.
-* **Trace jobs** (`exp_b_trace`, `exp_a_trace`), sampled from a real GPU cluster
-  trace by `src/trace.py`. They are described in the last section.
+* **Synthetic jobs** (Experiments A to E, the first part of G, and A and C with issued
+  forecasts), from the seeded generator in `src/jobs.py`. They are described first.
+* **Trace jobs** (Experiments A and B on trace jobs, also A with issued forecasts, the
+  online Experiment F and the second part of G), sampled from a real GPU cluster trace
+  by `src/trace.py`. They are described in the last section.
 
 **The synthetic workloads are not a real trace.** The distributions below are
 round-number modelling assumptions chosen to give a mix of short and long,

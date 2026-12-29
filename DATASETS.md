@@ -33,8 +33,9 @@ factors (see README limitations).
 
 ## Windows
 
-Defined in `experiments/config.yaml` (UTC, end exclusive). Experiments A to E use the first two;
-the 2023 windows are those covered by the forecast archive (section 3):
+Defined in `experiments/config.yaml` (UTC, end exclusive). Experiments A, B, C and E use the first two, D and G
+the first. The 2023 windows are those covered by the forecast archive (section 3); the online experiment F and
+the repetitions of A and C with issued forecasts use them:
 
 | Window | Start | End (exclusive) | File (gitignored) | Rows | SHA-256 |
 |---|---|---|---|---|---|

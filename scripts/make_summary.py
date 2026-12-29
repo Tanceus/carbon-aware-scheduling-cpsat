@@ -36,6 +36,11 @@ def ci(g: dict | None, nd: int = 2) -> str:
     return f"{g['mean']:.{nd}f} [{g['lo']:.{nd}f}, {g['hi']:.{nd}f}]"
 
 
+def ci_n(g: dict | None, n: int) -> str:
+    """The interval, with the number of paired instances where it is below n."""
+    return ci(g) + (f" n={g['n']}" if g and g.get("n") is not None and g["n"] < n else "")
+
+
 def load(name: str) -> dict | None:
     p = RESULTS / name
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
@@ -572,9 +577,56 @@ def crossover_tests_section(t: dict) -> list[str]:
     return [
         *out,
         "",
-        "The solver's own carbon against the grams it saves is in `results/payoff.json` and "
-        "`results/fig_payoff.pdf`. It depends on recorded wall times, so it is not repeated here.",
+        "The solver's own carbon against the grams it saves (section 1a) is in `results/payoff.json` and "
+        "`results/fig_payoff.pdf`. Its amounts depend on recorded wall times; the class counts are in the "
+        "next section.",
         "",
+    ]
+
+
+PAY_CLASSES = ("pays", "unclear", "does not pay", "no data")
+
+
+def payoff_lines(p: dict) -> list[str]:
+    """Cells by class: does CP-SAT save more carbon over greedy than its own computation emits?"""
+    rows = []
+    for name, r in p["runs"].items():
+        n, x = r["class_counts"], r["class_counts_crossover_cells"]
+        rows.append(
+            f"| {RUN_LABEL[name]} | {len(r['cells'])} | "
+            + " | ".join(str(n[k]) for k in PAY_CLASSES)
+            + f" | {x['pays']} of {sum(x.values())} |"
+        )
+    return [
+        "| run | cells | pays | unclear | does not pay | no data | crossover cells that pay |",
+        "|---|---|---|---|---|---|---|",
+        *rows,
+        "",
+    ]
+
+
+def payoff_section(p: dict) -> list[str]:
+    return [
+        "## Does the solver pay for its own carbon?",
+        "",
+        "Pre-registered in `docs/preregistration.md`, section 1a; `results/payoff.json`. Grams saved over "
+        f"greedy minus grams emitted by the solver at an assumed {p['watts_per_core_assumed']:g} W per core, "
+        "per cell: *pays* if the 95 % CI of the mean is above zero, *does not pay* if below, *unclear* if it "
+        "contains zero, *no data* with fewer than two pairs.",
+        "",
+        *payoff_lines(p),
+    ]
+
+
+def readme_payoff(p: dict) -> list[str]:
+    return [
+        "**Does the solver pay for its own carbon?** Grams saved over greedy minus an estimate of the grams "
+        f"the solver emits ({p['watts_per_core_assumed']:g} W per core is an assumption, not a measurement). "
+        "Number of cells in which the mean net saving is above zero (pays), contains zero (unclear) or is "
+        "below zero (does not pay: CP-SAT saves practically nothing there); figure: "
+        "`results/fig_payoff.pdf`.",
+        "",
+        *payoff_lines(p),
     ]
 
 
@@ -718,8 +770,8 @@ def trace_key_rows(f: dict) -> list[str]:
         "| window | jobs | gap on trace jobs | gap on synthetic jobs | difference, points [95% CI] |",
         "|---|---|---|---|---|",
         *[
-            f"| {w} | {c['n_jobs']} | {fmt(c['trace_gap_pct'])} | {fmt(c['synthetic_gap_pct'])} | "
-            f"{ci(c['difference_pp'])} |"
+            f"| {w} | {c['n_jobs']} | {fmt(c['trace_gap_pct'])} (n={c['difference_pp']['n_a']}) | "
+            f"{fmt(c['synthetic_gap_pct'])} (n={c['difference_pp']['n_b']}) | {ci(c['difference_pp'])} |"
             for w, c in f["key"]
         ],
     ]
@@ -788,6 +840,26 @@ def readme_trace(t: dict, tests: dict) -> list[str]:
         + "; ".join(counts)
         + ".",
         "",
+        *readme_a_trace(t["experiment_a"]),
+    ]
+
+
+def readme_a_trace(ea: dict) -> list[str]:
+    met = all(all(x["savings_ci_above_zero"].values()) and x["ordered"] for x in ea.values())
+    a = load("exp_a_trace.json")
+    if not a:
+        return []
+    parts = []
+    for w in ea:
+        cells = {c["mode"]: c for c in a["cells"] if c["window"] == w and c["method"] == "cpsat"}
+        parts.append(f"{w} " + ", ".join(f"{ci(c['savings_pct'])} ({m})" for m, c in cells.items()))
+    return [
+        f"Experiment A at slack {a['cells'][0]['slack_ratio']:g} on trace jobs, CP-SAT savings vs ASAP, %: "
+        + "; ".join(parts)
+        + f". The two hypotheses (savings above zero; ordered oracle, forecast, persistence) are "
+        f"{'met in both windows' if met else 'not met in every window'}. Forecast and persistence rows use "
+        "information from after the decision, as above.",
+        "",
     ]
 
 
@@ -806,10 +878,10 @@ def readme_heuristics(runs: list[dict]) -> list[str]:
     ]
     for r in runs:
         for c in key_cells(r["cells"]):
-            v = c["versus"]
+            v, n = c["versus"], c["n_instances"]
             out.append(
                 f"| {RUN_LABEL[r['source'].removesuffix('.json')]} | {c['n_jobs']} | "
-                f"{ci(v['greedy']['gap_pct'])} | {ci(v['best']['gap_pct'])} |"
+                f"{ci_n(v['greedy']['gap_pct'], n)} | {ci_n(v['best']['gap_pct'], n)} |"
             )
     counts = []
     for r in runs:
@@ -823,6 +895,47 @@ def readme_heuristics(runs: list[dict]) -> list[str]:
         "",
         "Crossover cells of 45 with at least 10 paired instances (after Holm's correction), against greedy "
         "and against the best heuristic: " + "; ".join(counts) + ".",
+        "",
+        *readme_heuristics_medium(runs),
+    ]
+
+
+def medium_cells(cells: list[dict]) -> list[dict]:
+    """High contention, medium slack, at least 100 jobs: outside the hypotheses, but not empty."""
+    return [c for c in cells if c["contention"] == "high" and c["slack"] == "med" and c["n_jobs"] >= 100]
+
+
+def readme_heuristics_medium(runs: list[dict]) -> list[str]:
+    """What the hypotheses do not cover: the same cells at medium slack, and the local search's cap."""
+    alpha = runs[0]["config"]["analysis_bd"]["alpha"]
+    moves = runs[0]["config"]["exp_heuristics"]["max_moves"]
+    parts = []
+    for jobs in ("synthetic", "trace"):
+        cells = [
+            c for r in runs if ("trace" in r["source"]) == (jobs == "trace") for c in medium_cells(r["cells"])
+        ]
+        best = [c["versus"]["best"] for c in cells]
+        means = [v["gap_pct"]["mean"] for v in best]
+        pairs = [v["gap_pct"]["n"] for v in best]
+        ahead = sum(v["crossover"] and v["p_holm"] <= alpha for v in best)
+        parts.append(
+            f"{fmt(min(means))} to {fmt(max(means))} % on {jobs} jobs ({min(pairs)} to {max(pairs)} "
+            f"pairs per cell; ahead after Holm's correction in {ahead} of {len(cells)} cells)"
+        )
+    capped = [
+        f"{c['local_search_capped']} of {c['n_instances']} ({RUN_LABEL[r['source'].removesuffix('.json')]})"
+        for r in runs
+        for c in key_cells(r["cells"])
+        if c["local_search_capped"] > c["n_instances"] / 2
+    ]
+    return [
+        "The advantage is not limited to loose slack. With high contention, *medium* slack and at least 100 "
+        f"jobs, which no hypothesis covered, the gap to the best heuristic is {' and '.join(parts)}. "
+        "Instances in which no heuristic places every job have no gap.",
+        "",
+        f"The local search stopped at its limit of {moves:,} moves "
+        f"in most instances of the largest synthetic cells above: {', '.join(capped)}. With more moves it "
+        "might close more of the gap there.",
         "",
     ]
 
@@ -1213,17 +1326,20 @@ def online_section(runs: list[dict]) -> list[str]:
 
 def readme_online(runs: list[dict]) -> list[str]:
     f, ex = online_facts(runs), runs[0]["config"]["exp_online"]
+    gaps = [c["gap_pct"]["best_heuristic"] for c in f["cells"]]
     out = [
         "**Experiment F: online, with trace arrivals and issued forecasts.** Jobs arrive over the day; in "
         "every slot the waiting jobs are planned again, knowing only what had arrived and the newest "
         "forecast issued by then. CP-SAT saves carbon against running immediately (CI above zero in "
-        f"{f['h1'][0]} of {f['h1'][1]} cells), but it is ahead of the best heuristic in {f['h3'][0]} of "
-        f"{len(f['cells'])}. By the pre-registered rule exact re-planning **{f['word']}** online. The four "
+        f"{f['h1'][0]} of {f['h1'][1]} cells), but after Holm's correction it is ahead of the best heuristic "
+        f"in {f['h3'][0]} of {len(f['cells'])}. Without the correction the CI of the gap is above zero in "
+        f"{sum(g['lo'] > 0 for g in gaps)} cell and below zero in {sum(g['hi'] < 0 for g in gaps)}. "
+        f"By the pre-registered rule exact re-planning **{f['word']}** online. The four "
         "cells with high contention, loose slack and at least 100 jobs, % [bootstrap 95% CI]:",
         "",
         "| window | jobs | savings: greedy | savings: best heuristic | savings: CP-SAT | savings: offline "
-        "oracle | gap of CP-SAT to the best heuristic | late jobs: run immediately / best heuristic / "
-        "CP-SAT |",
+        "oracle | gap of CP-SAT to the best heuristic | late jobs: run immediately / greedy / "
+        "best heuristic / CP-SAT |",
         "|---|---|---|---|---|---|---|---|",
     ]
     for c in key_cells(f["cells"]):
@@ -1231,8 +1347,8 @@ def readme_online(runs: list[dict]) -> list[str]:
         out.append(
             f"| {c['window']} | {c['n_jobs']} | "
             + " | ".join(ci(s[p]) for p in ("greedy", "best_heuristic", "cpsat", "oracle"))
-            + f" | {ci(c['gap_pct']['best_heuristic'])} | {late['asap']} / {late['best_heuristic']} / "
-            f"{late['cpsat']} |"
+            + f" | {ci(c['gap_pct']['best_heuristic'])} | {late['asap']} / {late['greedy']} / "
+            f"{late['best_heuristic']} / {late['cpsat']} |"
         )
     return [
         *out,
@@ -1262,7 +1378,7 @@ def readme_scaling(runs: list[dict]) -> list[str]:
             out.append(
                 f"| {jobs} | {c['n_jobs']} | {fmt(w['median'])} | {fmt(w['p95'])} | "
                 f"{fmt(c['greedy_wall_s']['median'], 4)} | {c['cpsat_status_counts'].get('OPTIMAL', 0)} of "
-                f"{c['n_instances']} | {ci(c['gap_pct'])} |"
+                f"{c['n_instances']} | {ci_n(c['gap_pct'], c['n_instances'])} |"
             )
     return [*out, ""]
 
@@ -1818,7 +1934,7 @@ def readme_block(
             "",
             "Data: "
             + "; ".join(dataset_line(ds) for ds in a["datasets"])
-            + f". Negative-savings instances across all Experiment A cells: {neg} "
+            + f". Negative-savings instances across the CP-SAT and greedy cells of Experiment A: {neg} "
             "(listed in results/SUMMARY.md). "
             + asap_verdict(
                 sum(r["asap"]["late"] for r in a["instances"]),
@@ -1908,8 +2024,11 @@ def main() -> int:
     online = [r for r in (load(f"exp_online_{w}.json") for w in ("summer_2023", "winter_2023")) if r]
     scaling = [r for r in (load(f"{n}.json") for n in ("exp_scaling", "exp_scaling_trace")) if r]
     tvs, tested = load("trace_vs_synthetic.json"), load("crossover_tests.json")
+    payoff, trace_runs = load("payoff.json"), [load("exp_b_trace.json"), load("exp_b_trace_summer.json")]
     more = [
+        *(readme_payoff(payoff) if payoff else []),
         *(readme_trace(tvs, tested) if tvs else []),
+        *(readme_long_limit(trace_runs, "Experiment B on trace jobs") if all(trace_runs) else []),
         *(readme_heuristics(heuristics) if len(heuristics) == 4 else []),
         *(readme_online(online) if len(online) == 2 else []),
         *(readme_scaling(scaling) if len(scaling) == 2 else []),
@@ -1930,6 +2049,7 @@ def main() -> int:
         (dw if d else None, lambda r: exp_d_warm_section(d, r), "D warm start"),
         (e, exp_e_section, "E"),
         (tested, crossover_tests_section, "B and D, corrected crossover counts"),
+        (load("payoff.json"), payoff_section, "B and D, solver carbon"),
         (load("trace_workload.json"), trace_section, "with trace jobs"),
         (
             load("exp_b_trace.json"),
