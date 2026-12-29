@@ -333,4 +333,5 @@ grid. Their results were not looked at, and they are solved again in the run.
 
 ### Deviations
 
-None.
+- Execution only: the run with trace jobs was interrupted once and continued from its saved instances, with
+  the same 4 workers.
