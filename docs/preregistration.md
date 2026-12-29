@@ -312,6 +312,8 @@ computed on an instance of the grid.**
 None in the runs. Correction to *What was already known*, added 2026-12-29: of section 2a, the winter run had
 finished on 2026-12-27 at 12:49 UTC, before this section was committed at 18:44 UTC; only its summer run was
 unfinished. What is said there about not having seen results applies to both.
+Also missing there: section 2b (Experiment A on trace jobs) had finished on 2026-12-27 at 07:58 UTC and its
+results were known, as section 4 says. It involves no online policy and no issued forecast.
 
 ## 6. Scaling (Experiment G)
 

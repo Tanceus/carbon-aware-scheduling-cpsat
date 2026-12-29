@@ -42,8 +42,8 @@ job in an instance. Ratio 0 means the job must start at its release.
 no capacity limit, divided by capacity. Capacity is set to
 `ceil(peak / contention)`, and never below the largest single-job demand (so
 every job fits on its own). Because of the rounding and that floor, the
-realised contention can be slightly below the target, especially at 4 jobs; the
-realised value is recorded per instance in every results file.
+realised contention can be below the target. With 4 jobs it is clearly below: at the
+high level some of these instances do not exceed capacity at all. The realised value is recorded per instance in every results file.
 
 With contention <= 1 the all-at-release schedule fits, so a deadline-respecting
 schedule always exists. With contention > 1 some instances have no
@@ -164,5 +164,6 @@ recorded per instance.
 * The model holds a job's whole GPU request for its whole run. In the trace some
   instances of a job end earlier, so GPU time is overstated; the ratio is recorded in
   the results file, as is the effect of rounding durations up.
-* The jobs ran in China in 2020 and are placed on the British grid of 2025 and 2026.
+* The jobs ran in China in 2020 and are placed on the British grid of 2025 and 2026,
+  or of 2023 and 2024 where issued forecasts are used.
 * Whether a job could have waited is unknown. The slack is an assumption.

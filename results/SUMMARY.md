@@ -1967,6 +1967,7 @@ Deadline misses, jobs (instances), and time per re-plan in seconds. Not schedula
 | winter_2023 | 250 | 1.3 | 3 | 6 (5) | 11 (3) | 7 (6) | 0 (0) | 0 | 0.009 / 0.451 | 0.058 / 5.204 | 3,261 (30) |
 
 CP-SAT status over all re-plans: FEASIBLE 543, INFEASIBLE 613, OPTIMAL 57,310, UNKNOWN 63.
+In 89 of 720 instances (11 of 120 in the cells with high contention, loose slack and at least 100 jobs) CP-SAT emitted more than running immediately. The offline oracle stopped at its time limit in 38 of these 120 instances, so the regret against it is a lower bound.
 Hypothesis 1 (CP-SAT saves against run-immediately): met in 24 of 24 cells.
 Hypothesis 2 (ahead of the best heuristic, high contention, loose slack, at least 100 jobs): met in 0 of 4 cells. By the pre-registered rule exact re-planning **does not pay off** online.
 Hypothesis 3 (ahead in fewer than half of all cells): met, 0 of 24.
@@ -1993,6 +1994,7 @@ exp_scaling_trace: code `f7a75e28bb6e6bb65abdc1e58044c9eff1d0d402744dcd0a8a3db32
 Hypothesis (i), synthetic jobs: met.
 Hypothesis (ii): met, 29 of 30 solves with 1000 jobs stopped at the limit without a proof.
 Hypothesis (i), trace jobs: met.
+CP-SAT's schedule emitted more than greedy's in 0 of 149 pairs with synthetic jobs and in 6 of 150 pairs with trace jobs (6 of them stopped at the time limit; lowest gap -4.17 %).
 
 ## Data check: the stored forecast against forecasts by issue time
 
@@ -2027,4 +2029,4 @@ So the stored value is the last version, published too late for scheduling. Savi
 
 ## Test suite
 
-157 test functions, 1216 parametrized cases (results/test_counts.json).
+159 test functions, 1218 parametrized cases (results/test_counts.json).

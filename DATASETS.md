@@ -138,8 +138,8 @@ The NESO API overwrites its forecasts and keeps no history. This archive stored 
 | Licence confirmed by human | NO |
 
 Nine monthly SQLite files, 26,738,688 bytes; names, sizes and SHA-256 are pinned in
-`scripts/fetch_forecasts.py`. Fields used: `window_utc`, `capture_utc`, `forecast` of the table
-`national_intensity`.
+`scripts/fetch_forecasts.py`. Fields used: `window_utc`, `capture_utc`, `forecast` and `actual` (the
+latter for the `last_day` mode) of the table `national_intensity`.
 
 * A snapshot is labelled with the start of the half-hour in which it was taken. `src/issued.py`
   therefore lets a decision at slot `t` use only snapshots labelled `t - 1` or earlier.

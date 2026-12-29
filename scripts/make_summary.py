@@ -623,8 +623,8 @@ def readme_payoff(p: dict) -> list[str]:
         "**Does the solver pay for its own carbon?** Grams saved over greedy minus an estimate of the grams "
         f"the solver emits ({p['watts_per_core_assumed']:g} W per core is an assumption, not a measurement). "
         "Number of cells in which the mean net saving is above zero (pays), contains zero (unclear) or is "
-        "below zero (does not pay: CP-SAT saves practically nothing there); figure: "
-        "`results/fig_payoff.pdf`.",
+        "below zero (does not pay: CP-SAT saves practically nothing there). `results/fig_payoff.pdf` shows "
+        "the four runs with synthetic jobs.",
         "",
         *payoff_lines(p),
     ]
@@ -905,23 +905,33 @@ def medium_cells(cells: list[dict]) -> list[dict]:
     return [c for c in cells if c["contention"] == "high" and c["slack"] == "med" and c["n_jobs"] >= 100]
 
 
+def medium_contention_cells(cells: list[dict]) -> list[dict]:
+    """Medium contention, medium or loose slack, at least 100 jobs."""
+    return [c for c in cells if c["contention"] == "med" and c["slack"] != "tight" and c["n_jobs"] >= 100]
+
+
 def readme_heuristics_medium(runs: list[dict]) -> list[str]:
     """What the hypotheses do not cover: the same cells at medium slack, and the local search's cap."""
     alpha = runs[0]["config"]["analysis_bd"]["alpha"]
     moves = runs[0]["config"]["exp_heuristics"]["max_moves"]
-    parts = []
-    for jobs in ("synthetic", "trace"):
-        cells = [
-            c for r in runs if ("trace" in r["source"]) == (jobs == "trace") for c in medium_cells(r["cells"])
-        ]
-        best = [c["versus"]["best"] for c in cells]
-        means = [v["gap_pct"]["mean"] for v in best]
-        pairs = [v["gap_pct"]["n"] for v in best]
-        ahead = sum(v["crossover"] and v["p_holm"] <= alpha for v in best)
-        parts.append(
-            f"{fmt(min(means))} to {fmt(max(means))} % on {jobs} jobs ({min(pairs)} to {max(pairs)} "
-            f"pairs per cell; ahead after Holm's correction in {ahead} of {len(cells)} cells)"
-        )
+
+    def ranges(pick) -> str:
+        parts = []
+        for jobs in ("synthetic", "trace"):
+            cells = [
+                c for r in runs if ("trace" in r["source"]) == (jobs == "trace") for c in pick(r["cells"])
+            ]
+            best = [c["versus"]["best"] for c in cells]
+            means = [v["gap_pct"]["mean"] for v in best]
+            pairs = sorted({v["gap_pct"]["n"] for v in best})
+            ahead = sum(v["crossover"] and v["p_holm"] <= alpha for v in best)
+            n = f"{pairs[0]} to {pairs[-1]}" if len(pairs) > 1 else f"{pairs[0]}"
+            parts.append(
+                f"{fmt(min(means))} to {fmt(max(means))} % on {jobs} jobs ({n} pairs per cell; ahead after "
+                f"Holm's correction in {ahead} of {len(cells)} cells)"
+            )
+        return " and ".join(parts)
+
     capped = [
         f"{c['local_search_capped']} of {c['n_instances']} ({RUN_LABEL[r['source'].removesuffix('.json')]})"
         for r in runs
@@ -930,8 +940,9 @@ def readme_heuristics_medium(runs: list[dict]) -> list[str]:
     ]
     return [
         "The advantage is not limited to loose slack. With high contention, *medium* slack and at least 100 "
-        f"jobs, which no hypothesis covered, the gap to the best heuristic is {' and '.join(parts)}. "
-        "Instances in which no heuristic places every job have no gap.",
+        f"jobs, which no hypothesis covered, the gap to the best heuristic is {ranges(medium_cells)}. "
+        "Instances in which no heuristic places every job have no gap. At *medium* contention, with medium "
+        f"or loose slack and as many jobs, it is {ranges(medium_contention_cells)}.",
         "",
         f"The local search stopped at its limit of {moves:,} moves "
         f"in most instances of the largest synthetic cells above: {', '.join(capped)}. With more moves it "
@@ -1237,6 +1248,33 @@ def online_facts(runs: list[dict]) -> dict:
     }
 
 
+def online_instance_facts(runs: list[dict]) -> dict:
+    """Instances in which CP-SAT emitted more than run-immediately, and oracles without a proof."""
+    rows = [x for r in runs for x in r["instances"]]
+    key = key_cells(rows)
+
+    def worse(xs: list[dict]) -> int:
+        return sum(x["cpsat"]["carbon_g"] > x["asap"]["carbon_g"] for x in xs)
+
+    return {
+        "n": len(rows),
+        "worse": worse(rows),
+        "key_n": len(key),
+        "key_worse": worse(key),
+        "key_oracle_limited": sum(x["oracle"]["status"] == "FEASIBLE" for x in key),
+    }
+
+
+def online_instance_text(runs: list[dict]) -> str:
+    x = online_instance_facts(runs)
+    return (
+        f"In {x['worse']} of {x['n']} instances ({x['key_worse']} of {x['key_n']} in the cells with high "
+        "contention, loose slack and at least 100 jobs) CP-SAT emitted more than running immediately. The "
+        f"offline oracle stopped at its time limit in {x['key_oracle_limited']} of these {x['key_n']} "
+        "instances, so the regret against it is a lower bound."
+    )
+
+
 def online_section(runs: list[dict]) -> list[str]:
     f = online_facts(runs)
     ex = runs[0]["config"]["exp_online"]
@@ -1314,6 +1352,7 @@ def online_section(runs: list[dict]) -> list[str]:
         "CP-SAT status over all re-plans: "
         + ", ".join(f"{k} {v:,}" for k, v in sorted(status.items()))
         + ".",
+        online_instance_text(runs),
         f"Hypothesis 1 (CP-SAT saves against run-immediately): met in {f['h1'][0]} of {f['h1'][1]} cells.",
         f"Hypothesis 2 (ahead of the best heuristic, high contention, loose slack, at least 100 jobs): met "
         f"in {f['h2'][0]} of {f['h2'][1]} cells. By the pre-registered rule exact re-planning "
@@ -1354,11 +1393,29 @@ def readme_online(runs: list[dict]) -> list[str]:
         *out,
         "",
         f"N = {ex['n_instances']} per cell. The oracle knows all jobs and the actual intensity in advance. "
+        + online_instance_text(runs)
+        + " "
         "Late jobs can occur although every job could have been on time: a policy that waits for a cleaner "
         "hour can lose the capacity to a later arrival. All cells, regret and re-plan times: "
         "`results/SUMMARY.md`.",
         "",
     ]
+
+
+def negative_gap_text(runs: list[dict]) -> str:
+    """Pairs in which CP-SAT's schedule emitted more than greedy's, by job type."""
+    parts = []
+    for r in runs:
+        jobs = "trace" if r["section"].endswith("trace") else "synthetic"
+        rows = [x for x in r["instances"] if x["gap_pct"] is not None]
+        neg = [x for x in rows if x["gap_pct"] < 0]
+        text = f"{len(neg)} of {len(rows)} pairs with {jobs} jobs"
+        if neg:
+            limited = sum(x["cpsat"]["status"] == "FEASIBLE" for x in neg)
+            worst = fmt(min(x["gap_pct"] for x in neg))
+            text += f" ({limited} of them stopped at the time limit; lowest gap {worst} %)"
+        parts.append(text)
+    return "CP-SAT's schedule emitted more than greedy's in " + " and in ".join(parts) + "."
 
 
 def readme_scaling(runs: list[dict]) -> list[str]:
@@ -1380,7 +1437,7 @@ def readme_scaling(runs: list[dict]) -> list[str]:
                 f"{fmt(c['greedy_wall_s']['median'], 4)} | {c['cpsat_status_counts'].get('OPTIMAL', 0)} of "
                 f"{c['n_instances']} | {ci_n(c['gap_pct'], c['n_instances'])} |"
             )
-    return [*out, ""]
+    return [*out, "", negative_gap_text(runs), ""]
 
 
 def bound_gaps(rows: list[dict]) -> list[float]:
@@ -1431,7 +1488,7 @@ def scaling_section(runs: list[dict]) -> list[str]:
                 f"Hypothesis (ii): {'met' if limited > n / 2 else 'not met'}, {limited} of {n} solves with "
                 f"{cells[-1]['n_jobs']} jobs stopped at the limit without a proof."
             )
-    return [*out, "", *verdicts, ""]
+    return [*out, "", *verdicts, negative_gap_text(runs), ""]
 
 
 def paired_cell(res: dict, window: str, slack: float, method: str, a: str, b: str) -> dict:
@@ -1495,6 +1552,28 @@ def issued_section(results: tuple[dict, dict]) -> list[str]:
     return [*out, ""]
 
 
+def issued_greedy_text(synthetic: dict, trace: dict) -> str:
+    """With issued forecasts at the largest slack: greedy next to CP-SAT, and instances worse than ASAP."""
+    parts = []
+    for jobs, r in (("synthetic", synthetic), ("trace", trace)):
+        top = max(c["slack_ratio"] for c in r["cells"])
+        for w in sec_a(r)["windows"]:
+            x = {
+                m: next(
+                    c
+                    for c in r["cells"]
+                    if (c["window"], c["mode"], c["slack_ratio"], c["method"]) == (w, "issued", top, m)
+                )
+                for m in ("greedy", "cpsat")
+            }
+            n = x["cpsat"]
+            parts.append(
+                f"{jobs} {w} {ci(x['greedy']['savings_pct'])} (CP-SAT worse than ASAP in "
+                f"{n['negative_savings_instances']} of {n['n_instances']} instances)"
+            )
+    return "Greedy with the issued forecast saves, %: " + "; ".join(parts) + "."
+
+
 def readme_issued(synthetic: dict, trace: dict) -> list[str]:
     f = issued_facts(synthetic, trace)
     modes = sec_a(synthetic)["modes"]
@@ -1515,6 +1594,8 @@ def readme_issued(synthetic: dict, trace: dict) -> list[str]:
         + "; ".join(f"{c['jobs']} {c['window']} {ci(c['forecast_minus_issued'])}" for c in f["cases"])
         + f". By the pre-registered rule the forecast rows of Experiments A and C are {f['word']}. "
         "All slack values and Experiment C: `results/SUMMARY.md`.",
+        "",
+        issued_greedy_text(synthetic, trace),
         "",
     ]
 
@@ -1674,6 +1755,32 @@ def readme_long_limit_rows(res: dict) -> list[str]:
             f"{c['n_paired']} | {ci(c['gap_pct'])} | {ci(c['gap_pct_long'])} | {ci(c['gap_change_pp'])} |"
         )
     return rows
+
+
+def long_limit_driver(res: dict) -> dict | None:
+    """The instance whose gap changes most at the longer limit, in the cell whose mean changes most."""
+    cells = [c for c in (res.get("long_limit") or {}).get("cells", []) if c["n_paired"] >= 2]
+    if not cells:
+        return None
+    cell = max(cells, key=lambda c: abs(c["gap_change_pp"]["mean"]))
+    pairs = [r for r in cell["instances"] if r["gap_pct"] is not None and r["gap_pct_long"] is not None]
+    pairs.sort(key=lambda r: abs(r["gap_pct_long"] - r["gap_pct"]))
+    rest = [r["gap_pct_long"] - r["gap_pct"] for r in pairs[:-1]]
+    return {"cell": cell, "top": pairs[-1], "n": len(pairs), "others_max": max(map(abs, rest))}
+
+
+def readme_long_limit_driver(results: list[dict]) -> list[str]:
+    found = [(res["window"], x) for res in results if (x := long_limit_driver(res))]
+    if not found:
+        return []
+    window, x = max(found, key=lambda f: abs(f[1]["cell"]["gap_change_pp"]["mean"]))
+    c, r = x["cell"], x["top"]
+    return [
+        f"The largest change of a mean ({window}, {c['contention']}, {c['slack']}) comes almost entirely "
+        f"from one of its {x['n']} pairs, whose gap goes from {fmt(r['gap_pct'])} to "
+        f"{fmt(r['gap_pct_long'])} %; the other gaps change by at most {fmt(x['others_max'])} points.",
+        "",
+    ]
 
 
 def readme_long_limit(results: list[dict], what: str) -> list[str]:
@@ -2029,6 +2136,7 @@ def main() -> int:
         *(readme_payoff(payoff) if payoff else []),
         *(readme_trace(tvs, tested) if tvs else []),
         *(readme_long_limit(trace_runs, "Experiment B on trace jobs") if all(trace_runs) else []),
+        *(readme_long_limit_driver(trace_runs) if all(trace_runs) else []),
         *(readme_heuristics(heuristics) if len(heuristics) == 4 else []),
         *(readme_online(online) if len(online) == 2 else []),
         *(readme_scaling(scaling) if len(scaling) == 2 else []),

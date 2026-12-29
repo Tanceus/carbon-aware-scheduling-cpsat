@@ -48,8 +48,8 @@ The answer depends on slack, capacity contention and how good the carbon forecas
 ```
 
 - **Jobs**: fixed duration, release time, hard deadline, constant power draw, integer resource demand; 30-minute slots. Synthetic jobs come from a seeded generator, trace jobs from the Alibaba GPU cluster trace 2020 (both in `docs/workloads.md`).
-- **CP-SAT**: one interval per job with start in `[release, deadline - duration]`, `AddCumulative` per resource plus redundant time-indexed capacity rows, objective = sum of power x slot hours x CI over occupied slots in integer milligrams; one worker, fixed seed, deterministic time limit (`src/scheduler/params.py`). No schedule means the status is `INFEASIBLE`, never a fallback.
-- **Greedy**: earliest deadline first; each job takes its cheapest window that still fits every resource; a job that does not fit is reported unscheduled, never placed late.
+- **CP-SAT**: one interval per job with start in `[release, deadline - duration]`, `AddCumulative` per resource plus redundant time-indexed capacity rows, objective = sum of power x slot hours x CI over occupied slots in integer milligrams; one worker, fixed seed, deterministic time limit (`src/scheduler/params.py`). Offline, a solve without a schedule is reported with its status and never replaced by a fallback; online, greedy's plan is used for that slot and the case is counted.
+- **Greedy**: earliest deadline first; each job takes its cheapest window that still fits every resource; a job that does not fit is reported unscheduled, never placed late (online, the simulator runs it in the earliest free slots and counts it as late, for every policy).
 - **Stronger heuristics** (`src/scheduler/heuristics.py`): *best-of-k*, the best of greedy in 32 random job orders and its own; *local search*, which re-places single jobs and pairs starting from greedy's schedule. The *best heuristic* is the best of all three per instance.
 - **Online** (`src/online.py`): in every slot with waiting jobs the policy plans all of them again with the newest forecast issued by then. It is never given a later job, a later forecast or an actual intensity (`tests/test_online.py`).
 - **ASAP** and the other counterfactuals in `src/baselines.py` (latest start, random start) ignore carbon; ASAP may run late and records it.
@@ -199,6 +199,8 @@ Schedules over capacity in some slot, all Experiment A cells: wiesner_ni 569 of 
 
 Stored minus issued forecast on the same instances, percentage points: synthetic summer_2023 6.56 [4.23, 9.20]; synthetic winter_2023 5.60 [4.15, 7.23]; trace summer_2023 9.69 [5.80, 14.12]; trace winter_2023 9.79 [6.66, 13.25]. By the pre-registered rule the forecast rows of Experiments A and C are optimistic. All slack values and Experiment C: `results/SUMMARY.md`.
 
+Greedy with the issued forecast saves, %: synthetic summer_2023 10.74 [6.40, 15.15] (CP-SAT worse than ASAP in 2 of 30 instances); synthetic winter_2023 16.04 [9.87, 22.18] (CP-SAT worse than ASAP in 5 of 30 instances); trace summer_2023 12.65 [7.19, 18.33] (CP-SAT worse than ASAP in 9 of 30 instances); trace winter_2023 16.71 [11.50, 22.10] (CP-SAT worse than ASAP in 4 of 30 instances).
+
 **Experiment C: the counterfactual matters.** CP-SAT savings at slack 1 against three carbon-unaware baselines, % [bootstrap 95% CI]:
 
 | window | CI used | vs asap | vs random_start | vs latest_start |
@@ -300,7 +302,7 @@ Gap of greedy over CP-SAT, % [bootstrap 95% CI]:
 | summer | high (1.3) | med (1) | 2.07 [0.98, 3.31] | 1.58 [0.74, 2.56] | 0.94 [0.45, 1.50] | 0.47 [0.22, 0.77] |
 | summer | high (1.3) | loose (3) | 8.17 [6.24, 10.32] | 5.73 [4.34, 7.29] | 3.60 [2.69, 4.62] | 1.71 [1.28, 2.20] |
 
-**Does the solver pay for its own carbon?** Grams saved over greedy minus an estimate of the grams the solver emits (15 W per core is an assumption, not a measurement). Number of cells in which the mean net saving is above zero (pays), contains zero (unclear) or is below zero (does not pay: CP-SAT saves practically nothing there); figure: `results/fig_payoff.pdf`.
+**Does the solver pay for its own carbon?** Grams saved over greedy minus an estimate of the grams the solver emits (15 W per core is an assumption, not a measurement). Number of cells in which the mean net saving is above zero (pays), contains zero (unclear) or is below zero (does not pay: CP-SAT saves practically nothing there). `results/fig_payoff.pdf` shows the four runs with synthetic jobs.
 
 | run | cells | pays | unclear | does not pay | no data | crossover cells that pay |
 |---|---|---|---|---|---|---|
@@ -335,6 +337,8 @@ Experiment A at slack 5 on trace jobs, CP-SAT savings vs ASAP, %: winter 24.91 [
 | summer | 500 jobs, high, loose | FEASIBLE 7, OPTIMAL 3 | 9 | 0.75 [-2.75, 3.08] | 2.56 [1.83, 3.38] | 1.81 [0.06, 5.23] |
 | summer | 500 jobs, high, med | FEASIBLE 6, OPTIMAL 4 | 4 | 3.18 [1.55, 4.79] | 3.18 [1.55, 4.80] | 0.00 [0.00, 0.01] |
 
+The largest change of a mean (summer, high, loose) comes almost entirely from one of its 9 pairs, whose gap goes from -12.35 to 3.07 %; the other gaps change by at most 0.29 points.
+
 **CP-SAT against stronger heuristics.** The same instances, compared with the best of greedy, greedy in 32 random job orders, and a local search from greedy's schedule. By the pre-registered rule CP-SAT's advantage **partly survives**: with high contention, loose slack and at least 100 jobs it stays ahead in 11 of 12 cells after Holm's correction, by much less than against greedy alone. Mean gap in those cells, % [bootstrap 95% CI] (the intervals against greedy differ slightly from those above: same gaps, another seeded bootstrap draw):
 
 | run | jobs | gap to greedy | gap to the best heuristic |
@@ -354,7 +358,7 @@ Experiment A at slack 5 on trace jobs, CP-SAT savings vs ASAP, %: winter 24.91 [
 
 Crossover cells of 45 with at least 10 paired instances (after Holm's correction), against greedy and against the best heuristic: B, winter: 21 (17) and 22 (17); B, summer: 21 (16) and 22 (15); B on trace jobs, winter: 15 (9) and 13 (7); B on trace jobs, summer: 16 (12) and 14 (8).
 
-The advantage is not limited to loose slack. With high contention, *medium* slack and at least 100 jobs, which no hypothesis covered, the gap to the best heuristic is 1.10 to 1.48 % on synthetic jobs (8 to 19 pairs per cell; ahead after Holm's correction in 3 of 6 cells) and 0.80 to 2.18 % on trace jobs (24 to 28 pairs per cell; ahead after Holm's correction in 6 of 6 cells). Instances in which no heuristic places every job have no gap.
+The advantage is not limited to loose slack. With high contention, *medium* slack and at least 100 jobs, which no hypothesis covered, the gap to the best heuristic is 1.10 to 1.48 % on synthetic jobs (8 to 19 pairs per cell; ahead after Holm's correction in 3 of 6 cells) and 0.80 to 2.18 % on trace jobs (24 to 28 pairs per cell; ahead after Holm's correction in 6 of 6 cells). Instances in which no heuristic places every job have no gap. At *medium* contention, with medium or loose slack and as many jobs, it is 0.28 to 1.10 % on synthetic jobs (30 pairs per cell; ahead after Holm's correction in 12 of 12 cells) and 0.01 to 0.70 % on trace jobs (30 pairs per cell; ahead after Holm's correction in 3 of 12 cells).
 
 The local search stopped at its limit of 200,000 moves in most instances of the largest synthetic cells above: 27 of 30 (B, winter), 28 of 30 (B, summer). With more moves it might close more of the gap there.
 
@@ -367,7 +371,7 @@ The local search stopped at its limit of 200,000 moves in most instances of the 
 | winter_2023 | 100 | 14.13 [8.97, 19.63] | 15.02 [10.58, 20.03] | 15.22 [10.92, 20.15] | 21.90 [17.16, 27.05] | 0.20 [-0.20, 0.59] | 18 / 11 / 11 / 10 |
 | winter_2023 | 250 | 14.89 [9.11, 20.89] | 16.83 [11.76, 22.30] | 17.51 [12.50, 22.80] | 22.87 [18.36, 27.61] | 0.72 [0.09, 1.54] | 6 / 11 / 7 / 0 |
 
-N = 30 per cell. The oracle knows all jobs and the actual intensity in advance. Late jobs can occur although every job could have been on time: a policy that waits for a cleaner hour can lose the capacity to a later arrival. All cells, regret and re-plan times: `results/SUMMARY.md`.
+N = 30 per cell. The oracle knows all jobs and the actual intensity in advance. In 89 of 720 instances (11 of 120 in the cells with high contention, loose slack and at least 100 jobs) CP-SAT emitted more than running immediately. The offline oracle stopped at its time limit in 38 of these 120 instances, so the regret against it is a lower bound. Late jobs can occur although every job could have been on time: a policy that waits for a cleaner hour can lose the capacity to a later arrival. All cells, regret and re-plan times: `results/SUMMARY.md`.
 
 **Experiment G: scaling** (contention 1.3, slack 3, winter; 4 single-thread solves at a time, times depend on the machine; figure: `results/fig_scaling.pdf`).
 
@@ -384,6 +388,8 @@ N = 30 per cell. The oracle knows all jobs and the actual intensity in advance. 
 | trace | 500 | 197.54 | 419.90 | 0.0178 | 6 of 30 | 3.23 [1.75, 4.91] |
 | trace | 1000 | 252.75 | 374.82 | 0.0380 | 8 of 30 | 3.51 [1.69, 5.76] |
 
+CP-SAT's schedule emitted more than greedy's in 0 of 149 pairs with synthetic jobs and in 6 of 150 pairs with trace jobs (6 of them stopped at the time limit; lowest gap -4.17 %).
+
 <!-- RESULTS:END -->
 
 ## 5. Reproduce
@@ -396,7 +402,7 @@ Experiment B on both job types and Experiment D (per-solve wall times and the wo
 recorded in the results files). An interrupted run continues from its saved solves if
 the experiment is started again without `--fresh`.
 
-Test suite: <!-- TESTS:BEGIN (generated from results/test_counts.json) -->157 test functions, 1216 parametrized cases<!-- TESTS:END -->.
+Test suite: <!-- TESTS:BEGIN (generated from results/test_counts.json) -->159 test functions, 1218 parametrized cases<!-- TESTS:END -->.
 
 bash:
 
@@ -439,8 +445,8 @@ used here: compare its SHA-256 with `DATASETS.md`.
 - **The baseline is a modelling assumption.** Savings depend on which carbon-unaware counterfactual is assumed (Experiment C); there is no single "true" baseline.
 - **The forecast rows of Experiments A and C are optimistic.** They use the forecast that the API returns for past slots. The API overwrites its forecasts, and a comparison with archived snapshots shows that this value is the last version, not one a scheduler could have had when it planned. The persistence rows have the same kind of problem: they use the intensity 24 hours before each slot, but all jobs are planned at the start, so for slots more than a day ahead those values were not known yet either. The rerun with archived forecasts (`docs/preregistration.md`, section 4; results above) shows clearly smaller savings and is the realistic case. It covers two other windows, because no archive exists for winter 2025-26, so it corrects the size of the effect, not the individual rows. No other forecaster was tried.
 - **Null and weak findings.** With tight slack, or when capacity does not bind, CP-SAT and greedy give the same or practically the same carbon (Experiment B). Low contention does not mean that capacity never binds: contention is defined on the schedule that starts every job at its release, so with loose slack and many synthetic jobs capacity binds once the jobs crowd into the cleanest hours, and gaps appear there too. Persistence forecasts in winter give the weakest savings, with confidence intervals that reach zero at the largest slack and individual instances that emit more than ASAP (Experiment A). Some tight-slack Experiment B cells clear the crossover rule with mean gaps far below any practical significance (see the crossover table above).
-- **Time-limited solves.** In the larger cells under medium or high contention, many CP-SAT solves stop at the deterministic time limit with a feasible, not proven optimal, schedule. Where CP-SAT hit its time limit (FEASIBLE), the reported gap is a lower bound. On synthetic jobs a tenfold limit hardly changes it; on trace jobs in summer it changes the largest cell clearly (tables of the longer time limit above), so CP-SAT is understated there. The OPTIMAL and FEASIBLE counts behind every crossover cell are in `results/SUMMARY.md`; for Experiment B in winter and Experiment D also above.
-- **"Never worse than greedy" holds only where CP-SAT proves optimality.** In Experiment B on synthetic jobs (one resource) no paired instance had CP-SAT above greedy in either season. On trace jobs this happened in a few time-limited instances (negative gaps, counted in `results/SUMMARY.md`). In Experiment D (job mix, two resources) most larger solves stop at the time limit, some far above their proven bound, and in some of those time-limited instances CP-SAT's schedule emitted more than greedy's (negative gaps, counted in the results above). With a tenfold longer limit on a subset, most of those solves were still unproven, and the mean gap rose by up to about half a percentage point (table of the longer time limit above).
+- **Time-limited solves.** In the larger cells under medium or high contention, many CP-SAT solves stop at the deterministic time limit with a feasible, not proven optimal, schedule. Where CP-SAT hit its time limit (FEASIBLE), the reported gap is a lower bound. On synthetic jobs a tenfold limit hardly changes it; on trace jobs in summer one instance of the largest cell goes from far worse than greedy to better, which changes that cell's mean clearly (tables of the longer time limit above). The OPTIMAL and FEASIBLE counts behind every crossover cell are in `results/SUMMARY.md`; for Experiment B in winter and Experiment D also above.
+- **"Never worse than greedy" holds only where CP-SAT proves optimality.** In Experiment B on synthetic jobs (one resource) no paired instance had CP-SAT above greedy in either season. On trace jobs this happened in a few time-limited instances of Experiments B and G (negative gaps, counted in `results/SUMMARY.md`). In Experiment D (job mix, two resources) most larger solves stop at the time limit, some far above their proven bound, and in some of those time-limited instances CP-SAT's schedule emitted more than greedy's (negative gaps, counted in the results above). With a tenfold longer limit on a subset, most of those solves were still unproven, and the mean gap rose by up to about half a percentage point (table of the longer time limit above).
 - **Selection in some cells.** Where greedy fails to place every job, those instances have no gap value; the gap in those cells uses the remaining instances only and is shown with its smaller n.
 - **Wiesner-style baseline.** A re-implementation from the paper text, not the authors' code. It ignores capacity as the paper does, so its lower carbon under contention comes from exceeding capacity (and, when interrupting, from splitting jobs with no checkpoint cost); it is a reference point, not a feasible schedule.
 - **Greener-grid sensitivity is stylized, not a forecast.** Experiment E rescales one observed trace around its mean. A real greener grid would also change the mean and the daily shape. Because the rescaling is affine, it can change which schedule is cheapest only through cost rounding and ties; most CP-SAT and greedy schedules are identical across factors (counts in `results/SUMMARY.md`), and the change is mainly in how much is saved.

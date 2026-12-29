@@ -196,9 +196,19 @@ def _online_run(window: str, ahead: set) -> dict:
                         "cpsat_replans": {"fallbacks": 5, "status": {"OPTIMAL": 1229, "INFEASIBLE": 5}},
                     }
                 )
+    instances = [
+        {
+            **{k: c[k] for k in ("n_jobs", "contention", "slack")},
+            "asap": {"carbon_g": 2.0},
+            "cpsat": {"carbon_g": 1.0 if c["slack"] == "loose" else 3.0},
+            "oracle": {"status": "FEASIBLE" if c["n_jobs"] == 250 else "OPTIMAL"},
+        }
+        for c in cells
+    ]
     return {
         "window": window,
         "cells": cells,
+        "instances": instances,
         "config": {
             "analysis_bd": {"alpha": 0.025},
             "exp_online": {"n_instances": 30, "replan_deterministic_time": 1.0},
@@ -225,7 +235,10 @@ def test_online_section_has_complete_rows(monkeypatch):
     monkeypatch.setattr(S, "dataset_line", lambda d: d["name"])
     lines = S.online_section([_online_run("summer_2023", set()), _online_run("winter_2023", set())])
     _assert_tables_are_rectangular(lines, tables=3, rows=72)
-    assert "**does not pay off**" in "\n".join(lines)
+    text = "\n".join(lines)
+    assert "**does not pay off**" in text
+    assert "In 12 of 24 instances (0 of 4 in the cells" in text
+    assert "stopped at its time limit in 2 of these 4 instances" in text
 
 
 def _assert_tables_are_rectangular(lines: list[str], tables: int, rows: int) -> None:
@@ -256,7 +269,10 @@ def _scaling_run(section: str, medians: list[float], limited: int) -> dict:
             }
         )
         for obj, bound in ((100, 100.0), (100, 98.0), (None, None)):
-            instances.append({"n_jobs": n, "cpsat": {"objective_scaled": obj, "bound_scaled": bound}})
+            status = {100.0: "OPTIMAL", 98.0: "FEASIBLE", None: "UNKNOWN"}[bound]
+            solve = {"objective_scaled": obj, "bound_scaled": bound, "status": status}
+            gap = {"OPTIMAL": 3.0, "FEASIBLE": -1.0, "UNKNOWN": None}[status]
+            instances.append({"n_jobs": n, "cpsat": solve, "gap_pct": gap})
     return {
         "section": section,
         "cells": cells,
@@ -276,6 +292,9 @@ def test_scaling_section_verdicts_and_rows():
     assert "Hypothesis (i), synthetic jobs: met." in text and "Hypothesis (i), trace jobs: not met." in text
     assert "Hypothesis (ii): met, 16 of 30" in text  # FEASIBLE and UNKNOWN both lack a proof
     assert "| synthetic | 50 | 1.00 | 2.00 |" in text
+    assert (
+        "5 of 10 pairs with synthetic jobs (5 of them stopped at the time limit; lowest gap -1.00 %)" in text
+    )
 
 
 def test_bound_gaps_skip_solves_without_a_schedule():
@@ -342,6 +361,40 @@ def test_payoff_table_counts_every_cell_once():
     for row in rows:
         cells, *classes = (int(x) for x in row[1:6])
         assert cells == sum(classes)
+
+
+def test_the_longer_limit_is_driven_by_one_trace_instance():
+    res = json.loads((S.RESULTS / "exp_b_trace_summer.json").read_text(encoding="utf-8"))
+    x = S.long_limit_driver(res)
+    change = x["top"]["gap_pct_long"] - x["top"]["gap_pct"]
+    assert (x["cell"]["contention"], x["cell"]["slack"], x["n"]) == ("high", "loose", 9)
+    # "almost entirely from one of its pairs"
+    assert change / x["n"] > 0.9 * x["cell"]["gap_change_pp"]["mean"]
+    assert S.long_limit_driver({"long_limit": None}) is None
+
+
+def test_online_and_scaling_instances_worse_than_the_reference_are_counted():
+    def row(cpsat, asap, oracle="OPTIMAL", n=100):
+        return {
+            "n_jobs": n,
+            "contention": "high",
+            "slack": "loose",
+            "cpsat": {"carbon_g": cpsat},
+            "asap": {"carbon_g": asap},
+            "oracle": {"status": oracle},
+        }
+
+    runs = [{"instances": [row(2, 1), row(1, 2, "FEASIBLE"), row(2, 1, "FEASIBLE", n=25)]}]
+    assert S.online_instance_facts(runs) == {
+        "n": 3,
+        "worse": 2,
+        "key_n": 2,
+        "key_worse": 1,
+        "key_oracle_limited": 1,
+    }
+    gaps = [{"gap_pct": g, "cpsat": {"status": "FEASIBLE"}} for g in (1.0, -2.0, None)]
+    text = S.negative_gap_text([{"section": "exp_scaling_trace", "instances": gaps}])
+    assert "1 of 2 pairs with trace jobs (1 of them stopped at the time limit; lowest gap -2.00 %)" in text
 
 
 def test_medium_slack_paragraph_follows_from_the_committed_cells():
