@@ -1,0 +1,7997 @@
+{
+ "experiment": "G_scaling",
+ "section": "exp_scaling",
+ "window": "winter",
+ "figure_prefix": "fig_scaling",
+ "description": "gap% = (greedy - cpsat) / greedy * 100 on actual CI; crossover = bootstrap 95% CI lower bound > 0",
+ "created_utc": "2026-12-28T09:05:55Z",
+ "dataset": {
+  "name": "NESO GB Carbon Intensity API, national half-hourly",
+  "window": "winter",
+  "start": "2025-12-01T00:00Z",
+  "end_exclusive": "2026-03-01T00:00Z",
+  "file": "gb_20251201_20260301.csv",
+  "sha256": "519883800db8ddee268737b4c0f8e59db59b0f87c2766b8644d34c119c7e0fae",
+  "fetched_at_utc": "2026-11-25T03:48:20Z",
+  "days_used": 90,
+  "days_total": 90
+ },
+ "python": "3.13.0",
+ "libraries": {
+  "ortools": "9.15.6755",
+  "numpy": "2.4.6",
+  "pandas": "3.1.1",
+  "matplotlib": "3.11.2",
+  "pyyaml": "6.0.4",
+  "requests": "2.34.2"
+ },
+ "git": {
+  "commit": "492da0a1e0e43a31e60dae0db8c284f8ce13fdc5",
+  "dirty": false,
+  "dirty_scope": "tracked and untracked files outside results/",
+  "note": null,
+  "code_sha256": "f7a75e28bb6e6bb65abdc1e58044c9eff1d0d402744dcd0a8a3db323364940e8"
+ },
+ "finished_utc": "2026-12-28T10:45:45Z",
+ "config": {
+  "exp_scaling": {
+   "experiment": "G_scaling",
+   "output": "exp_scaling",
+   "figure_prefix": "fig_scaling",
+   "windows": [
+    "winter"
+   ],
+   "workload": "default",
+   "ci_mode": "oracle",
+   "n_instances": 30,
+   "jobs": [
+    50,
+    100,
+    250,
+    500,
+    1000
+   ],
+   "contention": {
+    "high": 1.3
+   },
+   "slack": {
+    "loose": 3.0
+   },
+   "tail_slots": 48,
+   "bootstrap_resamples": 10000,
+   "crossover_min_paired": [
+    2,
+    10
+   ]
+  },
+  "solver": {
+   "num_workers": 1,
+   "random_seed": 0,
+   "max_deterministic_time": 30.0,
+   "time_indexed_capacity_rows": true
+  },
+  "seeds": {
+   "base": 20260101,
+   "bootstrap": 20260102
+  }
+ },
+ "solver_params": {
+  "num_workers": 1,
+  "random_seed": 0,
+  "max_deterministic_time": 30.0,
+  "log_search_progress": false,
+  "time_indexed_capacity_rows": true,
+  "cost_scale": 1000
+ },
+ "workload_defaults": {
+  "n_jobs": 0,
+  "slack_ratio": 0,
+  "duration_slots": [
+   1,
+   16
+  ],
+  "release_window_slots": 48,
+  "demand_choices": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "demand_weights": [
+   0.4,
+   0.3,
+   0.2,
+   0.1
+  ],
+  "kw_per_unit": [
+   0.3,
+   0.7
+  ],
+  "resource": "gpu"
+ },
+ "run": {
+  "workers": 4,
+  "smoke": false,
+  "os": "win32",
+  "wall_times_note": "measured with 4 concurrent single-thread solves"
+ },
+ "cells": [
+  {
+   "n_jobs": 50,
+   "contention": "high",
+   "contention_target": 1.3,
+   "slack": "loose",
+   "slack_ratio": 3.0,
+   "n_instances": 30,
+   "realised_contention_mean": 1.2791163116778714,
+   "cpsat_status_counts": {
+    "FEASIBLE": 4,
+    "OPTIMAL": 26
+   },
+   "paired_cpsat_status_counts": {
+    "FEASIBLE": 4,
+    "OPTIMAL": 26
+   },
+   "methods": {
+    "cpsat": {
+     "n_complete": 30,
+     "mean_carbon_kg_complete": 24.0935285,
+     "instances_with_unscheduled": 0,
+     "unscheduled_jobs_total": 0,
+     "late_jobs_total": 0,
+     "instances_with_late": 0,
+     "capacity_violations_total": 0
+    },
+    "greedy": {
+     "n_complete": 30,
+     "mean_carbon_kg_complete": 25.692264666666667,
+     "instances_with_unscheduled": 0,
+     "unscheduled_jobs_total": 0,
+     "late_jobs_total": 0,
+     "instances_with_late": 0,
+     "capacity_violations_total": 0
+    },
+    "asap": {
+     "n_complete": 30,
+     "mean_carbon_kg_complete": 31.503018166666667,
+     "instances_with_unscheduled": 0,
+     "unscheduled_jobs_total": 0,
+     "late_jobs_total": 6,
+     "instances_with_late": 6,
+     "capacity_violations_total": 0
+    }
+   },
+   "paired_mean_carbon_kg": {
+    "cpsat": 24.0935285,
+    "greedy": 25.692264666666667
+   },
+   "gap_pct": {
+    "n": 30,
+    "mean": 6.26563435382454,
+    "lo": 4.812202451096471,
+    "hi": 8.120307293854285,
+    "min": 0.3515349132238647,
+    "max": 25.877317992996268
+   },
+   "crossover": true,
+   "crossover_by_min_paired": {
+    "2": true,
+    "10": true
+   },
+   "greedy_incomplete_but_cpsat_found_schedule": 0,
+   "greedy_incomplete_but_cpsat_found_schedule_pct": 0.0,
+   "proven_infeasible": 0,
+   "cpsat_det_time": {
+    "median": 3.1498866783521566,
+    "p95": 30.000295022199424,
+    "max": 30.000561210113595
+   },
+   "cpsat_wall_s": {
+    "median": 13.767558000001372,
+    "p95": 77.66928299999961,
+    "max": 83.90373429999818
+   },
+   "greedy_wall_s": {
+    "median": 0.0017154500019387342,
+    "p95": 0.0024054449993855084,
+    "max": 0.0025287999997090083
+   },
+   "wiesner": {
+    "wiesner_ni": {
+     "instances_with_capacity_violation": 30,
+     "capacity_violation_pct": 100.0,
+     "carbon_vs_cpsat_pct": {
+      "n": 30,
+      "mean": -7.111360643632392,
+      "lo": -8.967310993039769,
+      "hi": -5.412942444319742
+     },
+     "capacity_feasible_and_not_above_cpsat": 0
+    },
+    "wiesner_int": {
+     "instances_with_capacity_violation": 30,
+     "capacity_violation_pct": 100.0,
+     "carbon_vs_cpsat_pct": {
+      "n": 30,
+      "mean": -8.931832883458343,
+      "lo": -10.612393294603855,
+      "hi": -7.3201888993000335
+     },
+     "capacity_feasible_and_not_above_cpsat": 0
+    }
+   }
+  },
+  {
+   "n_jobs": 100,
+   "contention": "high",
+   "contention_target": 1.3,
+   "slack": "loose",
+   "slack_ratio": 3.0,
+   "n_instances": 30,
+   "realised_contention_mean": 1.2875500188426152,
+   "cpsat_status_counts": {
+    "FEASIBLE": 14,
+    "OPTIMAL": 16
+   },
+   "paired_cpsat_status_counts": {
+    "FEASIBLE": 14,
+    "OPTIMAL": 16
+   },
+   "methods": {
+    "cpsat": {
+     "n_complete": 30,
+     "mean_carbon_kg_complete": 59.51180733333333,
+     "instances_with_unscheduled": 0,
+     "unscheduled_jobs_total": 0,
+     "late_jobs_total": 0,
+     "instances_with_late": 0,
+     "capacity_violations_total": 0
+    },
+    "greedy": {
+     "n_complete": 30,
+     "mean_carbon_kg_complete": 62.93554316666666,
+     "instances_with_unscheduled": 0,
+     "unscheduled_jobs_total": 0,
+     "late_jobs_total": 0,
+     "instances_with_late": 0,
+     "capacity_violations_total": 0
+    },
+    "asap": {
+     "n_complete": 30,
+     "mean_carbon_kg_complete": 75.81676700000001,
+     "instances_with_unscheduled": 0,
+     "unscheduled_jobs_total": 0,
+     "late_jobs_total": 4,
+     "instances_with_late": 4,
+     "capacity_violations_total": 0
+    }
+   },
+   "paired_mean_carbon_kg": {
+    "cpsat": 59.51180733333333,
+    "greedy": 62.93554316666666
+   },
+   "gap_pct": {
+    "n": 30,
+    "mean": 5.722991896107767,
+    "lo": 4.76667369963046,
+    "hi": 6.7292292322968,
+    "min": 1.844693150217774,
+    "max": 12.219929176022584
+   },
+   "crossover": true,
+   "crossover_by_min_paired": {
+    "2": true,
+    "10": true
+   },
+   "greedy_incomplete_but_cpsat_found_schedule": 0,
+   "greedy_incomplete_but_cpsat_found_schedule_pct": 0.0,
+   "proven_infeasible": 0,
+   "cpsat_det_time": {
+    "median": 18.701405314830495,
+    "p95": 30.000714091566095,
+    "max": 30.01810425262663
+   },
+   "cpsat_wall_s": {
+    "median": 70.00990249999995,
+    "p95": 123.98328457500138,
+    "max": 133.7133741999969
+   },
+   "greedy_wall_s": {
+    "median": 0.0035617500016087433,
+    "p95": 0.005380684998272044,
+    "max": 0.006917599999724189
+   },
+   "wiesner": {
+    "wiesner_ni": {
+     "instances_with_capacity_violation": 30,
+     "capacity_violation_pct": 100.0,
+     "carbon_vs_cpsat_pct": {
+      "n": 30,
+      "mean": -7.524307008411074,
+      "lo": -9.26015261667068,
+      "hi": -5.875540772916698
+     },
+     "capacity_feasible_and_not_above_cpsat": 0
+    },
+    "wiesner_int": {
+     "instances_with_capacity_violation": 30,
+     "capacity_violation_pct": 100.0,
+     "carbon_vs_cpsat_pct": {
+      "n": 30,
+      "mean": -8.859534609637272,
+      "lo": -10.572704905233197,
+      "hi": -7.229885503852244
+     },
+     "capacity_feasible_and_not_above_cpsat": 0
+    }
+   }
+  },
+  {
+   "n_jobs": 250,
+   "contention": "high",
+   "contention_target": 1.3,
+   "slack": "loose",
+   "slack_ratio": 3.0,
+   "n_instances": 30,
+   "realised_contention_mean": 1.2948821704815738,
+   "cpsat_status_counts": {
+    "FEASIBLE": 22,
+    "OPTIMAL": 8
+   },
+   "paired_cpsat_status_counts": {
+    "FEASIBLE": 22,
+    "OPTIMAL": 8
+   },
+   "methods": {
+    "cpsat": {
+     "n_complete": 30,
+     "mean_carbon_kg_complete": 152.97238000000002,
+     "instances_with_unscheduled": 0,
+     "unscheduled_jobs_total": 0,
+     "late_jobs_total": 0,
+     "instances_with_late": 0,
+     "capacity_violations_total": 0
+    },
+    "greedy": {
+     "n_complete": 30,
+     "mean_carbon_kg_complete": 162.04038083333333,
+     "instances_with_unscheduled": 0,
+     "unscheduled_jobs_total": 0,
+     "late_jobs_total": 0,
+     "instances_with_late": 0,
+     "capacity_violations_total": 0
+    },
+    "asap": {
+     "n_complete": 30,
+     "mean_carbon_kg_complete": 188.92442816666664,
+     "instances_with_unscheduled": 0,
+     "unscheduled_jobs_total": 0,
+     "late_jobs_total": 13,
+     "instances_with_late": 6,
+     "capacity_violations_total": 0
+    }
+   },
+   "paired_mean_carbon_kg": {
+    "cpsat": 152.97238000000002,
+    "greedy": 162.04038083333333
+   },
+   "gap_pct": {
+    "n": 30,
+    "mean": 6.229263749933555,
+    "lo": 4.655496014056906,
+    "hi": 8.038558039985194,
+    "min": 0.7183415060133578,
+    "max": 20.66989107798397
+   },
+   "crossover": true,
+   "crossover_by_min_paired": {
+    "2": true,
+    "10": true
+   },
+   "greedy_incomplete_but_cpsat_found_schedule": 0,
+   "greedy_incomplete_but_cpsat_found_schedule_pct": 0.0,
+   "proven_infeasible": 0,
+   "cpsat_det_time": {
+    "median": 30.00039729790393,
+    "p95": 30.044811499933676,
+    "max": 30.45983035865155
+   },
+   "cpsat_wall_s": {
+    "median": 173.83684060000087,
+    "p95": 237.5784642899996,
+    "max": 250.3062727999968
+   },
+   "greedy_wall_s": {
+    "median": 0.009267749997889041,
+    "p95": 0.014241060000313154,
+    "max": 0.014930299999832641
+   },
+   "wiesner": {
+    "wiesner_ni": {
+     "instances_with_capacity_violation": 30,
+     "capacity_violation_pct": 100.0,
+     "carbon_vs_cpsat_pct": {
+      "n": 30,
+      "mean": -9.587547496535443,
+      "lo": -12.470422523399419,
+      "hi": -7.011157020957801
+     },
+     "capacity_feasible_and_not_above_cpsat": 0
+    },
+    "wiesner_int": {
+     "instances_with_capacity_violation": 30,
+     "capacity_violation_pct": 100.0,
+     "carbon_vs_cpsat_pct": {
+      "n": 30,
+      "mean": -11.09645230458384,
+      "lo": -13.825131910891049,
+      "hi": -8.67648539205852
+     },
+     "capacity_feasible_and_not_above_cpsat": 0
+    }
+   }
+  },
+  {
+   "n_jobs": 500,
+   "contention": "high",
+   "contention_target": 1.3,
+   "slack": "loose",
+   "slack_ratio": 3.0,
+   "n_instances": 30,
+   "realised_contention_mean": 1.2973021752999712,
+   "cpsat_status_counts": {
+    "FEASIBLE": 27,
+    "OPTIMAL": 3
+   },
+   "paired_cpsat_status_counts": {
+    "FEASIBLE": 27,
+    "OPTIMAL": 3
+   },
+   "methods": {
+    "cpsat": {
+     "n_complete": 30,
+     "mean_carbon_kg_complete": 298.5479251666667,
+     "instances_with_unscheduled": 0,
+     "unscheduled_jobs_total": 0,
+     "late_jobs_total": 0,
+     "instances_with_late": 0,
+     "capacity_violations_total": 0
+    },
+    "greedy": {
+     "n_complete": 30,
+     "mean_carbon_kg_complete": 317.2478923333333,
+     "instances_with_unscheduled": 0,
+     "unscheduled_jobs_total": 0,
+     "late_jobs_total": 0,
+     "instances_with_late": 0,
+     "capacity_violations_total": 0
+    },
+    "asap": {
+     "n_complete": 30,
+     "mean_carbon_kg_complete": 378.745983,
+     "instances_with_unscheduled": 0,
+     "unscheduled_jobs_total": 0,
+     "late_jobs_total": 126,
+     "instances_with_late": 19,
+     "capacity_violations_total": 0
+    }
+   },
+   "paired_mean_carbon_kg": {
+    "cpsat": 298.5479251666667,
+    "greedy": 317.2478923333333
+   },
+   "gap_pct": {
+    "n": 30,
+    "mean": 6.284243056545561,
+    "lo": 4.800396302675004,
+    "hi": 8.00310940737403,
+    "min": 0.9907113847652608,
+    "max": 23.664615243162647
+   },
+   "crossover": true,
+   "crossover_by_min_paired": {
+    "2": true,
+    "10": true
+   },
+   "greedy_incomplete_but_cpsat_found_schedule": 0,
+   "greedy_incomplete_but_cpsat_found_schedule_pct": 0.0,
+   "proven_infeasible": 0,
+   "cpsat_det_time": {
+    "median": 30.000633643851835,
+    "p95": 30.008565133581243,
+    "max": 30.03191515716326
+   },
+   "cpsat_wall_s": {
+    "median": 233.10423960000026,
+    "p95": 288.8471355749995,
+    "max": 346.1814656000006
+   },
+   "greedy_wall_s": {
+    "median": 0.019870649999575107,
+    "p95": 0.025692745000378634,
+    "max": 0.02752869999858376
+   },
+   "wiesner": {
+    "wiesner_ni": {
+     "instances_with_capacity_violation": 30,
+     "capacity_violation_pct": 100.0,
+     "carbon_vs_cpsat_pct": {
+      "n": 30,
+      "mean": -9.450848396401899,
+      "lo": -11.567082519348821,
+      "hi": -7.4658091424370765
+     },
+     "capacity_feasible_and_not_above_cpsat": 0
+    },
+    "wiesner_int": {
+     "instances_with_capacity_violation": 30,
+     "capacity_violation_pct": 100.0,
+     "carbon_vs_cpsat_pct": {
+      "n": 30,
+      "mean": -11.05079162207025,
+      "lo": -13.08166610676063,
+      "hi": -9.100165901893547
+     },
+     "capacity_feasible_and_not_above_cpsat": 0
+    }
+   }
+  },
+  {
+   "n_jobs": 1000,
+   "contention": "high",
+   "contention_target": 1.3,
+   "slack": "loose",
+   "slack_ratio": 3.0,
+   "n_instances": 30,
+   "realised_contention_mean": 1.2984492782880026,
+   "cpsat_status_counts": {
+    "FEASIBLE": 29,
+    "OPTIMAL": 1
+   },
+   "paired_cpsat_status_counts": {
+    "FEASIBLE": 29
+   },
+   "methods": {
+    "cpsat": {
+     "n_complete": 30,
+     "mean_carbon_kg_complete": 562.0234888333332,
+     "instances_with_unscheduled": 0,
+     "unscheduled_jobs_total": 0,
+     "late_jobs_total": 0,
+     "instances_with_late": 0,
+     "capacity_violations_total": 0
+    },
+    "greedy": {
+     "n_complete": 29,
+     "mean_carbon_kg_complete": 611.8525313793103,
+     "instances_with_unscheduled": 1,
+     "unscheduled_jobs_total": 8,
+     "late_jobs_total": 0,
+     "instances_with_late": 0,
+     "capacity_violations_total": 0
+    },
+    "asap": {
+     "n_complete": 30,
+     "mean_carbon_kg_complete": 691.2991736666668,
+     "instances_with_unscheduled": 0,
+     "unscheduled_jobs_total": 0,
+     "late_jobs_total": 671,
+     "instances_with_late": 28,
+     "capacity_violations_total": 0
+    }
+   },
+   "paired_mean_carbon_kg": {
+    "cpsat": 565.1179356896552,
+    "greedy": 611.8525313793103
+   },
+   "gap_pct": {
+    "n": 29,
+    "mean": 7.5009677590022665,
+    "lo": 6.015282983519832,
+    "hi": 9.140690304312374,
+    "min": 1.5376085497158372,
+    "max": 22.015836870841973
+   },
+   "crossover": true,
+   "crossover_by_min_paired": {
+    "2": true,
+    "10": true
+   },
+   "greedy_incomplete_but_cpsat_found_schedule": 1,
+   "greedy_incomplete_but_cpsat_found_schedule_pct": 3.3333333333333335,
+   "proven_infeasible": 0,
+   "cpsat_det_time": {
+    "median": 30.000869443463927,
+    "p95": 30.00222641652532,
+    "max": 30.059086462902037
+   },
+   "cpsat_wall_s": {
+    "median": 318.6224380999993,
+    "p95": 373.08401555499955,
+    "max": 381.6159931000002
+   },
+   "greedy_wall_s": {
+    "median": 0.03860395000083372,
+    "p95": 0.05076658499992845,
+    "max": 0.0566354999991745
+   },
+   "wiesner": {
+    "wiesner_ni": {
+     "instances_with_capacity_violation": 30,
+     "capacity_violation_pct": 100.0,
+     "carbon_vs_cpsat_pct": {
+      "n": 30,
+      "mean": -10.245912815038226,
+      "lo": -12.936589898229084,
+      "hi": -7.639470690665908
+     },
+     "capacity_feasible_and_not_above_cpsat": 0
+    },
+    "wiesner_int": {
+     "instances_with_capacity_violation": 30,
+     "capacity_violation_pct": 100.0,
+     "carbon_vs_cpsat_pct": {
+      "n": 30,
+      "mean": -12.238264733942266,
+      "lo": -14.826652091072535,
+      "hi": -9.822273527568539
+     },
+     "capacity_feasible_and_not_above_cpsat": 0
+    }
+   }
+  }
+ ],
+ "long_limit": null,
+ "instances": [
+  {
+   "key": "50|high|loose|0",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 0,
+   "jobs_seed": 7854468838282487349,
+   "offset_slot": 3899,
+   "start_utc": "2026-02-20T05:30Z",
+   "horizon": 153,
+   "capacity": 38,
+   "realised_contention": 1.2894736842105263,
+   "greedy": {
+    "wall_s": 0.0015415999987453688,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 16446.345
+   },
+   "asap": {
+    "wall_s": 0.00018849999833037145,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 22581.875
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 24.6426309999988,
+    "solve_wall_s": 24.5222231,
+    "det_time": 6.176409139874539,
+    "objective_scaled": 15526225,
+    "bound_scaled": 15526225.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 15526.225
+   },
+   "gap_pct": 5.5946777232266545,
+   "wiesner_ni": {
+    "carbon_g": 14147.06,
+    "capacity_violations": 13
+   },
+   "wiesner_int": {
+    "carbon_g": 13975.38,
+    "capacity_violations": 13,
+    "interruptions": 40
+   }
+  },
+  {
+   "key": "50|high|loose|1",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 1,
+   "jobs_seed": 486864719672306141,
+   "offset_slot": 2063,
+   "start_utc": "2026-01-12T23:30Z",
+   "horizon": 143,
+   "capacity": 30,
+   "realised_contention": 1.3,
+   "greedy": {
+    "wall_s": 0.002203799998824252,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 34950.44
+   },
+   "asap": {
+    "wall_s": 0.0002781000002869405,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 37921.375
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 8.286852699999145,
+    "solve_wall_s": 8.1753806,
+    "det_time": 1.2719311983171506,
+    "objective_scaled": 33265410,
+    "bound_scaled": 33265410.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 33265.409999999996
+   },
+   "gap_pct": 4.821198245286771,
+   "wiesner_ni": {
+    "carbon_g": 31894.415,
+    "capacity_violations": 11
+   },
+   "wiesner_int": {
+    "carbon_g": 30052.43,
+    "capacity_violations": 9,
+    "interruptions": 36
+   }
+  },
+  {
+   "key": "50|high|loose|2",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 2,
+   "jobs_seed": 1634413035784986019,
+   "offset_slot": 364,
+   "start_utc": "2025-12-08T14:00Z",
+   "horizon": 147,
+   "capacity": 27,
+   "realised_contention": 1.2962962962962963,
+   "greedy": {
+    "wall_s": 0.0010273000007146038,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 13593.51
+   },
+   "asap": {
+    "wall_s": 0.000179899998329347,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 18068.775
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 62.80517990000226,
+    "solve_wall_s": 62.7178959,
+    "det_time": 18.779176607894662,
+    "objective_scaled": 12187220,
+    "bound_scaled": 12187220.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 12187.22
+   },
+   "gap_pct": 10.345304487214861,
+   "wiesner_ni": {
+    "carbon_g": 11414.015,
+    "capacity_violations": 13
+   },
+   "wiesner_int": {
+    "carbon_g": 11165.255,
+    "capacity_violations": 14,
+    "interruptions": 38
+   }
+  },
+  {
+   "key": "50|high|loose|3",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 3,
+   "jobs_seed": 4573871275947590628,
+   "offset_slot": 1138,
+   "start_utc": "2025-12-24T17:00Z",
+   "horizon": 156,
+   "capacity": 32,
+   "realised_contention": 1.28125,
+   "greedy": {
+    "wall_s": 0.001359900001261849,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 26373.63
+   },
+   "asap": {
+    "wall_s": 0.00019729999985429458,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 29281.53
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 15.608846400002221,
+    "solve_wall_s": 15.459757900000001,
+    "det_time": 4.242752671438023,
+    "objective_scaled": 24356035,
+    "bound_scaled": 24356035.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 24356.035
+   },
+   "gap_pct": 7.650046656451923,
+   "wiesner_ni": {
+    "carbon_g": 22723.57,
+    "capacity_violations": 22
+   },
+   "wiesner_int": {
+    "carbon_g": 22339.945,
+    "capacity_violations": 17,
+    "interruptions": 38
+   }
+  },
+  {
+   "key": "50|high|loose|4",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 4,
+   "jobs_seed": 3292624925084379797,
+   "offset_slot": 2848,
+   "start_utc": "2026-01-29T08:00Z",
+   "horizon": 150,
+   "capacity": 30,
+   "realised_contention": 1.2666666666666666,
+   "greedy": {
+    "wall_s": 0.0025287999997090083,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 23617.855
+   },
+   "asap": {
+    "wall_s": 0.00030949999927543104,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 40688.975
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 14.061300600002141,
+    "solve_wall_s": 13.9709043,
+    "det_time": 3.12591924694438,
+    "objective_scaled": 21446990,
+    "bound_scaled": 21446990.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 21446.989999999998
+   },
+   "gap_pct": 9.191626419926797,
+   "wiesner_ni": {
+    "carbon_g": 19593.605,
+    "capacity_violations": 14
+   },
+   "wiesner_int": {
+    "carbon_g": 19437.135,
+    "capacity_violations": 15,
+    "interruptions": 24
+   }
+  },
+  {
+   "key": "50|high|loose|5",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 5,
+   "jobs_seed": 138355704750650935,
+   "offset_slot": 624,
+   "start_utc": "2025-12-14T00:00Z",
+   "horizon": 147,
+   "capacity": 39,
+   "realised_contention": 1.2820512820512822,
+   "greedy": {
+    "wall_s": 0.0020554000002448447,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 25313.655
+   },
+   "asap": {
+    "wall_s": 0.0002956000025733374,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 21011.53
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 83.90373429999818,
+    "solve_wall_s": 83.7989716,
+    "det_time": 30.000284972006405,
+    "objective_scaled": 18763160,
+    "bound_scaled": 18740275.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 18763.16
+   },
+   "gap_pct": 25.877317992996268,
+   "wiesner_ni": {
+    "carbon_g": 16192.96,
+    "capacity_violations": 12
+   },
+   "wiesner_int": {
+    "carbon_g": 16074.975,
+    "capacity_violations": 15,
+    "interruptions": 36
+   }
+  },
+  {
+   "key": "50|high|loose|6",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 6,
+   "jobs_seed": 1444613992306035161,
+   "offset_slot": 1443,
+   "start_utc": "2025-12-31T01:30Z",
+   "horizon": 149,
+   "capacity": 40,
+   "realised_contention": 1.275,
+   "greedy": {
+    "wall_s": 0.0018821999983629212,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 24951.005
+   },
+   "asap": {
+    "wall_s": 0.00021399999968707561,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 35837.865
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 2.1748654000002716,
+    "solve_wall_s": 2.0461007,
+    "det_time": 0.2884876324868981,
+    "objective_scaled": 24753095,
+    "bound_scaled": 24753095.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 24753.095
+   },
+   "gap_pct": 0.7931945025861679,
+   "wiesner_ni": {
+    "carbon_g": 24496.305,
+    "capacity_violations": 11
+   },
+   "wiesner_int": {
+    "carbon_g": 24085.1,
+    "capacity_violations": 11,
+    "interruptions": 66
+   }
+  },
+  {
+   "key": "50|high|loose|7",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 7,
+   "jobs_seed": 7138770991884820020,
+   "offset_slot": 2492,
+   "start_utc": "2026-01-21T22:00Z",
+   "horizon": 154,
+   "capacity": 27,
+   "realised_contention": 1.2592592592592593,
+   "greedy": {
+    "wall_s": 0.001268800002435455,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 16815.26
+   },
+   "asap": {
+    "wall_s": 0.00020790000053239055,
+    "unscheduled": 0,
+    "late": 1,
+    "capacity_violations": 0,
+    "carbon_g": 21296.34
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 5.195197400000325,
+    "solve_wall_s": 5.1074425,
+    "det_time": 0.9916477740276257,
+    "objective_scaled": 16262745,
+    "bound_scaled": 16262745.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 16262.744999999999
+   },
+   "gap_pct": 3.2857951646302195,
+   "wiesner_ni": {
+    "carbon_g": 15226.065,
+    "capacity_violations": 14
+   },
+   "wiesner_int": {
+    "carbon_g": 15018.47,
+    "capacity_violations": 12,
+    "interruptions": 38
+   }
+  },
+  {
+   "key": "50|high|loose|8",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 8,
+   "jobs_seed": 8809014201008482157,
+   "offset_slot": 3697,
+   "start_utc": "2026-02-16T00:30Z",
+   "horizon": 157,
+   "capacity": 26,
+   "realised_contention": 1.2692307692307692,
+   "greedy": {
+    "wall_s": 0.001516199998150114,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 27666.62
+   },
+   "asap": {
+    "wall_s": 0.000369400000636233,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 29664.745
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 18.419719800000166,
+    "solve_wall_s": 18.2975241,
+    "det_time": 4.136643438998125,
+    "objective_scaled": 25945045,
+    "bound_scaled": 25945045.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 25945.045000000002
+   },
+   "gap_pct": 6.2225707368662935,
+   "wiesner_ni": {
+    "carbon_g": 22078.13,
+    "capacity_violations": 13
+   },
+   "wiesner_int": {
+    "carbon_g": 21872.47,
+    "capacity_violations": 12,
+    "interruptions": 22
+   }
+  },
+  {
+   "key": "50|high|loose|9",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 9,
+   "jobs_seed": 5565903783568477259,
+   "offset_slot": 1338,
+   "start_utc": "2025-12-28T21:00Z",
+   "horizon": 155,
+   "capacity": 27,
+   "realised_contention": 1.2962962962962963,
+   "greedy": {
+    "wall_s": 0.001186900000902824,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 32030.81
+   },
+   "asap": {
+    "wall_s": 0.0001754000004439149,
+    "unscheduled": 0,
+    "late": 1,
+    "capacity_violations": 0,
+    "carbon_g": 39308.04
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 15.29638690000138,
+    "solve_wall_s": 15.1769362,
+    "det_time": 4.6007107643048135,
+    "objective_scaled": 30857780,
+    "bound_scaled": 30857780.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 30857.78
+   },
+   "gap_pct": 3.6621927450476663,
+   "wiesner_ni": {
+    "carbon_g": 27855.955,
+    "capacity_violations": 11
+   },
+   "wiesner_int": {
+    "carbon_g": 27571.195,
+    "capacity_violations": 14,
+    "interruptions": 23
+   }
+  },
+  {
+   "key": "50|high|loose|10",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 10,
+   "jobs_seed": 3424247315724985256,
+   "offset_slot": 3010,
+   "start_utc": "2026-02-01T17:00Z",
+   "horizon": 157,
+   "capacity": 34,
+   "realised_contention": 1.2647058823529411,
+   "greedy": {
+    "wall_s": 0.0018588000020827167,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 25865.59
+   },
+   "asap": {
+    "wall_s": 0.00019099999917671084,
+    "unscheduled": 0,
+    "late": 1,
+    "capacity_violations": 0,
+    "carbon_g": 39282.29
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 72.11357019999923,
+    "solve_wall_s": 71.95283830000001,
+    "det_time": 30.000561210113595,
+    "objective_scaled": 24739510,
+    "bound_scaled": 24709275.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 24739.510000000002
+   },
+   "gap_pct": 4.353583274149162,
+   "wiesner_ni": {
+    "carbon_g": 21299.75,
+    "capacity_violations": 14
+   },
+   "wiesner_int": {
+    "carbon_g": 21256.785,
+    "capacity_violations": 14,
+    "interruptions": 16
+   }
+  },
+  {
+   "key": "50|high|loose|11",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 11,
+   "jobs_seed": 650061852342531581,
+   "offset_slot": 2563,
+   "start_utc": "2026-01-23T09:30Z",
+   "horizon": 156,
+   "capacity": 34,
+   "realised_contention": 1.2647058823529411,
+   "greedy": {
+    "wall_s": 0.001683500002400251,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 11811.3
+   },
+   "asap": {
+    "wall_s": 0.00031239999952958897,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 13076.635
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 4.410211500002333,
+    "solve_wall_s": 4.296114,
+    "det_time": 0.8027281933910871,
+    "objective_scaled": 11534570,
+    "bound_scaled": 11534570.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 11534.57
+   },
+   "gap_pct": 2.3429258422019554,
+   "wiesner_ni": {
+    "carbon_g": 10887.605,
+    "capacity_violations": 7
+   },
+   "wiesner_int": {
+    "carbon_g": 10753.95,
+    "capacity_violations": 8,
+    "interruptions": 51
+   }
+  },
+  {
+   "key": "50|high|loose|12",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 12,
+   "jobs_seed": 6383994776565290697,
+   "offset_slot": 2633,
+   "start_utc": "2026-01-24T20:30Z",
+   "horizon": 155,
+   "capacity": 22,
+   "realised_contention": 1.2727272727272727,
+   "greedy": {
+    "wall_s": 0.0008219999981520232,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 26979.21
+   },
+   "asap": {
+    "wall_s": 0.00019809999866993167,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 25394.55
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 3.8506123000006482,
+    "solve_wall_s": 3.717058,
+    "det_time": 0.5394729843208411,
+    "objective_scaled": 24010880,
+    "bound_scaled": 24010880.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 24010.88
+   },
+   "gap_pct": 11.002286575477926,
+   "wiesner_ni": {
+    "carbon_g": 23801.615,
+    "capacity_violations": 18
+   },
+   "wiesner_int": {
+    "carbon_g": 23481.38,
+    "capacity_violations": 17,
+    "interruptions": 37
+   }
+  },
+  {
+   "key": "50|high|loose|13",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 13,
+   "jobs_seed": 7059341445812686977,
+   "offset_slot": 1977,
+   "start_utc": "2026-01-11T04:30Z",
+   "horizon": 153,
+   "capacity": 52,
+   "realised_contention": 1.2884615384615385,
+   "greedy": {
+    "wall_s": 0.0010046999996120576,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 28243.185
+   },
+   "asap": {
+    "wall_s": 0.00018229999841423705,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 32922.135
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 1.98271559999921,
+    "solve_wall_s": 1.8887,
+    "det_time": 0.34819145180457833,
+    "objective_scaled": 27288430,
+    "bound_scaled": 27288430.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 27288.43
+   },
+   "gap_pct": 3.3804792200313134,
+   "wiesner_ni": {
+    "carbon_g": 27246.88,
+    "capacity_violations": 3
+   },
+   "wiesner_int": {
+    "carbon_g": 26671.115,
+    "capacity_violations": 5,
+    "interruptions": 36
+   }
+  },
+  {
+   "key": "50|high|loose|14",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 14,
+   "jobs_seed": 435326030345957196,
+   "offset_slot": 3191,
+   "start_utc": "2026-02-05T11:30Z",
+   "horizon": 153,
+   "capacity": 20,
+   "realised_contention": 1.3,
+   "greedy": {
+    "wall_s": 0.002059200000076089,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 30128.225
+   },
+   "asap": {
+    "wall_s": 0.00037169999995967373,
+    "unscheduled": 0,
+    "late": 1,
+    "capacity_violations": 0,
+    "carbon_g": 32683.315
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 9.663930099999561,
+    "solve_wall_s": 9.524818100000001,
+    "det_time": 1.9839050841884673,
+    "objective_scaled": 28295810,
+    "bound_scaled": 28295810.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 28295.81
+   },
+   "gap_pct": 6.0820542863046105,
+   "wiesner_ni": {
+    "carbon_g": 26434.565,
+    "capacity_violations": 14
+   },
+   "wiesner_int": {
+    "carbon_g": 26151.95,
+    "capacity_violations": 16,
+    "interruptions": 31
+   }
+  },
+  {
+   "key": "50|high|loose|15",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 15,
+   "jobs_seed": 3434549058002803427,
+   "offset_slot": 205,
+   "start_utc": "2025-12-05T06:30Z",
+   "horizon": 150,
+   "capacity": 26,
+   "realised_contention": 1.2692307692307692,
+   "greedy": {
+    "wall_s": 0.002121500001521781,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 17708.845
+   },
+   "asap": {
+    "wall_s": 0.0003141000015602913,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 25815.329999999998
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 51.879380300000776,
+    "solve_wall_s": 51.771954,
+    "det_time": 30.00030324508462,
+    "objective_scaled": 16709705,
+    "bound_scaled": 16699760.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 16709.704999999998
+   },
+   "gap_pct": 5.642039331192988,
+   "wiesner_ni": {
+    "carbon_g": 14650.765,
+    "capacity_violations": 14
+   },
+   "wiesner_int": {
+    "carbon_g": 14564.505,
+    "capacity_violations": 14,
+    "interruptions": 14
+   }
+  },
+  {
+   "key": "50|high|loose|16",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 16,
+   "jobs_seed": 1672264332116041793,
+   "offset_slot": 580,
+   "start_utc": "2025-12-13T02:00Z",
+   "horizon": 150,
+   "capacity": 38,
+   "realised_contention": 1.2894736842105263,
+   "greedy": {
+    "wall_s": 0.0023218999995151535,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 18874.15
+   },
+   "asap": {
+    "wall_s": 0.00031650000164518133,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 25661.32
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 2.12506150000263,
+    "solve_wall_s": 2.0092956,
+    "det_time": 0.3383650838742758,
+    "objective_scaled": 18782580,
+    "bound_scaled": 18782580.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 18782.58
+   },
+   "gap_pct": 0.4851609211540636,
+   "wiesner_ni": {
+    "carbon_g": 18700.295,
+    "capacity_violations": 12
+   },
+   "wiesner_int": {
+    "carbon_g": 18043.395,
+    "capacity_violations": 11,
+    "interruptions": 54
+   }
+  },
+  {
+   "key": "50|high|loose|17",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 17,
+   "jobs_seed": 8029439933700895588,
+   "offset_slot": 787,
+   "start_utc": "2025-12-17T09:30Z",
+   "horizon": 154,
+   "capacity": 36,
+   "realised_contention": 1.2777777777777777,
+   "greedy": {
+    "wall_s": 0.0011655999987851828,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 21595.505
+   },
+   "asap": {
+    "wall_s": 0.0001770999988366384,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 27260.89
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 31.605124200003047,
+    "solve_wall_s": 31.514772200000003,
+    "det_time": 9.650089751089808,
+    "objective_scaled": 19562670,
+    "bound_scaled": 19562670.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 19562.670000000002
+   },
+   "gap_pct": 9.413232059171568,
+   "wiesner_ni": {
+    "carbon_g": 17903.15,
+    "capacity_violations": 11
+   },
+   "wiesner_int": {
+    "carbon_g": 17096.73,
+    "capacity_violations": 15,
+    "interruptions": 25
+   }
+  },
+  {
+   "key": "50|high|loose|18",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 18,
+   "jobs_seed": 4118229586567452682,
+   "offset_slot": 3588,
+   "start_utc": "2026-02-13T18:00Z",
+   "horizon": 153,
+   "capacity": 25,
+   "realised_contention": 1.28,
+   "greedy": {
+    "wall_s": 0.0018913000021711923,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 27604.655
+   },
+   "asap": {
+    "wall_s": 0.00031099999978323467,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 45497.855
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 3.3316956000016944,
+    "solve_wall_s": 3.2050268,
+    "det_time": 0.48202645225268037,
+    "objective_scaled": 27507615,
+    "bound_scaled": 27507615.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 27507.615
+   },
+   "gap_pct": 0.3515349132238647,
+   "wiesner_ni": {
+    "carbon_g": 26570.73,
+    "capacity_violations": 8
+   },
+   "wiesner_int": {
+    "carbon_g": 26271.829999999998,
+    "capacity_violations": 9,
+    "interruptions": 14
+   }
+  },
+  {
+   "key": "50|high|loose|19",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 19,
+   "jobs_seed": 154185625581366838,
+   "offset_slot": 3630,
+   "start_utc": "2026-02-14T15:00Z",
+   "horizon": 154,
+   "capacity": 40,
+   "realised_contention": 1.275,
+   "greedy": {
+    "wall_s": 0.0010954999997920822,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 22881.005
+   },
+   "asap": {
+    "wall_s": 0.00019179999799234793,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 35934.835
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 3.7096598999996786,
+    "solve_wall_s": 3.5949537,
+    "det_time": 0.5692869469336125,
+    "objective_scaled": 21379095,
+    "bound_scaled": 21379095.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 21379.095
+   },
+   "gap_pct": 6.5640036353298274,
+   "wiesner_ni": {
+    "carbon_g": 20245.935,
+    "capacity_violations": 13
+   },
+   "wiesner_int": {
+    "carbon_g": 19818.73,
+    "capacity_violations": 13,
+    "interruptions": 35
+   }
+  },
+  {
+   "key": "50|high|loose|20",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 20,
+   "jobs_seed": 874125841897952176,
+   "offset_slot": 3666,
+   "start_utc": "2026-02-15T09:00Z",
+   "horizon": 154,
+   "capacity": 29,
+   "realised_contention": 1.2758620689655173,
+   "greedy": {
+    "wall_s": 0.001579299998411443,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 23280.475
+   },
+   "asap": {
+    "wall_s": 0.0002775000029942021,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 27032.585
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 13.473815400000603,
+    "solve_wall_s": 13.3843986,
+    "det_time": 3.173854109759933,
+    "objective_scaled": 21294480,
+    "bound_scaled": 21294480.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 21294.48
+   },
+   "gap_pct": 8.530732298202674,
+   "wiesner_ni": {
+    "carbon_g": 20167.67,
+    "capacity_violations": 11
+   },
+   "wiesner_int": {
+    "carbon_g": 19668.170000000002,
+    "capacity_violations": 12,
+    "interruptions": 31
+   }
+  },
+  {
+   "key": "50|high|loose|21",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 21,
+   "jobs_seed": 7608714280740772221,
+   "offset_slot": 4094,
+   "start_utc": "2026-02-24T07:00Z",
+   "horizon": 152,
+   "capacity": 18,
+   "realised_contention": 1.2777777777777777,
+   "greedy": {
+    "wall_s": 0.0017474000014772173,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 20774.364999999998
+   },
+   "asap": {
+    "wall_s": 0.0003578000032575801,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 24480.94
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 7.578962399999,
+    "solve_wall_s": 7.469650700000001,
+    "det_time": 1.509287156151687,
+    "objective_scaled": 19869675,
+    "bound_scaled": 19869675.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 19869.675
+   },
+   "gap_pct": 4.354838282662304,
+   "wiesner_ni": {
+    "carbon_g": 18496.91,
+    "capacity_violations": 14
+   },
+   "wiesner_int": {
+    "carbon_g": 17556.035,
+    "capacity_violations": 13,
+    "interruptions": 37
+   }
+  },
+  {
+   "key": "50|high|loose|22",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 22,
+   "jobs_seed": 6768691089697077435,
+   "offset_slot": 1310,
+   "start_utc": "2025-12-28T07:00Z",
+   "horizon": 147,
+   "capacity": 25,
+   "realised_contention": 1.28,
+   "greedy": {
+    "wall_s": 0.002084100000502076,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 41634.99
+   },
+   "asap": {
+    "wall_s": 0.0003037999995285645,
+    "unscheduled": 0,
+    "late": 1,
+    "capacity_violations": 0,
+    "carbon_g": 47189.545
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 8.894650800000818,
+    "solve_wall_s": 8.7731578,
+    "det_time": 2.3010776240421644,
+    "objective_scaled": 40744990,
+    "bound_scaled": 40744990.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 40744.99
+   },
+   "gap_pct": 2.1376251081121915,
+   "wiesner_ni": {
+    "carbon_g": 38918.045,
+    "capacity_violations": 11
+   },
+   "wiesner_int": {
+    "carbon_g": 38579.95,
+    "capacity_violations": 13,
+    "interruptions": 28
+   }
+  },
+  {
+   "key": "50|high|loose|23",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 23,
+   "jobs_seed": 6683198865068844181,
+   "offset_slot": 3033,
+   "start_utc": "2026-02-02T04:30Z",
+   "horizon": 150,
+   "capacity": 43,
+   "realised_contention": 1.2790697674418605,
+   "greedy": {
+    "wall_s": 0.0024737999992794357,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 36373.975
+   },
+   "asap": {
+    "wall_s": 0.00033340000300086103,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 37239.73
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 82.21486619999996,
+    "solve_wall_s": 82.0592058,
+    "det_time": 30.000277153740836,
+    "objective_scaled": 33212365,
+    "bound_scaled": 33189450.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 33212.365
+   },
+   "gap_pct": 8.691956268183503,
+   "wiesner_ni": {
+    "carbon_g": 25482.995,
+    "capacity_violations": 14
+   },
+   "wiesner_int": {
+    "carbon_g": 25334.495,
+    "capacity_violations": 14,
+    "interruptions": 12
+   }
+  },
+  {
+   "key": "50|high|loose|24",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 24,
+   "jobs_seed": 1444509285264939906,
+   "offset_slot": 406,
+   "start_utc": "2025-12-09T11:00Z",
+   "horizon": 152,
+   "capacity": 30,
+   "realised_contention": 1.2666666666666666,
+   "greedy": {
+    "wall_s": 0.001671000001806533,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 20794.445
+   },
+   "asap": {
+    "wall_s": 0.0003405999996175524,
+    "unscheduled": 0,
+    "late": 1,
+    "capacity_violations": 0,
+    "carbon_g": 22369.07
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 40.05674299999737,
+    "solve_wall_s": 39.921313000000005,
+    "det_time": 10.822678458170525,
+    "objective_scaled": 19445195,
+    "bound_scaled": 19445195.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 19445.195
+   },
+   "gap_pct": 6.488511715508636,
+   "wiesner_ni": {
+    "carbon_g": 18759.08,
+    "capacity_violations": 10
+   },
+   "wiesner_int": {
+    "carbon_g": 18012.56,
+    "capacity_violations": 21,
+    "interruptions": 51
+   }
+  },
+  {
+   "key": "50|high|loose|25",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 25,
+   "jobs_seed": 1615296558717792014,
+   "offset_slot": 3640,
+   "start_utc": "2026-02-14T20:00Z",
+   "horizon": 157,
+   "capacity": 29,
+   "realised_contention": 1.2758620689655173,
+   "greedy": {
+    "wall_s": 0.0016579000002820976,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 24368.665
+   },
+   "asap": {
+    "wall_s": 0.00031800000215298496,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 30047.83
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 4.4291153000012855,
+    "solve_wall_s": 4.3206560000000005,
+    "det_time": 0.642023169593553,
+    "objective_scaled": 22460010,
+    "bound_scaled": 22460010.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 22460.010000000002
+   },
+   "gap_pct": 7.832415111783919,
+   "wiesner_ni": {
+    "carbon_g": 20359.13,
+    "capacity_violations": 17
+   },
+   "wiesner_int": {
+    "carbon_g": 19853.13,
+    "capacity_violations": 20,
+    "interruptions": 43
+   }
+  },
+  {
+   "key": "50|high|loose|26",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 26,
+   "jobs_seed": 1550288343245453099,
+   "offset_slot": 3810,
+   "start_utc": "2026-02-18T09:00Z",
+   "horizon": 151,
+   "capacity": 33,
+   "realised_contention": 1.2727272727272727,
+   "greedy": {
+    "wall_s": 0.001934400002937764,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 37578.62
+   },
+   "asap": {
+    "wall_s": 0.0002989999993587844,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 39174.59
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 53.598682499999995,
+    "solve_wall_s": 53.483707800000005,
+    "det_time": 19.18741046166385,
+    "objective_scaled": 35123465,
+    "bound_scaled": 35123465.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 35123.465
+   },
+   "gap_pct": 6.5333825457135095,
+   "wiesner_ni": {
+    "carbon_g": 32857.185,
+    "capacity_violations": 12
+   },
+   "wiesner_int": {
+    "carbon_g": 31750.55,
+    "capacity_violations": 13,
+    "interruptions": 48
+   }
+  },
+  {
+   "key": "50|high|loose|27",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 27,
+   "jobs_seed": 1417819044742783575,
+   "offset_slot": 1838,
+   "start_utc": "2026-01-08T07:00Z",
+   "horizon": 153,
+   "capacity": 30,
+   "realised_contention": 1.2666666666666666,
+   "greedy": {
+    "wall_s": 0.002319700000953162,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 33419.95
+   },
+   "asap": {
+    "wall_s": 0.00031570000282954425,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 48000.975
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 64.32795149999947,
+    "solve_wall_s": 64.2021428,
+    "det_time": 28.19042005882016,
+    "objective_scaled": 31819205,
+    "bound_scaled": 31819205.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 31819.204999999998
+   },
+   "gap_pct": 4.789788733974764,
+   "wiesner_ni": {
+    "carbon_g": 28595.684999999998,
+    "capacity_violations": 12
+   },
+   "wiesner_int": {
+    "carbon_g": 28516.059999999998,
+    "capacity_violations": 12,
+    "interruptions": 32
+   }
+  },
+  {
+   "key": "50|high|loose|28",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 28,
+   "jobs_seed": 657044796630331695,
+   "offset_slot": 2421,
+   "start_utc": "2026-01-20T10:30Z",
+   "horizon": 157,
+   "capacity": 30,
+   "realised_contention": 1.3,
+   "greedy": {
+    "wall_s": 0.0012844999982917216,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 19101.515
+   },
+   "asap": {
+    "wall_s": 0.00018869999985327013,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 26542.245
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 21.470662799998536,
+    "solve_wall_s": 21.3748688,
+    "det_time": 3.466116512630559,
+    "objective_scaled": 18014670,
+    "bound_scaled": 18014670.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 18014.670000000002
+   },
+   "gap_pct": 5.6898366438473476,
+   "wiesner_ni": {
+    "carbon_g": 16953.275,
+    "capacity_violations": 15
+   },
+   "wiesner_int": {
+    "carbon_g": 16524.01,
+    "capacity_violations": 14,
+    "interruptions": 29
+   }
+  },
+  {
+   "key": "50|high|loose|29",
+   "n_jobs": 50,
+   "contention": "high",
+   "slack": "loose",
+   "i": 29,
+   "jobs_seed": 9015077644155779720,
+   "offset_slot": 140,
+   "start_utc": "2025-12-03T22:00Z",
+   "horizon": 154,
+   "capacity": 32,
+   "realised_contention": 1.28125,
+   "greedy": {
+    "wall_s": 0.0019428000014158897,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 39990.14
+   },
+   "asap": {
+    "wall_s": 0.0003281999997852836,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 43822.83
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 2.1123914000017976,
+    "solve_wall_s": 1.9927755,
+    "det_time": 0.2561218237086343,
+    "objective_scaled": 37647230,
+    "bound_scaled": 37647230.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 37647.23
+   },
+   "gap_pct": 5.85871917427645,
+   "wiesner_ni": {
+    "carbon_g": 37448.45,
+    "capacity_violations": 7
+   },
+   "wiesner_int": {
+    "carbon_g": 37028.975,
+    "capacity_violations": 8,
+    "interruptions": 36
+   }
+  },
+  {
+   "key": "100|high|loose|0",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 0,
+   "jobs_seed": 6469294057837436238,
+   "offset_slot": 2882,
+   "start_utc": "2026-01-30T01:00Z",
+   "horizon": 156,
+   "capacity": 50,
+   "realised_contention": 1.28,
+   "greedy": {
+    "wall_s": 0.003958199999033241,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 47984.535
+   },
+   "asap": {
+    "wall_s": 0.0007350000014412217,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 46410.745
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 97.57228699999905,
+    "solve_wall_s": 97.30619370000001,
+    "det_time": 30.000850166682774,
+    "objective_scaled": 42212705,
+    "bound_scaled": 42187120.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 42212.705
+   },
+   "gap_pct": 12.02852127253083,
+   "wiesner_ni": {
+    "carbon_g": 34531.85,
+    "capacity_violations": 14
+   },
+   "wiesner_int": {
+    "carbon_g": 34307.435,
+    "capacity_violations": 14,
+    "interruptions": 41
+   }
+  },
+  {
+   "key": "100|high|loose|1",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 1,
+   "jobs_seed": 8223489462461902598,
+   "offset_slot": 3874,
+   "start_utc": "2026-02-19T17:00Z",
+   "horizon": 159,
+   "capacity": 67,
+   "realised_contention": 1.2835820895522387,
+   "greedy": {
+    "wall_s": 0.006917599999724189,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 54318.9
+   },
+   "asap": {
+    "wall_s": 0.0007860999976401217,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 91635.52
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 73.57393700000102,
+    "solve_wall_s": 73.32995310000001,
+    "det_time": 30.0002979373397,
+    "objective_scaled": 53193745,
+    "bound_scaled": 53180100.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 53193.745
+   },
+   "gap_pct": 2.0713876753763403,
+   "wiesner_ni": {
+    "carbon_g": 48181.79,
+    "capacity_violations": 16
+   },
+   "wiesner_int": {
+    "carbon_g": 47840.05,
+    "capacity_violations": 14,
+    "interruptions": 65
+   }
+  },
+  {
+   "key": "100|high|loose|2",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 2,
+   "jobs_seed": 26751057490942299,
+   "offset_slot": 2646,
+   "start_utc": "2026-01-25T03:00Z",
+   "horizon": 158,
+   "capacity": 60,
+   "realised_contention": 1.2833333333333334,
+   "greedy": {
+    "wall_s": 0.0027016000021831132,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 78391.42
+   },
+   "asap": {
+    "wall_s": 0.0005805999971926212,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 83199.43000000001
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 4.180071300001146,
+    "solve_wall_s": 3.9481042000000004,
+    "det_time": 0.5958291072148664,
+    "objective_scaled": 75490665,
+    "bound_scaled": 75490665.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 75490.66500000001
+   },
+   "gap_pct": 3.7003475635471204,
+   "wiesner_ni": {
+    "carbon_g": 74987.67,
+    "capacity_violations": 10
+   },
+   "wiesner_int": {
+    "carbon_g": 73534.225,
+    "capacity_violations": 12,
+    "interruptions": 48
+   }
+  },
+  {
+   "key": "100|high|loose|3",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 3,
+   "jobs_seed": 8585942580834851323,
+   "offset_slot": 3355,
+   "start_utc": "2026-02-08T21:30Z",
+   "horizon": 155,
+   "capacity": 45,
+   "realised_contention": 1.288888888888889,
+   "greedy": {
+    "wall_s": 0.003485599998384714,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 83830.965
+   },
+   "asap": {
+    "wall_s": 0.0004075999968335964,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 94142.08
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 60.30448780000006,
+    "solve_wall_s": 60.0571586,
+    "det_time": 19.363435921148476,
+    "objective_scaled": 80637365,
+    "bound_scaled": 80637365.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 80637.365
+   },
+   "gap_pct": 3.809570842945672,
+   "wiesner_ni": {
+    "carbon_g": 73004.795,
+    "capacity_violations": 16
+   },
+   "wiesner_int": {
+    "carbon_g": 72095.32,
+    "capacity_violations": 18,
+    "interruptions": 48
+   }
+  },
+  {
+   "key": "100|high|loose|4",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 4,
+   "jobs_seed": 4732188915741225525,
+   "offset_slot": 376,
+   "start_utc": "2025-12-08T20:00Z",
+   "horizon": 153,
+   "capacity": 60,
+   "realised_contention": 1.2833333333333334,
+   "greedy": {
+    "wall_s": 0.002093600000080187,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 34495.745
+   },
+   "asap": {
+    "wall_s": 0.00036750000072061084,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 42492.56
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 110.6584283000011,
+    "solve_wall_s": 110.3767969,
+    "det_time": 30.00041654932529,
+    "objective_scaled": 32166320,
+    "bound_scaled": 32158900.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 32166.32
+   },
+   "gap_pct": 6.752789365760916,
+   "wiesner_ni": {
+    "carbon_g": 28366.28,
+    "capacity_violations": 14
+   },
+   "wiesner_int": {
+    "carbon_g": 27818.585,
+    "capacity_violations": 17,
+    "interruptions": 93
+   }
+  },
+  {
+   "key": "100|high|loose|5",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 5,
+   "jobs_seed": 2663742809708863702,
+   "offset_slot": 3265,
+   "start_utc": "2026-02-07T00:30Z",
+   "horizon": 158,
+   "capacity": 54,
+   "realised_contention": 1.2777777777777777,
+   "greedy": {
+    "wall_s": 0.002166999998735264,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 79281.76
+   },
+   "asap": {
+    "wall_s": 0.0003570000008039642,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 80955.915
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 96.65767469999992,
+    "solve_wall_s": 96.48328550000001,
+    "det_time": 30.000187560589882,
+    "objective_scaled": 75586385,
+    "bound_scaled": 75580105.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 75586.385
+   },
+   "gap_pct": 4.661065798741098,
+   "wiesner_ni": {
+    "carbon_g": 68196.125,
+    "capacity_violations": 14
+   },
+   "wiesner_int": {
+    "carbon_g": 67938.68,
+    "capacity_violations": 14,
+    "interruptions": 46
+   }
+  },
+  {
+   "key": "100|high|loose|6",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 6,
+   "jobs_seed": 9166015721442375504,
+   "offset_slot": 3756,
+   "start_utc": "2026-02-17T06:00Z",
+   "horizon": 149,
+   "capacity": 57,
+   "realised_contention": 1.280701754385965,
+   "greedy": {
+    "wall_s": 0.004510099999606609,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 81505.6
+   },
+   "asap": {
+    "wall_s": 0.0006556000007549301,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 114687.99
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 26.2147401000002,
+    "solve_wall_s": 25.505974900000002,
+    "det_time": 5.130832667085804,
+    "objective_scaled": 77391695,
+    "bound_scaled": 77391695.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 77391.695
+   },
+   "gap_pct": 5.047389381833884,
+   "wiesner_ni": {
+    "carbon_g": 74970.535,
+    "capacity_violations": 11
+   },
+   "wiesner_int": {
+    "carbon_g": 72829.195,
+    "capacity_violations": 13,
+    "interruptions": 68
+   }
+  },
+  {
+   "key": "100|high|loose|7",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 7,
+   "jobs_seed": 1939128046505997547,
+   "offset_slot": 3097,
+   "start_utc": "2026-02-03T12:30Z",
+   "horizon": 152,
+   "capacity": 57,
+   "realised_contention": 1.2982456140350878,
+   "greedy": {
+    "wall_s": 0.00557449999905657,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 58904.025
+   },
+   "asap": {
+    "wall_s": 0.0007475000020349398,
+    "unscheduled": 0,
+    "late": 1,
+    "capacity_violations": 0,
+    "carbon_g": 93908.21
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 19.030914200000552,
+    "solve_wall_s": 18.794575000000002,
+    "det_time": 3.066389391260683,
+    "objective_scaled": 55777105,
+    "bound_scaled": 55777105.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 55777.105
+   },
+   "gap_pct": 5.308499716275753,
+   "wiesner_ni": {
+    "carbon_g": 52129.295,
+    "capacity_violations": 19
+   },
+   "wiesner_int": {
+    "carbon_g": 51001.975,
+    "capacity_violations": 20,
+    "interruptions": 53
+   }
+  },
+  {
+   "key": "100|high|loose|8",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 8,
+   "jobs_seed": 965780717425877682,
+   "offset_slot": 3395,
+   "start_utc": "2026-02-09T17:30Z",
+   "horizon": 159,
+   "capacity": 54,
+   "realised_contention": 1.2962962962962963,
+   "greedy": {
+    "wall_s": 0.004613799999788171,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 96848.665
+   },
+   "asap": {
+    "wall_s": 0.0006983999992371537,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 107761.885
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 122.78080300000147,
+    "solve_wall_s": 122.5322404,
+    "det_time": 30.000547777534603,
+    "objective_scaled": 91648415,
+    "bound_scaled": 91537210.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 91648.415
+   },
+   "gap_pct": 5.369459661627758,
+   "wiesner_ni": {
+    "carbon_g": 84402.795,
+    "capacity_violations": 23
+   },
+   "wiesner_int": {
+    "carbon_g": 83479.68,
+    "capacity_violations": 21,
+    "interruptions": 54
+   }
+  },
+  {
+   "key": "100|high|loose|9",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 9,
+   "jobs_seed": 997252188222850684,
+   "offset_slot": 1870,
+   "start_utc": "2026-01-08T23:00Z",
+   "horizon": 150,
+   "capacity": 54,
+   "realised_contention": 1.2962962962962963,
+   "greedy": {
+    "wall_s": 0.003480600000330014,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 60489.105
+   },
+   "asap": {
+    "wall_s": 0.0005959000009170268,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 68067.065
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 18.038181700001587,
+    "solve_wall_s": 17.8044195,
+    "det_time": 3.4176788084841525,
+    "objective_scaled": 57903660,
+    "bound_scaled": 57903660.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 57903.66
+   },
+   "gap_pct": 4.274232525014215,
+   "wiesner_ni": {
+    "carbon_g": 54228.255,
+    "capacity_violations": 11
+   },
+   "wiesner_int": {
+    "carbon_g": 53929.025,
+    "capacity_violations": 11,
+    "interruptions": 32
+   }
+  },
+  {
+   "key": "100|high|loose|10",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 10,
+   "jobs_seed": 3868178338103343267,
+   "offset_slot": 2090,
+   "start_utc": "2026-01-13T13:00Z",
+   "horizon": 158,
+   "capacity": 66,
+   "realised_contention": 1.2878787878787878,
+   "greedy": {
+    "wall_s": 0.0039049000006343704,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 67420.845
+   },
+   "asap": {
+    "wall_s": 0.0005887000006623566,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 91376.565
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 9.154730099999142,
+    "solve_wall_s": 8.919348900000001,
+    "det_time": 1.480381529736413,
+    "objective_scaled": 63120325,
+    "bound_scaled": 63120325.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 63120.325
+   },
+   "gap_pct": 6.378620736657934,
+   "wiesner_ni": {
+    "carbon_g": 62175.98,
+    "capacity_violations": 14
+   },
+   "wiesner_int": {
+    "carbon_g": 61397.13,
+    "capacity_violations": 13,
+    "interruptions": 54
+   }
+  },
+  {
+   "key": "100|high|loose|11",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 11,
+   "jobs_seed": 3708009336130358981,
+   "offset_slot": 3302,
+   "start_utc": "2026-02-07T19:00Z",
+   "horizon": 156,
+   "capacity": 55,
+   "realised_contention": 1.290909090909091,
+   "greedy": {
+    "wall_s": 0.003611500000261003,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 94396.69
+   },
+   "asap": {
+    "wall_s": 0.0007115999978850596,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 99387.1
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 8.636865799999214,
+    "solve_wall_s": 7.837538800000001,
+    "det_time": 1.095302526908064,
+    "objective_scaled": 90062650,
+    "bound_scaled": 90062650.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 90062.65
+   },
+   "gap_pct": 4.591305055293791,
+   "wiesner_ni": {
+    "carbon_g": 87455.51,
+    "capacity_violations": 16
+   },
+   "wiesner_int": {
+    "carbon_g": 86850.895,
+    "capacity_violations": 16,
+    "interruptions": 70
+   }
+  },
+  {
+   "key": "100|high|loose|12",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 12,
+   "jobs_seed": 7256769028634743413,
+   "offset_slot": 2887,
+   "start_utc": "2026-01-30T03:30Z",
+   "horizon": 148,
+   "capacity": 60,
+   "realised_contention": 1.2833333333333334,
+   "greedy": {
+    "wall_s": 0.001989200001844438,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 40817.295
+   },
+   "asap": {
+    "wall_s": 0.0003375000014784746,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 42891.35
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 119.1064297999983,
+    "solve_wall_s": 118.91831400000001,
+    "det_time": 30.000000745176223,
+    "objective_scaled": 36692070,
+    "bound_scaled": 36681145.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 36692.07
+   },
+   "gap_pct": 10.106561446563274,
+   "wiesner_ni": {
+    "carbon_g": 32415.475,
+    "capacity_violations": 13
+   },
+   "wiesner_int": {
+    "carbon_g": 32236.755,
+    "capacity_violations": 13,
+    "interruptions": 42
+   }
+  },
+  {
+   "key": "100|high|loose|13",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 13,
+   "jobs_seed": 384890552068673694,
+   "offset_slot": 3897,
+   "start_utc": "2026-02-20T04:30Z",
+   "horizon": 145,
+   "capacity": 54,
+   "realised_contention": 1.2962962962962963,
+   "greedy": {
+    "wall_s": 0.0032653000016580336,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 44153.44
+   },
+   "asap": {
+    "wall_s": 0.00036970000292058103,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 59287.495
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 122.89455930000258,
+    "solve_wall_s": 122.05204280000001,
+    "det_time": 30.01810425262663,
+    "objective_scaled": 42538665,
+    "bound_scaled": 42521390.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 42538.665
+   },
+   "gap_pct": 3.657189564391815,
+   "wiesner_ni": {
+    "carbon_g": 35578.825,
+    "capacity_violations": 14
+   },
+   "wiesner_int": {
+    "carbon_g": 35105.19,
+    "capacity_violations": 13,
+    "interruptions": 91
+   }
+  },
+  {
+   "key": "100|high|loose|14",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 14,
+   "jobs_seed": 5553573342106156849,
+   "offset_slot": 936,
+   "start_utc": "2025-12-20T12:00Z",
+   "horizon": 158,
+   "capacity": 37,
+   "realised_contention": 1.2972972972972974,
+   "greedy": {
+    "wall_s": 0.002460899999277899,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 43435.05
+   },
+   "asap": {
+    "wall_s": 0.0003887000020768028,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 56775.86
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 107.81879300000219,
+    "solve_wall_s": 107.61573670000001,
+    "det_time": 30.000204850427252,
+    "objective_scaled": 40730480,
+    "bound_scaled": 40681540.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 40730.479999999996
+   },
+   "gap_pct": 6.2266994052038775,
+   "wiesner_ni": {
+    "carbon_g": 37384.79,
+    "capacity_violations": 23
+   },
+   "wiesner_int": {
+    "carbon_g": 37029.29,
+    "capacity_violations": 22,
+    "interruptions": 25
+   }
+  },
+  {
+   "key": "100|high|loose|15",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 15,
+   "jobs_seed": 5760049721687802834,
+   "offset_slot": 3420,
+   "start_utc": "2026-02-10T06:00Z",
+   "horizon": 159,
+   "capacity": 37,
+   "realised_contention": 1.2972972972972974,
+   "greedy": {
+    "wall_s": 0.00450740000087535,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 62636.27
+   },
+   "asap": {
+    "wall_s": 0.000714700003300095,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 67986.725
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 66.44586799999888,
+    "solve_wall_s": 66.1988291,
+    "det_time": 14.306093919251946,
+    "objective_scaled": 61047145,
+    "bound_scaled": 61047145.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 61047.145
+   },
+   "gap_pct": 2.5370683790717425,
+   "wiesner_ni": {
+    "carbon_g": 55682.42,
+    "capacity_violations": 14
+   },
+   "wiesner_int": {
+    "carbon_g": 55074.005,
+    "capacity_violations": 13,
+    "interruptions": 77
+   }
+  },
+  {
+   "key": "100|high|loose|16",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 16,
+   "jobs_seed": 2065747820358187487,
+   "offset_slot": 2189,
+   "start_utc": "2026-01-15T14:30Z",
+   "horizon": 159,
+   "capacity": 50,
+   "realised_contention": 1.28,
+   "greedy": {
+    "wall_s": 0.0031216999996104278,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 86653.64
+   },
+   "asap": {
+    "wall_s": 0.00047559999802615494,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 103162.335
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 102.54090789999827,
+    "solve_wall_s": 102.328629,
+    "det_time": 18.03937470851251,
+    "objective_scaled": 82762980,
+    "bound_scaled": 82762980.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 82762.98
+   },
+   "gap_pct": 4.489897943121609,
+   "wiesner_ni": {
+    "carbon_g": 79157.61,
+    "capacity_violations": 21
+   },
+   "wiesner_int": {
+    "carbon_g": 77900.91,
+    "capacity_violations": 21,
+    "interruptions": 72
+   }
+  },
+  {
+   "key": "100|high|loose|17",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 17,
+   "jobs_seed": 7348309128375768581,
+   "offset_slot": 3207,
+   "start_utc": "2026-02-05T19:30Z",
+   "horizon": 158,
+   "capacity": 46,
+   "realised_contention": 1.2826086956521738,
+   "greedy": {
+    "wall_s": 0.004299000000173692,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 58904.35
+   },
+   "asap": {
+    "wall_s": 0.000793100000009872,
+    "unscheduled": 0,
+    "late": 1,
+    "capacity_violations": 0,
+    "carbon_g": 61661.065
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 34.36843770000269,
+    "solve_wall_s": 34.103917800000005,
+    "det_time": 4.8492456615036525,
+    "objective_scaled": 53998095,
+    "bound_scaled": 53998095.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 53998.095
+   },
+   "gap_pct": 8.329189609935424,
+   "wiesner_ni": {
+    "carbon_g": 51992.045,
+    "capacity_violations": 22
+   },
+   "wiesner_int": {
+    "carbon_g": 51189.21,
+    "capacity_violations": 20,
+    "interruptions": 67
+   }
+  },
+  {
+   "key": "100|high|loose|18",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 18,
+   "jobs_seed": 932753830829227771,
+   "offset_slot": 289,
+   "start_utc": "2025-12-07T00:30Z",
+   "horizon": 155,
+   "capacity": 44,
+   "realised_contention": 1.2727272727272727,
+   "greedy": {
+    "wall_s": 0.0029816999995091464,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 29062.8
+   },
+   "asap": {
+    "wall_s": 0.0006945999994059093,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 42869.07
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 124.8740598000004,
+    "solve_wall_s": 124.5999137,
+    "det_time": 30.000115626051187,
+    "objective_scaled": 27432715,
+    "bound_scaled": 27409880.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 27432.715
+   },
+   "gap_pct": 5.608836725986482,
+   "wiesner_ni": {
+    "carbon_g": 25590.61,
+    "capacity_violations": 17
+   },
+   "wiesner_int": {
+    "carbon_g": 24738.905,
+    "capacity_violations": 15,
+    "interruptions": 113
+   }
+  },
+  {
+   "key": "100|high|loose|19",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 19,
+   "jobs_seed": 3711537676427381618,
+   "offset_slot": 3716,
+   "start_utc": "2026-02-16T10:00Z",
+   "horizon": 155,
+   "capacity": 52,
+   "realised_contention": 1.2884615384615385,
+   "greedy": {
+    "wall_s": 0.004240199999912875,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 70620.395
+   },
+   "asap": {
+    "wall_s": 0.0007220999978017062,
+    "unscheduled": 0,
+    "late": 1,
+    "capacity_violations": 0,
+    "carbon_g": 69409.88
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 80.61571339999864,
+    "solve_wall_s": 80.36068420000001,
+    "det_time": 30.000407123127744,
+    "objective_scaled": 63742070,
+    "bound_scaled": 63730405.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 63742.07
+   },
+   "gap_pct": 9.739856312046971,
+   "wiesner_ni": {
+    "carbon_g": 52050.795,
+    "capacity_violations": 15
+   },
+   "wiesner_int": {
+    "carbon_g": 51340.485,
+    "capacity_violations": 15,
+    "interruptions": 57
+   }
+  },
+  {
+   "key": "100|high|loose|20",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 20,
+   "jobs_seed": 9123440649684264583,
+   "offset_slot": 2566,
+   "start_utc": "2026-01-23T11:00Z",
+   "horizon": 153,
+   "capacity": 54,
+   "realised_contention": 1.2962962962962963,
+   "greedy": {
+    "wall_s": 0.002278300002217293,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 35275.755
+   },
+   "asap": {
+    "wall_s": 0.0003648000019893516,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 40103.17
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 19.39101909999954,
+    "solve_wall_s": 19.1760197,
+    "det_time": 3.194909005423276,
+    "objective_scaled": 34463515,
+    "bound_scaled": 34463515.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 34463.515
+   },
+   "gap_pct": 2.302544623070429,
+   "wiesner_ni": {
+    "carbon_g": 32859.055,
+    "capacity_violations": 15
+   },
+   "wiesner_int": {
+    "carbon_g": 32377.97,
+    "capacity_violations": 18,
+    "interruptions": 159
+   }
+  },
+  {
+   "key": "100|high|loose|21",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 21,
+   "jobs_seed": 6348183220190281338,
+   "offset_slot": 375,
+   "start_utc": "2025-12-08T19:30Z",
+   "horizon": 156,
+   "capacity": 44,
+   "realised_contention": 1.2727272727272727,
+   "greedy": {
+    "wall_s": 0.00423659999796655,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 31069.285
+   },
+   "asap": {
+    "wall_s": 0.000638900000922149,
+    "unscheduled": 0,
+    "late": 1,
+    "capacity_violations": 0,
+    "carbon_g": 36682.305
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 133.7133741999969,
+    "solve_wall_s": 132.9206445,
+    "det_time": 30.000288786321267,
+    "objective_scaled": 28212730,
+    "bound_scaled": 28165590.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 28212.73
+   },
+   "gap_pct": 9.194144635127588,
+   "wiesner_ni": {
+    "carbon_g": 24753.555,
+    "capacity_violations": 22
+   },
+   "wiesner_int": {
+    "carbon_g": 24209.185,
+    "capacity_violations": 21,
+    "interruptions": 88
+   }
+  },
+  {
+   "key": "100|high|loose|22",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 22,
+   "jobs_seed": 2830443305291587410,
+   "offset_slot": 3163,
+   "start_utc": "2026-02-04T21:30Z",
+   "horizon": 158,
+   "capacity": 83,
+   "realised_contention": 1.2891566265060241,
+   "greedy": {
+    "wall_s": 0.003722800000105053,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 66021.4
+   },
+   "asap": {
+    "wall_s": 0.0006419999990612268,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 74393.67
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 7.5697932999974,
+    "solve_wall_s": 7.3368935,
+    "det_time": 1.0691521950934595,
+    "objective_scaled": 61428450,
+    "bound_scaled": 61428450.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 61428.45
+   },
+   "gap_pct": 6.956759474958115,
+   "wiesner_ni": {
+    "carbon_g": 57748.5,
+    "capacity_violations": 11
+   },
+   "wiesner_int": {
+    "carbon_g": 57121.17,
+    "capacity_violations": 10,
+    "interruptions": 61
+   }
+  },
+  {
+   "key": "100|high|loose|23",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 23,
+   "jobs_seed": 927350554914602149,
+   "offset_slot": 3180,
+   "start_utc": "2026-02-05T06:00Z",
+   "horizon": 152,
+   "capacity": 48,
+   "realised_contention": 1.2916666666666667,
+   "greedy": {
+    "wall_s": 0.002342499999940628,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 53831.375
+   },
+   "asap": {
+    "wall_s": 0.00038100000165286474,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 57985.725
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 97.19005259999904,
+    "solve_wall_s": 96.97599020000001,
+    "det_time": 30.000219079868867,
+    "objective_scaled": 51451675,
+    "bound_scaled": 51427465.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 51451.675
+   },
+   "gap_pct": 4.420656169380769,
+   "wiesner_ni": {
+    "carbon_g": 46565.64,
+    "capacity_violations": 15
+   },
+   "wiesner_int": {
+    "carbon_g": 45566.585,
+    "capacity_violations": 15,
+    "interruptions": 68
+   }
+  },
+  {
+   "key": "100|high|loose|24",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 24,
+   "jobs_seed": 1769639943565141849,
+   "offset_slot": 4102,
+   "start_utc": "2026-02-24T11:00Z",
+   "horizon": 156,
+   "capacity": 52,
+   "realised_contention": 1.2884615384615385,
+   "greedy": {
+    "wall_s": 0.002520300000469433,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 48012.865
+   },
+   "asap": {
+    "wall_s": 0.00041730000157258473,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 64883.4
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 9.312431100002868,
+    "solve_wall_s": 9.1177361,
+    "det_time": 1.2838488724783128,
+    "objective_scaled": 45660890,
+    "bound_scaled": 45660890.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 45660.89
+   },
+   "gap_pct": 4.898634980437011,
+   "wiesner_ni": {
+    "carbon_g": 44254.345,
+    "capacity_violations": 11
+   },
+   "wiesner_int": {
+    "carbon_g": 43289.145000000004,
+    "capacity_violations": 9,
+    "interruptions": 86
+   }
+  },
+  {
+   "key": "100|high|loose|25",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 25,
+   "jobs_seed": 1324635816822337438,
+   "offset_slot": 168,
+   "start_utc": "2025-12-04T12:00Z",
+   "horizon": 154,
+   "capacity": 49,
+   "realised_contention": 1.2857142857142858,
+   "greedy": {
+    "wall_s": 0.005143799997313181,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 58808.435
+   },
+   "asap": {
+    "wall_s": 0.0006521999966935255,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 90770.225
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 6.558194899997034,
+    "solve_wall_s": 6.3484097,
+    "det_time": 0.9192664700305733,
+    "objective_scaled": 54119645,
+    "bound_scaled": 54119645.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 54119.645
+   },
+   "gap_pct": 7.97298890881895,
+   "wiesner_ni": {
+    "carbon_g": 53919.28,
+    "capacity_violations": 11
+   },
+   "wiesner_int": {
+    "carbon_g": 53432.94,
+    "capacity_violations": 18,
+    "interruptions": 52
+   }
+  },
+  {
+   "key": "100|high|loose|26",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 26,
+   "jobs_seed": 3870347467562040822,
+   "offset_slot": 1799,
+   "start_utc": "2026-01-07T11:30Z",
+   "horizon": 152,
+   "capacity": 48,
+   "realised_contention": 1.2916666666666667,
+   "greedy": {
+    "wall_s": 0.0035120000029564835,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 95007.4
+   },
+   "asap": {
+    "wall_s": 0.0006643000015174039,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 125165.44
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 9.325862300000153,
+    "solve_wall_s": 9.121275500000001,
+    "det_time": 1.5298004083432957,
+    "objective_scaled": 93254805,
+    "bound_scaled": 93254805.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 93254.805
+   },
+   "gap_pct": 1.844693150217774,
+   "wiesner_ni": {
+    "carbon_g": 91832.865,
+    "capacity_violations": 11
+   },
+   "wiesner_int": {
+    "carbon_g": 91307.165,
+    "capacity_violations": 12,
+    "interruptions": 64
+   }
+  },
+  {
+   "key": "100|high|loose|27",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 27,
+   "jobs_seed": 6259265215198593389,
+   "offset_slot": 2360,
+   "start_utc": "2026-01-19T04:00Z",
+   "horizon": 155,
+   "capacity": 51,
+   "realised_contention": 1.2941176470588236,
+   "greedy": {
+    "wall_s": 0.004539500001556007,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 72078.035
+   },
+   "asap": {
+    "wall_s": 0.0006855999999970663,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 105276.905
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 18.030126000001474,
+    "solve_wall_s": 17.830009800000003,
+    "det_time": 3.985720449131722,
+    "objective_scaled": 70031140,
+    "bound_scaled": 70031140.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 70031.14
+   },
+   "gap_pct": 2.839831857236402,
+   "wiesner_ni": {
+    "carbon_g": 66773.9,
+    "capacity_violations": 13
+   },
+   "wiesner_int": {
+    "carbon_g": 65354.355,
+    "capacity_violations": 10,
+    "interruptions": 72
+   }
+  },
+  {
+   "key": "100|high|loose|28",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 28,
+   "jobs_seed": 5703908661757914837,
+   "offset_slot": 1177,
+   "start_utc": "2025-12-25T12:30Z",
+   "horizon": 155,
+   "capacity": 56,
+   "realised_contention": 1.2857142857142858,
+   "greedy": {
+    "wall_s": 0.004291900000680471,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 57463.59
+   },
+   "asap": {
+    "wall_s": 0.0007827000008546747,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 55419.48
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 90.55425370000012,
+    "solve_wall_s": 90.2588532,
+    "det_time": 30.00027412286049,
+    "objective_scaled": 50441580,
+    "bound_scaled": 50425060.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 50441.58
+   },
+   "gap_pct": 12.219929176022584,
+   "wiesner_ni": {
+    "carbon_g": 47253.125,
+    "capacity_violations": 15
+   },
+   "wiesner_int": {
+    "carbon_g": 46308.045,
+    "capacity_violations": 13,
+    "interruptions": 94
+   }
+  },
+  {
+   "key": "100|high|loose|29",
+   "n_jobs": 100,
+   "contention": "high",
+   "slack": "loose",
+   "i": 29,
+   "jobs_seed": 1719535997649642254,
+   "offset_slot": 2206,
+   "start_utc": "2026-01-15T23:00Z",
+   "horizon": 150,
+   "capacity": 56,
+   "realised_contention": 1.2857142857142858,
+   "greedy": {
+    "wall_s": 0.0022984000024734996,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 96346.66
+   },
+   "asap": {
+    "wall_s": 0.0003724000016518403,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 105753.845
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 101.74346950000108,
+    "solve_wall_s": 101.5238156,
+    "det_time": 30.00034810994365,
+    "objective_scaled": 92154535,
+    "bound_scaled": 92128575.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 92154.535
+   },
+   "gap_pct": 4.351084926036875,
+   "wiesner_ni": {
+    "carbon_g": 81484.3,
+    "capacity_violations": 12
+   },
+   "wiesner_int": {
+    "carbon_g": 80461.8,
+    "capacity_violations": 14,
+    "interruptions": 90
+   }
+  },
+  {
+   "key": "250|high|loose|0",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 0,
+   "jobs_seed": 6112024863390524690,
+   "offset_slot": 263,
+   "start_utc": "2025-12-06T11:30Z",
+   "horizon": 159,
+   "capacity": 107,
+   "realised_contention": 1.2897196261682242,
+   "greedy": {
+    "wall_s": 0.011912899999515503,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 90616.57
+   },
+   "asap": {
+    "wall_s": 0.0039383000002999324,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 133500.25
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 206.67119350000212,
+    "solve_wall_s": 206.00514120000003,
+    "det_time": 30.000444303942,
+    "objective_scaled": 87514785,
+    "bound_scaled": 87502310.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 87514.785
+   },
+   "gap_pct": 3.422977718092843,
+   "wiesner_ni": {
+    "carbon_g": 83893.13,
+    "capacity_violations": 20
+   },
+   "wiesner_int": {
+    "carbon_g": 81552.56,
+    "capacity_violations": 19,
+    "interruptions": 169
+   }
+  },
+  {
+   "key": "250|high|loose|1",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 1,
+   "jobs_seed": 7336630127748796617,
+   "offset_slot": 3988,
+   "start_utc": "2026-02-22T02:00Z",
+   "horizon": 153,
+   "capacity": 106,
+   "realised_contention": 1.2924528301886793,
+   "greedy": {
+    "wall_s": 0.005447400000775815,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 80756.86
+   },
+   "asap": {
+    "wall_s": 0.002058599999145372,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 70982.815
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 140.43405370000073,
+    "solve_wall_s": 139.7633635,
+    "det_time": 30.000350323229284,
+    "objective_scaled": 64064505,
+    "bound_scaled": 64055805.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 64064.505
+   },
+   "gap_pct": 20.66989107798397,
+   "wiesner_ni": {
+    "carbon_g": 54125.035,
+    "capacity_violations": 13
+   },
+   "wiesner_int": {
+    "carbon_g": 53709.94,
+    "capacity_violations": 13,
+    "interruptions": 197
+   }
+  },
+  {
+   "key": "250|high|loose|2",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 2,
+   "jobs_seed": 7067130381974716278,
+   "offset_slot": 1570,
+   "start_utc": "2026-01-02T17:00Z",
+   "horizon": 157,
+   "capacity": 111,
+   "realised_contention": 1.2972972972972974,
+   "greedy": {
+    "wall_s": 0.011411399998905836,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 102697.655
+   },
+   "asap": {
+    "wall_s": 0.0033250999986194074,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 112505.71
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 247.0473794999998,
+    "solve_wall_s": 246.4560021,
+    "det_time": 30.000526225094664,
+    "objective_scaled": 90677675,
+    "bound_scaled": 90522745.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 90677.675
+   },
+   "gap_pct": 11.704239984837042,
+   "wiesner_ni": {
+    "carbon_g": 84760.77,
+    "capacity_violations": 24
+   },
+   "wiesner_int": {
+    "carbon_g": 82044.425,
+    "capacity_violations": 22,
+    "interruptions": 298
+   }
+  },
+  {
+   "key": "250|high|loose|3",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 3,
+   "jobs_seed": 5889133694003480361,
+   "offset_slot": 2632,
+   "start_utc": "2026-01-24T20:00Z",
+   "horizon": 159,
+   "capacity": 110,
+   "realised_contention": 1.3,
+   "greedy": {
+    "wall_s": 0.0046298999986902345,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 165578.86000000002
+   },
+   "asap": {
+    "wall_s": 0.0018792000009852927,
+    "unscheduled": 0,
+    "late": 1,
+    "capacity_violations": 0,
+    "carbon_g": 149361.22
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 172.0369537000006,
+    "solve_wall_s": 171.30881870000002,
+    "det_time": 30.0003327134975,
+    "objective_scaled": 140854160,
+    "bound_scaled": 140847730.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 140854.16
+   },
+   "gap_pct": 14.932280606352775,
+   "wiesner_ni": {
+    "carbon_g": 137754.89,
+    "capacity_violations": 16
+   },
+   "wiesner_int": {
+    "carbon_g": 135387.26,
+    "capacity_violations": 25,
+    "interruptions": 208
+   }
+  },
+  {
+   "key": "250|high|loose|4",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 4,
+   "jobs_seed": 4470958525950665255,
+   "offset_slot": 3376,
+   "start_utc": "2026-02-09T08:00Z",
+   "horizon": 159,
+   "capacity": 139,
+   "realised_contention": 1.2949640287769784,
+   "greedy": {
+    "wall_s": 0.009964199998648837,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 241599.985
+   },
+   "asap": {
+    "wall_s": 0.00196479999794974,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 272250.12
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 164.0413726000006,
+    "solve_wall_s": 163.3063256,
+    "det_time": 30.00046160280641,
+    "objective_scaled": 234599800,
+    "bound_scaled": 234593890.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 234599.8
+   },
+   "gap_pct": 2.8974277461151323,
+   "wiesner_ni": {
+    "carbon_g": 210374.125,
+    "capacity_violations": 14
+   },
+   "wiesner_int": {
+    "carbon_g": 207819.235,
+    "capacity_violations": 14,
+    "interruptions": 130
+   }
+  },
+  {
+   "key": "250|high|loose|5",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 5,
+   "jobs_seed": 1356152393708893263,
+   "offset_slot": 2156,
+   "start_utc": "2026-01-14T22:00Z",
+   "horizon": 158,
+   "capacity": 101,
+   "realised_contention": 1.297029702970297,
+   "greedy": {
+    "wall_s": 0.009500300002400763,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 205882.165
+   },
+   "asap": {
+    "wall_s": 0.0025040000000444707,
+    "unscheduled": 0,
+    "late": 1,
+    "capacity_violations": 0,
+    "carbon_g": 211756.925
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 138.06220539999777,
+    "solve_wall_s": 137.4005386,
+    "det_time": 30.00059852545654,
+    "objective_scaled": 192960040,
+    "bound_scaled": 192949500.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 192960.04
+   },
+   "gap_pct": 6.2764664438029385,
+   "wiesner_ni": {
+    "carbon_g": 178291.225,
+    "capacity_violations": 21
+   },
+   "wiesner_int": {
+    "carbon_g": 174513.785,
+    "capacity_violations": 19,
+    "interruptions": 191
+   }
+  },
+  {
+   "key": "250|high|loose|6",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 6,
+   "jobs_seed": 60902119634828599,
+   "offset_slot": 1789,
+   "start_utc": "2026-01-07T06:30Z",
+   "horizon": 155,
+   "capacity": 124,
+   "realised_contention": 1.2983870967741935,
+   "greedy": {
+    "wall_s": 0.0069950999968568794,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 262620.91
+   },
+   "asap": {
+    "wall_s": 0.002605599998787511,
+    "unscheduled": 0,
+    "late": 2,
+    "capacity_violations": 0,
+    "carbon_g": 312092.935
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 16.236281800000143,
+    "solve_wall_s": 15.643747600000001,
+    "det_time": 2.316855113835846,
+    "objective_scaled": 260734395,
+    "bound_scaled": 260734395.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 260734.395
+   },
+   "gap_pct": 0.7183415060133578,
+   "wiesner_ni": {
+    "carbon_g": 260707.97,
+    "capacity_violations": 3
+   },
+   "wiesner_int": {
+    "carbon_g": 258474.185,
+    "capacity_violations": 7,
+    "interruptions": 162
+   }
+  },
+  {
+   "key": "250|high|loose|7",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 7,
+   "jobs_seed": 7011985978425124123,
+   "offset_slot": 2344,
+   "start_utc": "2026-01-18T20:00Z",
+   "horizon": 158,
+   "capacity": 106,
+   "realised_contention": 1.2924528301886793,
+   "greedy": {
+    "wall_s": 0.010894200000620913,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 193663.545
+   },
+   "asap": {
+    "wall_s": 0.0018592999986140057,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 268025.03
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 25.187440400000924,
+    "solve_wall_s": 24.5408893,
+    "det_time": 3.161527405434322,
+    "objective_scaled": 192211570,
+    "bound_scaled": 192211570.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 192211.57
+   },
+   "gap_pct": 0.7497410005584715,
+   "wiesner_ni": {
+    "carbon_g": 185540.95,
+    "capacity_violations": 15
+   },
+   "wiesner_int": {
+    "carbon_g": 181500.295,
+    "capacity_violations": 19,
+    "interruptions": 167
+   }
+  },
+  {
+   "key": "250|high|loose|8",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 8,
+   "jobs_seed": 6246997129802524814,
+   "offset_slot": 2301,
+   "start_utc": "2026-01-17T22:30Z",
+   "horizon": 157,
+   "capacity": 116,
+   "realised_contention": 1.293103448275862,
+   "greedy": {
+    "wall_s": 0.009267899997212226,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 282199.44
+   },
+   "asap": {
+    "wall_s": 0.0015968999978213105,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 286045.2
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 213.2949613000019,
+    "solve_wall_s": 212.61017710000002,
+    "det_time": 30.000164790463074,
+    "objective_scaled": 271834595,
+    "bound_scaled": 271812920.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 271834.595
+   },
+   "gap_pct": 3.6728793650334777,
+   "wiesner_ni": {
+    "carbon_g": 258454.755,
+    "capacity_violations": 17
+   },
+   "wiesner_int": {
+    "carbon_g": 253463.14,
+    "capacity_violations": 17,
+    "interruptions": 223
+   }
+  },
+  {
+   "key": "250|high|loose|9",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 9,
+   "jobs_seed": 5205831181497203037,
+   "offset_slot": 1239,
+   "start_utc": "2025-12-26T19:30Z",
+   "horizon": 158,
+   "capacity": 118,
+   "realised_contention": 1.2966101694915255,
+   "greedy": {
+    "wall_s": 0.009018199998536147,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 143942.665
+   },
+   "asap": {
+    "wall_s": 0.0031481000005442183,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 145352.285
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 211.90221600000223,
+    "solve_wall_s": 211.2370157,
+    "det_time": 30.075343006441038,
+    "objective_scaled": 136413275,
+    "bound_scaled": 136355555.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 136413.275
+   },
+   "gap_pct": 5.2308257596870344,
+   "wiesner_ni": {
+    "carbon_g": 130848.25,
+    "capacity_violations": 23
+   },
+   "wiesner_int": {
+    "carbon_g": 129573.155,
+    "capacity_violations": 22,
+    "interruptions": 221
+   }
+  },
+  {
+   "key": "250|high|loose|10",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 10,
+   "jobs_seed": 7806098885013638451,
+   "offset_slot": 108,
+   "start_utc": "2025-12-03T06:00Z",
+   "horizon": 155,
+   "capacity": 106,
+   "realised_contention": 1.2924528301886793,
+   "greedy": {
+    "wall_s": 0.012053400001605041,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 179764.2
+   },
+   "asap": {
+    "wall_s": 0.002258200001961086,
+    "unscheduled": 0,
+    "late": 5,
+    "capacity_violations": 0,
+    "carbon_g": 192544.005
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 213.03357900000265,
+    "solve_wall_s": 212.3847603,
+    "det_time": 30.001469039128615,
+    "objective_scaled": 169316160,
+    "bound_scaled": 169206375.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 169316.16
+   },
+   "gap_pct": 5.8120804921113365,
+   "wiesner_ni": {
+    "carbon_g": 117332.235,
+    "capacity_violations": 15
+   },
+   "wiesner_int": {
+    "carbon_g": 117120.395,
+    "capacity_violations": 15,
+    "interruptions": 49
+   }
+  },
+  {
+   "key": "250|high|loose|11",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 11,
+   "jobs_seed": 9130969965239458783,
+   "offset_slot": 1957,
+   "start_utc": "2026-01-10T18:30Z",
+   "horizon": 156,
+   "capacity": 117,
+   "realised_contention": 1.2991452991452992,
+   "greedy": {
+    "wall_s": 0.01183850000234088,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 162916.365
+   },
+   "asap": {
+    "wall_s": 0.0034171000006608665,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 195409.48
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 250.3062727999968,
+    "solve_wall_s": 249.6954489,
+    "det_time": 30.007495214202457,
+    "objective_scaled": 155000485,
+    "bound_scaled": 154939470.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 155000.485
+   },
+   "gap_pct": 4.858861170883603,
+   "wiesner_ni": {
+    "carbon_g": 140945.0,
+    "capacity_violations": 18
+   },
+   "wiesner_int": {
+    "carbon_g": 139305.38,
+    "capacity_violations": 19,
+    "interruptions": 224
+   }
+  },
+  {
+   "key": "250|high|loose|12",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 12,
+   "jobs_seed": 5739635631932114478,
+   "offset_slot": 1410,
+   "start_utc": "2025-12-30T09:00Z",
+   "horizon": 157,
+   "capacity": 115,
+   "realised_contention": 1.2956521739130435,
+   "greedy": {
+    "wall_s": 0.014377499999682186,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 146270.94
+   },
+   "asap": {
+    "wall_s": 0.0032366000014008023,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 202653.88
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 121.1308394000007,
+    "solve_wall_s": 120.35157190000001,
+    "det_time": 28.097235022545267,
+    "objective_scaled": 142470265,
+    "bound_scaled": 142470265.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 142470.26499999998
+   },
+   "gap_pct": 2.5983801020216437,
+   "wiesner_ni": {
+    "carbon_g": 134223.73,
+    "capacity_violations": 13
+   },
+   "wiesner_int": {
+    "carbon_g": 131628.015,
+    "capacity_violations": 14,
+    "interruptions": 229
+   }
+  },
+  {
+   "key": "250|high|loose|13",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 13,
+   "jobs_seed": 8369800245381780866,
+   "offset_slot": 2107,
+   "start_utc": "2026-01-13T21:30Z",
+   "horizon": 156,
+   "capacity": 90,
+   "realised_contention": 1.288888888888889,
+   "greedy": {
+    "wall_s": 0.005862999998498708,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 178640.205
+   },
+   "asap": {
+    "wall_s": 0.00137420000100974,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 197695.025
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 216.08682300000146,
+    "solve_wall_s": 215.368999,
+    "det_time": 30.00044882965872,
+    "objective_scaled": 165323750,
+    "bound_scaled": 165234125.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 165323.75
+   },
+   "gap_pct": 7.454343774403969,
+   "wiesner_ni": {
+    "carbon_g": 118488.35,
+    "capacity_violations": 16
+   },
+   "wiesner_int": {
+    "carbon_g": 116520.34,
+    "capacity_violations": 20,
+    "interruptions": 93
+   }
+  },
+  {
+   "key": "250|high|loose|14",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 14,
+   "jobs_seed": 8666359787642862216,
+   "offset_slot": 1972,
+   "start_utc": "2026-01-11T02:00Z",
+   "horizon": 157,
+   "capacity": 120,
+   "realised_contention": 1.2916666666666667,
+   "greedy": {
+    "wall_s": 0.009267599998565856,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 141990.295
+   },
+   "asap": {
+    "wall_s": 0.001898299997264985,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 148247.14
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 220.34031590000086,
+    "solve_wall_s": 219.7112997,
+    "det_time": 30.000972675187377,
+    "objective_scaled": 133699410,
+    "bound_scaled": 133645245.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 133699.41
+   },
+   "gap_pct": 5.839050478766882,
+   "wiesner_ni": {
+    "carbon_g": 120661.775,
+    "capacity_violations": 15
+   },
+   "wiesner_int": {
+    "carbon_g": 118734.625,
+    "capacity_violations": 13,
+    "interruptions": 230
+   }
+  },
+  {
+   "key": "250|high|loose|15",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 15,
+   "jobs_seed": 7828258163665979127,
+   "offset_slot": 2753,
+   "start_utc": "2026-01-27T08:30Z",
+   "horizon": 156,
+   "capacity": 120,
+   "realised_contention": 1.2916666666666667,
+   "greedy": {
+    "wall_s": 0.00858420000076876,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 207037.87
+   },
+   "asap": {
+    "wall_s": 0.002863400000933325,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 214822.81
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 118.55478199999925,
+    "solve_wall_s": 117.8423369,
+    "det_time": 21.895107495166357,
+    "objective_scaled": 192351740,
+    "bound_scaled": 192351740.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 192351.74
+   },
+   "gap_pct": 7.0934510676718245,
+   "wiesner_ni": {
+    "carbon_g": 186857.69,
+    "capacity_violations": 13
+   },
+   "wiesner_int": {
+    "carbon_g": 183231.23,
+    "capacity_violations": 12,
+    "interruptions": 166
+   }
+  },
+  {
+   "key": "250|high|loose|16",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 16,
+   "jobs_seed": 7805304628348173301,
+   "offset_slot": 2091,
+   "start_utc": "2026-01-13T13:30Z",
+   "horizon": 159,
+   "capacity": 124,
+   "realised_contention": 1.2983870967741935,
+   "greedy": {
+    "wall_s": 0.008638699997391086,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 203651.185
+   },
+   "asap": {
+    "wall_s": 0.001997699997446034,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 267293.65
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 177.73298680000153,
+    "solve_wall_s": 177.05261800000002,
+    "det_time": 30.000293863933273,
+    "objective_scaled": 190482720,
+    "bound_scaled": 190464170.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 190482.72
+   },
+   "gap_pct": 6.466186288088624,
+   "wiesner_ni": {
+    "carbon_g": 170749.47,
+    "capacity_violations": 24
+   },
+   "wiesner_int": {
+    "carbon_g": 166933.77,
+    "capacity_violations": 25,
+    "interruptions": 132
+   }
+  },
+  {
+   "key": "250|high|loose|17",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 17,
+   "jobs_seed": 4785986552984239862,
+   "offset_slot": 3525,
+   "start_utc": "2026-02-12T10:30Z",
+   "horizon": 159,
+   "capacity": 110,
+   "realised_contention": 1.3,
+   "greedy": {
+    "wall_s": 0.0058275999981560744,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 238901.56
+   },
+   "asap": {
+    "wall_s": 0.0018593000022519846,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 249563.3
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 146.61287450000236,
+    "solve_wall_s": 145.9639587,
+    "det_time": 30.000409724281013,
+    "objective_scaled": 230726470,
+    "bound_scaled": 230720065.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 230726.47
+   },
+   "gap_pct": 3.421949191122903,
+   "wiesner_ni": {
+    "carbon_g": 220210.355,
+    "capacity_violations": 20
+   },
+   "wiesner_int": {
+    "carbon_g": 218333.92,
+    "capacity_violations": 19,
+    "interruptions": 194
+   }
+  },
+  {
+   "key": "250|high|loose|18",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 18,
+   "jobs_seed": 2194676268938753793,
+   "offset_slot": 746,
+   "start_utc": "2025-12-16T13:00Z",
+   "horizon": 156,
+   "capacity": 117,
+   "realised_contention": 1.2991452991452992,
+   "greedy": {
+    "wall_s": 0.008859400000801543,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 164442.21
+   },
+   "asap": {
+    "wall_s": 0.0019528000011632685,
+    "unscheduled": 0,
+    "late": 1,
+    "capacity_violations": 0,
+    "carbon_g": 261138.15
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 190.8987444000013,
+    "solve_wall_s": 190.2404908,
+    "det_time": 30.000565002727573,
+    "objective_scaled": 157551790,
+    "bound_scaled": 157402880.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 157551.79
+   },
+   "gap_pct": 4.190177205718644,
+   "wiesner_ni": {
+    "carbon_g": 139948.34,
+    "capacity_violations": 14
+   },
+   "wiesner_int": {
+    "carbon_g": 139502.835,
+    "capacity_violations": 17,
+    "interruptions": 124
+   }
+  },
+  {
+   "key": "250|high|loose|19",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 19,
+   "jobs_seed": 2754335693677887499,
+   "offset_slot": 178,
+   "start_utc": "2025-12-04T17:00Z",
+   "horizon": 157,
+   "capacity": 120,
+   "realised_contention": 1.3,
+   "greedy": {
+    "wall_s": 0.014074300001084339,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 130205.99
+   },
+   "asap": {
+    "wall_s": 0.00277020000066841,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 225306.505
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 176.34969360000105,
+    "solve_wall_s": 175.74379150000001,
+    "det_time": 30.000498841176345,
+    "objective_scaled": 126850290,
+    "bound_scaled": 126735480.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 126850.29
+   },
+   "gap_pct": 2.577223981784564,
+   "wiesner_ni": {
+    "carbon_g": 114698.385,
+    "capacity_violations": 16
+   },
+   "wiesner_int": {
+    "carbon_g": 114308.865,
+    "capacity_violations": 16,
+    "interruptions": 137
+   }
+  },
+  {
+   "key": "250|high|loose|20",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 20,
+   "jobs_seed": 4234622643032852163,
+   "offset_slot": 1876,
+   "start_utc": "2026-01-09T02:00Z",
+   "horizon": 158,
+   "capacity": 111,
+   "realised_contention": 1.2972972972972974,
+   "greedy": {
+    "wall_s": 0.00988370000050054,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 194885.04
+   },
+   "asap": {
+    "wall_s": 0.0019959999990533106,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 199560.35
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 226.00534569999945,
+    "solve_wall_s": 225.35156790000002,
+    "det_time": 30.45983035865155,
+    "objective_scaled": 185306840,
+    "bound_scaled": 185294645.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 185306.84
+   },
+   "gap_pct": 4.9147948965195125,
+   "wiesner_ni": {
+    "carbon_g": 161462.5,
+    "capacity_violations": 14
+   },
+   "wiesner_int": {
+    "carbon_g": 160559.865,
+    "capacity_violations": 14,
+    "interruptions": 62
+   }
+  },
+  {
+   "key": "250|high|loose|21",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 21,
+   "jobs_seed": 2472543926874444069,
+   "offset_slot": 1178,
+   "start_utc": "2025-12-25T13:00Z",
+   "horizon": 158,
+   "capacity": 118,
+   "realised_contention": 1.2966101694915255,
+   "greedy": {
+    "wall_s": 0.008327300001838012,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 110035.315
+   },
+   "asap": {
+    "wall_s": 0.0019219000023440458,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 122618.52
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 100.73409579999861,
+    "solve_wall_s": 100.0962415,
+    "det_time": 23.56625012282864,
+    "objective_scaled": 103051145,
+    "bound_scaled": 103051145.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 103051.145
+   },
+   "gap_pct": 6.347207712360343,
+   "wiesner_ni": {
+    "carbon_g": 99355.43000000001,
+    "capacity_violations": 16
+   },
+   "wiesner_int": {
+    "carbon_g": 98083.255,
+    "capacity_violations": 16,
+    "interruptions": 252
+   }
+  },
+  {
+   "key": "250|high|loose|22",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 22,
+   "jobs_seed": 418434818800606482,
+   "offset_slot": 2455,
+   "start_utc": "2026-01-21T03:30Z",
+   "horizon": 158,
+   "capacity": 124,
+   "realised_contention": 1.2903225806451613,
+   "greedy": {
+    "wall_s": 0.006746899998688605,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 105531.81
+   },
+   "asap": {
+    "wall_s": 0.0018089000004692934,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 116618.265
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 175.63672750000114,
+    "solve_wall_s": 175.03232110000002,
+    "det_time": 30.000672653084358,
+    "objective_scaled": 97950760,
+    "bound_scaled": 97942650.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 97950.76
+   },
+   "gap_pct": 7.183663390213817,
+   "wiesner_ni": {
+    "carbon_g": 76621.22,
+    "capacity_violations": 15
+   },
+   "wiesner_int": {
+    "carbon_g": 75342.015,
+    "capacity_violations": 15,
+    "interruptions": 71
+   }
+  },
+  {
+   "key": "250|high|loose|23",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 23,
+   "jobs_seed": 2605691322253758999,
+   "offset_slot": 3923,
+   "start_utc": "2026-02-20T17:30Z",
+   "horizon": 157,
+   "capacity": 130,
+   "realised_contention": 1.2923076923076924,
+   "greedy": {
+    "wall_s": 0.009850699996604817,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 74426.73
+   },
+   "asap": {
+    "wall_s": 0.0019008999988727737,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 104290.11
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 90.54105609999897,
+    "solve_wall_s": 89.8411385,
+    "det_time": 13.031898577363329,
+    "objective_scaled": 71583725,
+    "bound_scaled": 71583725.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 71583.725
+   },
+   "gap_pct": 3.81987089853335,
+   "wiesner_ni": {
+    "carbon_g": 70654.095,
+    "capacity_violations": 18
+   },
+   "wiesner_int": {
+    "carbon_g": 69215.695,
+    "capacity_violations": 21,
+    "interruptions": 241
+   }
+  },
+  {
+   "key": "250|high|loose|24",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 24,
+   "jobs_seed": 7392523359769662155,
+   "offset_slot": 1594,
+   "start_utc": "2026-01-03T05:00Z",
+   "horizon": 156,
+   "capacity": 120,
+   "realised_contention": 1.3,
+   "greedy": {
+    "wall_s": 0.008909299998776987,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 137099.075
+   },
+   "asap": {
+    "wall_s": 0.0021586999973806087,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 118306.225
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 201.27452970000013,
+    "solve_wall_s": 200.60464520000002,
+    "det_time": 30.000377441560516,
+    "objective_scaled": 111297800,
+    "bound_scaled": 111253035.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 111297.8
+   },
+   "gap_pct": 18.81943769496622,
+   "wiesner_ni": {
+    "carbon_g": 92950.29,
+    "capacity_violations": 14
+   },
+   "wiesner_int": {
+    "carbon_g": 91478.575,
+    "capacity_violations": 17,
+    "interruptions": 180
+   }
+  },
+  {
+   "key": "250|high|loose|25",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 25,
+   "jobs_seed": 8599547031835596443,
+   "offset_slot": 304,
+   "start_utc": "2025-12-07T08:00Z",
+   "horizon": 155,
+   "capacity": 97,
+   "realised_contention": 1.288659793814433,
+   "greedy": {
+    "wall_s": 0.008808099999441765,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 82557.835
+   },
+   "asap": {
+    "wall_s": 0.0017208999997819774,
+    "unscheduled": 0,
+    "late": 3,
+    "capacity_violations": 0,
+    "carbon_g": 94573.975
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 165.76447879999978,
+    "solve_wall_s": 165.1125681,
+    "det_time": 30.000384871526848,
+    "objective_scaled": 72985825,
+    "bound_scaled": 72848825.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 72985.825
+   },
+   "gap_pct": 11.59430840210382,
+   "wiesner_ni": {
+    "carbon_g": 64953.86,
+    "capacity_violations": 13
+   },
+   "wiesner_int": {
+    "carbon_g": 62820.4,
+    "capacity_violations": 14,
+    "interruptions": 259
+   }
+  },
+  {
+   "key": "250|high|loose|26",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 26,
+   "jobs_seed": 4409826869702569698,
+   "offset_slot": 1354,
+   "start_utc": "2025-12-29T05:00Z",
+   "horizon": 159,
+   "capacity": 110,
+   "realised_contention": 1.290909090909091,
+   "greedy": {
+    "wall_s": 0.011525699999765493,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 186743.655
+   },
+   "asap": {
+    "wall_s": 0.0018731000018306077,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 210761.265
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 176.57852650000132,
+    "solve_wall_s": 175.96978470000002,
+    "det_time": 30.00043392188863,
+    "objective_scaled": 179329495,
+    "bound_scaled": 179304910.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 179329.495
+   },
+   "gap_pct": 3.970233955204531,
+   "wiesner_ni": {
+    "carbon_g": 141041.93,
+    "capacity_violations": 15
+   },
+   "wiesner_int": {
+    "carbon_g": 138658.5,
+    "capacity_violations": 14,
+    "interruptions": 75
+   }
+  },
+  {
+   "key": "250|high|loose|27",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 27,
+   "jobs_seed": 4970819733411392969,
+   "offset_slot": 882,
+   "start_utc": "2025-12-19T09:00Z",
+   "horizon": 157,
+   "capacity": 125,
+   "realised_contention": 1.296,
+   "greedy": {
+    "wall_s": 0.009392600000865059,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 154796.71
+   },
+   "asap": {
+    "wall_s": 0.0020524999999906868,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 164810.785
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 156.83314860000246,
+    "solve_wall_s": 156.15540280000002,
+    "det_time": 30.000136868634456,
+    "objective_scaled": 147214850,
+    "bound_scaled": 147190765.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 147214.85
+   },
+   "gap_pct": 4.8979464744437955,
+   "wiesner_ni": {
+    "carbon_g": 140769.06,
+    "capacity_violations": 12
+   },
+   "wiesner_int": {
+    "carbon_g": 137990.335,
+    "capacity_violations": 15,
+    "interruptions": 189
+   }
+  },
+  {
+   "key": "250|high|loose|28",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 28,
+   "jobs_seed": 1933081370536441979,
+   "offset_slot": 752,
+   "start_utc": "2025-12-16T16:00Z",
+   "horizon": 158,
+   "capacity": 128,
+   "realised_contention": 1.296875,
+   "greedy": {
+    "wall_s": 0.014930299999832641,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 141674.81
+   },
+   "asap": {
+    "wall_s": 0.0020097999986319337,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 236620.485
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 96.74220389999755,
+    "solve_wall_s": 96.2170973,
+    "det_time": 15.238640283385482,
+    "objective_scaled": 138697570,
+    "bound_scaled": 138697570.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 138697.57
+   },
+   "gap_pct": 2.101460379583351,
+   "wiesner_ni": {
+    "carbon_g": 122602.985,
+    "capacity_violations": 13
+   },
+   "wiesner_int": {
+    "carbon_g": 122142.31999999999,
+    "capacity_violations": 13,
+    "interruptions": 134
+   }
+  },
+  {
+   "key": "250|high|loose|29",
+   "n_jobs": 250,
+   "contention": "high",
+   "slack": "loose",
+   "i": 29,
+   "jobs_seed": 6583227719536337772,
+   "offset_slot": 4051,
+   "start_utc": "2026-02-23T09:30Z",
+   "horizon": 158,
+   "capacity": 104,
+   "realised_contention": 1.2884615384615385,
+   "greedy": {
+    "wall_s": 0.006884700000227895,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 150080.97
+   },
+   "asap": {
+    "wall_s": 0.0012069000003975816,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 183026.43
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 164.7097203000012,
+    "solve_wall_s": 164.12114490000002,
+    "det_time": 28.367710253188775,
+    "objective_scaled": 146115510,
+    "bound_scaled": 146115510.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 146115.51
+   },
+   "gap_pct": 2.6422137330269067,
+   "wiesner_ni": {
+    "carbon_g": 142725.52,
+    "capacity_violations": 21
+   },
+   "wiesner_int": {
+    "carbon_g": 135811.06,
+    "capacity_violations": 19,
+    "interruptions": 203
+   }
+  },
+  {
+   "key": "500|high|loose|0",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 0,
+   "jobs_seed": 3051176592209533630,
+   "offset_slot": 2000,
+   "start_utc": "2026-01-11T16:00Z",
+   "horizon": 159,
+   "capacity": 227,
+   "realised_contention": 1.2951541850220265,
+   "greedy": {
+    "wall_s": 0.014814299998761271,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 289010.85
+   },
+   "asap": {
+    "wall_s": 0.005819100000735489,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 326344.85
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 239.36867950000124,
+    "solve_wall_s": 238.00173210000003,
+    "det_time": 30.00031172096533,
+    "objective_scaled": 263212345,
+    "bound_scaled": 263205690.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 263212.345
+   },
+   "gap_pct": 8.926483209886413,
+   "wiesner_ni": {
+    "carbon_g": 238836.45,
+    "capacity_violations": 16
+   },
+   "wiesner_int": {
+    "carbon_g": 235199.725,
+    "capacity_violations": 21,
+    "interruptions": 312
+   }
+  },
+  {
+   "key": "500|high|loose|1",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 1,
+   "jobs_seed": 2454110870029072216,
+   "offset_slot": 188,
+   "start_utc": "2025-12-04T22:00Z",
+   "horizon": 159,
+   "capacity": 207,
+   "realised_contention": 1.2946859903381642,
+   "greedy": {
+    "wall_s": 0.019795000000158325,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 219706.545
+   },
+   "asap": {
+    "wall_s": 0.006741999999576365,
+    "unscheduled": 0,
+    "late": 1,
+    "capacity_violations": 0,
+    "carbon_g": 354205.235
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 214.49052219999976,
+    "solve_wall_s": 212.99798600000003,
+    "det_time": 30.03191515716326,
+    "objective_scaled": 213175530,
+    "bound_scaled": 213148785.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 213175.53
+   },
+   "gap_pct": 2.972608303498657,
+   "wiesner_ni": {
+    "carbon_g": 183609.875,
+    "capacity_violations": 15
+   },
+   "wiesner_int": {
+    "carbon_g": 183205.04,
+    "capacity_violations": 15,
+    "interruptions": 255
+   }
+  },
+  {
+   "key": "500|high|loose|2",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 2,
+   "jobs_seed": 2947289512609796748,
+   "offset_slot": 67,
+   "start_utc": "2025-12-02T09:30Z",
+   "horizon": 159,
+   "capacity": 205,
+   "realised_contention": 1.2975609756097561,
+   "greedy": {
+    "wall_s": 0.020915500001137843,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 417390.585
+   },
+   "asap": {
+    "wall_s": 0.00793100000009872,
+    "unscheduled": 0,
+    "late": 13,
+    "capacity_violations": 0,
+    "carbon_g": 511048.375
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 187.18746360000114,
+    "solve_wall_s": 185.75140000000002,
+    "det_time": 30.00028770032306,
+    "objective_scaled": 405267435,
+    "bound_scaled": 405265565.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 405267.435
+   },
+   "gap_pct": 2.90450969324093,
+   "wiesner_ni": {
+    "carbon_g": 381394.71,
+    "capacity_violations": 22
+   },
+   "wiesner_int": {
+    "carbon_g": 375146.87,
+    "capacity_violations": 22,
+    "interruptions": 266
+   }
+  },
+  {
+   "key": "500|high|loose|3",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 3,
+   "jobs_seed": 4645619222634792420,
+   "offset_slot": 375,
+   "start_utc": "2025-12-08T19:30Z",
+   "horizon": 158,
+   "capacity": 221,
+   "realised_contention": 1.2986425339366516,
+   "greedy": {
+    "wall_s": 0.01994629999899189,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 174686.64
+   },
+   "asap": {
+    "wall_s": 0.005128400000103284,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 202284.75
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 293.7581126999994,
+    "solve_wall_s": 292.36519200000004,
+    "det_time": 30.001818522507072,
+    "objective_scaled": 158558410,
+    "bound_scaled": 158510760.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 158558.41
+   },
+   "gap_pct": 9.232663699983016,
+   "wiesner_ni": {
+    "carbon_g": 135529.825,
+    "capacity_violations": 23
+   },
+   "wiesner_int": {
+    "carbon_g": 132554.875,
+    "capacity_violations": 21,
+    "interruptions": 488
+   }
+  },
+  {
+   "key": "500|high|loose|4",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 4,
+   "jobs_seed": 3640771495206156198,
+   "offset_slot": 2227,
+   "start_utc": "2026-01-16T09:30Z",
+   "horizon": 159,
+   "capacity": 216,
+   "realised_contention": 1.2962962962962963,
+   "greedy": {
+    "wall_s": 0.012120699999286444,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 463533.115
+   },
+   "asap": {
+    "wall_s": 0.003481899999314919,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 477048.65
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 270.7177935999989,
+    "solve_wall_s": 269.3910784,
+    "det_time": 30.000666597761292,
+    "objective_scaled": 444299105,
+    "bound_scaled": 444270640.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 444299.105
+   },
+   "gap_pct": 4.149436011707602,
+   "wiesner_ni": {
+    "carbon_g": 399830.55,
+    "capacity_violations": 15
+   },
+   "wiesner_int": {
+    "carbon_g": 395223.625,
+    "capacity_violations": 17,
+    "interruptions": 449
+   }
+  },
+  {
+   "key": "500|high|loose|5",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 5,
+   "jobs_seed": 263471879605846898,
+   "offset_slot": 805,
+   "start_utc": "2025-12-17T18:30Z",
+   "horizon": 159,
+   "capacity": 236,
+   "realised_contention": 1.2966101694915255,
+   "greedy": {
+    "wall_s": 0.012680800000453019,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 243224.75
+   },
+   "asap": {
+    "wall_s": 0.0050224999995407416,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 269101.135
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 346.1814656000006,
+    "solve_wall_s": 344.83172840000003,
+    "det_time": 30.001182414251886,
+    "objective_scaled": 224040050,
+    "bound_scaled": 223931195.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 224040.05
+   },
+   "gap_pct": 7.887643013303544,
+   "wiesner_ni": {
+    "carbon_g": 199382.925,
+    "capacity_violations": 23
+   },
+   "wiesner_int": {
+    "carbon_g": 193441.96,
+    "capacity_violations": 25,
+    "interruptions": 358
+   }
+  },
+  {
+   "key": "500|high|loose|6",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 6,
+   "jobs_seed": 6024483680950579985,
+   "offset_slot": 1199,
+   "start_utc": "2025-12-25T23:30Z",
+   "horizon": 158,
+   "capacity": 227,
+   "realised_contention": 1.2995594713656389,
+   "greedy": {
+    "wall_s": 0.011389799999960815,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 290167.105
+   },
+   "asap": {
+    "wall_s": 0.003827900000032969,
+    "unscheduled": 0,
+    "late": 10,
+    "capacity_violations": 0,
+    "carbon_g": 342662.315
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 235.0069112000001,
+    "solve_wall_s": 233.47239380000002,
+    "det_time": 30.000526479316648,
+    "objective_scaled": 279554710,
+    "bound_scaled": 279521235.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 279554.71
+   },
+   "gap_pct": 3.6573391046514256,
+   "wiesner_ni": {
+    "carbon_g": 266158.435,
+    "capacity_violations": 17
+   },
+   "wiesner_int": {
+    "carbon_g": 262546.915,
+    "capacity_violations": 19,
+    "interruptions": 415
+   }
+  },
+  {
+   "key": "500|high|loose|7",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 7,
+   "jobs_seed": 8813040612859547977,
+   "offset_slot": 2092,
+   "start_utc": "2026-01-13T14:00Z",
+   "horizon": 158,
+   "capacity": 218,
+   "realised_contention": 1.298165137614679,
+   "greedy": {
+    "wall_s": 0.02176109999891196,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 396758.98
+   },
+   "asap": {
+    "wall_s": 0.006299999999100692,
+    "unscheduled": 0,
+    "late": 3,
+    "capacity_violations": 0,
+    "carbon_g": 511385.065
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 231.2015680000004,
+    "solve_wall_s": 229.6791492,
+    "det_time": 30.001302047682515,
+    "objective_scaled": 369043700,
+    "bound_scaled": 368815965.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 369043.7
+   },
+   "gap_pct": 6.98541971249144,
+   "wiesner_ni": {
+    "carbon_g": 317437.3,
+    "capacity_violations": 25
+   },
+   "wiesner_int": {
+    "carbon_g": 312306.895,
+    "capacity_violations": 25,
+    "interruptions": 259
+   }
+  },
+  {
+   "key": "500|high|loose|8",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 8,
+   "jobs_seed": 4031944913529758221,
+   "offset_slot": 1526,
+   "start_utc": "2026-01-01T19:00Z",
+   "horizon": 158,
+   "capacity": 227,
+   "realised_contention": 1.2995594713656389,
+   "greedy": {
+    "wall_s": 0.02128439999978582,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 192303.715
+   },
+   "asap": {
+    "wall_s": 0.006205400000908412,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 222779.6
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 184.62889220000034,
+    "solve_wall_s": 183.315517,
+    "det_time": 30.00049490380426,
+    "objective_scaled": 179501805,
+    "bound_scaled": 179498970.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 179501.805
+   },
+   "gap_pct": 6.657130882780919,
+   "wiesner_ni": {
+    "carbon_g": 174918.205,
+    "capacity_violations": 21
+   },
+   "wiesner_int": {
+    "carbon_g": 168801.945,
+    "capacity_violations": 20,
+    "interruptions": 588
+   }
+  },
+  {
+   "key": "500|high|loose|9",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 9,
+   "jobs_seed": 3346210377702386963,
+   "offset_slot": 297,
+   "start_utc": "2025-12-07T04:30Z",
+   "horizon": 159,
+   "capacity": 207,
+   "realised_contention": 1.2946859903381642,
+   "greedy": {
+    "wall_s": 0.018728200000623474,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 178312.775
+   },
+   "asap": {
+    "wall_s": 0.004666200000428944,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 229384.615
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 206.03260910000063,
+    "solve_wall_s": 204.7474506,
+    "det_time": 30.001746933056555,
+    "objective_scaled": 162196670,
+    "bound_scaled": 162070065.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 162196.67
+   },
+   "gap_pct": 9.038110141014846,
+   "wiesner_ni": {
+    "carbon_g": 147124.695,
+    "capacity_violations": 17
+   },
+   "wiesner_int": {
+    "carbon_g": 141299.835,
+    "capacity_violations": 15,
+    "interruptions": 568
+   }
+  },
+  {
+   "key": "500|high|loose|10",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 10,
+   "jobs_seed": 1438440857058913597,
+   "offset_slot": 2910,
+   "start_utc": "2026-01-30T15:00Z",
+   "horizon": 159,
+   "capacity": 216,
+   "realised_contention": 1.2962962962962963,
+   "greedy": {
+    "wall_s": 0.009982200001104502,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 307908.875
+   },
+   "asap": {
+    "wall_s": 0.00639950000004319,
+    "unscheduled": 0,
+    "late": 10,
+    "capacity_violations": 0,
+    "carbon_g": 320215.345
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 246.9143968999997,
+    "solve_wall_s": 245.55342430000002,
+    "det_time": 30.001739657023005,
+    "objective_scaled": 271193415,
+    "bound_scaled": 270816425.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 271193.415
+   },
+   "gap_pct": 11.924131774376436,
+   "wiesner_ni": {
+    "carbon_g": 254571.585,
+    "capacity_violations": 28
+   },
+   "wiesner_int": {
+    "carbon_g": 250915.62,
+    "capacity_violations": 31,
+    "interruptions": 375
+   }
+  },
+  {
+   "key": "500|high|loose|11",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 11,
+   "jobs_seed": 9032392460195143133,
+   "offset_slot": 1346,
+   "start_utc": "2025-12-29T01:00Z",
+   "horizon": 158,
+   "capacity": 214,
+   "realised_contention": 1.294392523364486,
+   "greedy": {
+    "wall_s": 0.025192300001435797,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 378033.365
+   },
+   "asap": {
+    "wall_s": 0.003637799998614355,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 423681.09
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 261.05934940000043,
+    "solve_wall_s": 259.83553870000003,
+    "det_time": 30.00011192391924,
+    "objective_scaled": 359444595,
+    "bound_scaled": 359416810.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 359444.59500000003
+   },
+   "gap_pct": 4.917229991061758,
+   "wiesner_ni": {
+    "carbon_g": 270323.025,
+    "capacity_violations": 14
+   },
+   "wiesner_int": {
+    "carbon_g": 268309.23,
+    "capacity_violations": 13,
+    "interruptions": 141
+   }
+  },
+  {
+   "key": "500|high|loose|12",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 12,
+   "jobs_seed": 5707600349698009811,
+   "offset_slot": 2988,
+   "start_utc": "2026-02-01T06:00Z",
+   "horizon": 158,
+   "capacity": 220,
+   "realised_contention": 1.2954545454545454,
+   "greedy": {
+    "wall_s": 0.02752869999858376,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 345724.3
+   },
+   "asap": {
+    "wall_s": 0.004899999999906868,
+    "unscheduled": 0,
+    "late": 5,
+    "capacity_violations": 0,
+    "carbon_g": 486265.75
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 86.52288779999981,
+    "solve_wall_s": 85.2043972,
+    "det_time": 9.64045532756808,
+    "objective_scaled": 342299170,
+    "bound_scaled": 342299170.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 342299.17
+   },
+   "gap_pct": 0.9907113847652608,
+   "wiesner_ni": {
+    "carbon_g": 335947.455,
+    "capacity_violations": 12
+   },
+   "wiesner_int": {
+    "carbon_g": 331918.68,
+    "capacity_violations": 14,
+    "interruptions": 348
+   }
+  },
+  {
+   "key": "500|high|loose|13",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 13,
+   "jobs_seed": 360364822334782110,
+   "offset_slot": 3730,
+   "start_utc": "2026-02-16T17:00Z",
+   "horizon": 159,
+   "capacity": 254,
+   "realised_contention": 1.2992125984251968,
+   "greedy": {
+    "wall_s": 0.011831700001494028,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 349316.135
+   },
+   "asap": {
+    "wall_s": 0.00203719999990426,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 447249.445
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 169.60486459999993,
+    "solve_wall_s": 168.3261114,
+    "det_time": 30.000513086078545,
+    "objective_scaled": 330039285,
+    "bound_scaled": 330036780.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 330039.285
+   },
+   "gap_pct": 5.518453935716434,
+   "wiesner_ni": {
+    "carbon_g": 322534.64,
+    "capacity_violations": 20
+   },
+   "wiesner_int": {
+    "carbon_g": 311798.88,
+    "capacity_violations": 20,
+    "interruptions": 385
+   }
+  },
+  {
+   "key": "500|high|loose|14",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 14,
+   "jobs_seed": 7190585165112554644,
+   "offset_slot": 2609,
+   "start_utc": "2026-01-24T08:30Z",
+   "horizon": 157,
+   "capacity": 201,
+   "realised_contention": 1.2985074626865671,
+   "greedy": {
+    "wall_s": 0.016361600000891485,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 250151.5
+   },
+   "asap": {
+    "wall_s": 0.004471599999305909,
+    "unscheduled": 0,
+    "late": 1,
+    "capacity_violations": 0,
+    "carbon_g": 194615.84
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 223.0902642000001,
+    "solve_wall_s": 221.75158810000002,
+    "det_time": 30.000914441198077,
+    "objective_scaled": 190954110,
+    "bound_scaled": 190892025.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 190954.11
+   },
+   "gap_pct": 23.664615243162647,
+   "wiesner_ni": {
+    "carbon_g": 172441.745,
+    "capacity_violations": 18
+   },
+   "wiesner_int": {
+    "carbon_g": 171375.32,
+    "capacity_violations": 20,
+    "interruptions": 781
+   }
+  },
+  {
+   "key": "500|high|loose|15",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 15,
+   "jobs_seed": 1282739142209275753,
+   "offset_slot": 383,
+   "start_utc": "2025-12-08T23:30Z",
+   "horizon": 159,
+   "capacity": 202,
+   "realised_contention": 1.297029702970297,
+   "greedy": {
+    "wall_s": 0.02007650000086869,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 165254.43
+   },
+   "asap": {
+    "wall_s": 0.0065806000002339715,
+    "unscheduled": 0,
+    "late": 5,
+    "capacity_violations": 0,
+    "carbon_g": 176464.03
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 215.88772179999978,
+    "solve_wall_s": 214.6252417,
+    "det_time": 30.00060068994238,
+    "objective_scaled": 153321225,
+    "bound_scaled": 153312575.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 153321.225
+   },
+   "gap_pct": 7.221110502151131,
+   "wiesner_ni": {
+    "carbon_g": 126942.775,
+    "capacity_violations": 15
+   },
+   "wiesner_int": {
+    "carbon_g": 124833.475,
+    "capacity_violations": 14,
+    "interruptions": 443
+   }
+  },
+  {
+   "key": "500|high|loose|16",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 16,
+   "jobs_seed": 2499181563829475181,
+   "offset_slot": 2406,
+   "start_utc": "2026-01-20T03:00Z",
+   "horizon": 159,
+   "capacity": 201,
+   "realised_contention": 1.2985074626865671,
+   "greedy": {
+    "wall_s": 0.022265800000241143,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 238807.955
+   },
+   "asap": {
+    "wall_s": 0.003944300000512158,
+    "unscheduled": 0,
+    "late": 10,
+    "capacity_violations": 0,
+    "carbon_g": 313678.355
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 183.6693548000003,
+    "solve_wall_s": 182.2780696,
+    "det_time": 24.556739905214215,
+    "objective_scaled": 232120920,
+    "bound_scaled": 232120920.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 232120.92
+   },
+   "gap_pct": 2.800172632440144,
+   "wiesner_ni": {
+    "carbon_g": 193813.065,
+    "capacity_violations": 14
+   },
+   "wiesner_int": {
+    "carbon_g": 191358.735,
+    "capacity_violations": 13,
+    "interruptions": 277
+   }
+  },
+  {
+   "key": "500|high|loose|17",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 17,
+   "jobs_seed": 1569062044582228036,
+   "offset_slot": 2083,
+   "start_utc": "2026-01-13T09:30Z",
+   "horizon": 158,
+   "capacity": 198,
+   "realised_contention": 1.297979797979798,
+   "greedy": {
+    "wall_s": 0.023866600000474136,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 388404.42
+   },
+   "asap": {
+    "wall_s": 0.00510990000111633,
+    "unscheduled": 0,
+    "late": 5,
+    "capacity_violations": 0,
+    "carbon_g": 491207.66
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 237.78275480000048,
+    "solve_wall_s": 236.4023722,
+    "det_time": 30.00155400155176,
+    "objective_scaled": 373434520,
+    "bound_scaled": 373320705.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 373434.52
+   },
+   "gap_pct": 3.854204336809546,
+   "wiesner_ni": {
+    "carbon_g": 333280.34,
+    "capacity_violations": 22
+   },
+   "wiesner_int": {
+    "carbon_g": 327561.89,
+    "capacity_violations": 22,
+    "interruptions": 287
+   }
+  },
+  {
+   "key": "500|high|loose|18",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 18,
+   "jobs_seed": 6991560169108318725,
+   "offset_slot": 1918,
+   "start_utc": "2026-01-09T23:00Z",
+   "horizon": 157,
+   "capacity": 214,
+   "realised_contention": 1.2990654205607477,
+   "greedy": {
+    "wall_s": 0.020831199999520322,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 384434.65
+   },
+   "asap": {
+    "wall_s": 0.003712499999892316,
+    "unscheduled": 0,
+    "late": 16,
+    "capacity_violations": 0,
+    "carbon_g": 498841.175
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 105.25081890000001,
+    "solve_wall_s": 103.87183,
+    "det_time": 13.347338621392703,
+    "objective_scaled": 377370930,
+    "bound_scaled": 377370930.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 377370.93
+   },
+   "gap_pct": 1.8374306270259537,
+   "wiesner_ni": {
+    "carbon_g": 373066.655,
+    "capacity_violations": 17
+   },
+   "wiesner_int": {
+    "carbon_g": 367013.165,
+    "capacity_violations": 18,
+    "interruptions": 366
+   }
+  },
+  {
+   "key": "500|high|loose|19",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 19,
+   "jobs_seed": 6243275299355208438,
+   "offset_slot": 1627,
+   "start_utc": "2026-01-03T21:30Z",
+   "horizon": 155,
+   "capacity": 219,
+   "realised_contention": 1.2968036529680365,
+   "greedy": {
+    "wall_s": 0.008196700000553392,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 411900.265
+   },
+   "asap": {
+    "wall_s": 0.0022021999993739882,
+    "unscheduled": 0,
+    "late": 1,
+    "capacity_violations": 0,
+    "carbon_g": 364861.235
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 253.08662950000144,
+    "solve_wall_s": 251.13858370000003,
+    "det_time": 30.0010816942336,
+    "objective_scaled": 357710330,
+    "bound_scaled": 357585365.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 357710.33
+   },
+   "gap_pct": 13.156081606308264,
+   "wiesner_ni": {
+    "carbon_g": 348767.645,
+    "capacity_violations": 24
+   },
+   "wiesner_int": {
+    "carbon_g": 345550.06,
+    "capacity_violations": 21,
+    "interruptions": 338
+   }
+  },
+  {
+   "key": "500|high|loose|20",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 20,
+   "jobs_seed": 5023682887976994722,
+   "offset_slot": 2835,
+   "start_utc": "2026-01-29T01:30Z",
+   "horizon": 159,
+   "capacity": 198,
+   "realised_contention": 1.297979797979798,
+   "greedy": {
+    "wall_s": 0.02168379999966419,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 272179.975
+   },
+   "asap": {
+    "wall_s": 0.0035945999989053234,
+    "unscheduled": 0,
+    "late": 9,
+    "capacity_violations": 0,
+    "carbon_g": 410431.0
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 219.37505899999996,
+    "solve_wall_s": 218.11590170000002,
+    "det_time": 30.00004519514133,
+    "objective_scaled": 254640930,
+    "bound_scaled": 254635655.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 254640.93
+   },
+   "gap_pct": 6.4439145458808955,
+   "wiesner_ni": {
+    "carbon_g": 212805.525,
+    "capacity_violations": 14
+   },
+   "wiesner_int": {
+    "carbon_g": 210266.975,
+    "capacity_violations": 13,
+    "interruptions": 275
+   }
+  },
+  {
+   "key": "500|high|loose|21",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 21,
+   "jobs_seed": 5164955372981340355,
+   "offset_slot": 981,
+   "start_utc": "2025-12-21T10:30Z",
+   "horizon": 158,
+   "capacity": 224,
+   "realised_contention": 1.2991071428571428,
+   "greedy": {
+    "wall_s": 0.020849500000622356,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 259795.195
+   },
+   "asap": {
+    "wall_s": 0.0040239000009023584,
+    "unscheduled": 0,
+    "late": 2,
+    "capacity_violations": 0,
+    "carbon_g": 300944.185
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 247.7403549999999,
+    "solve_wall_s": 245.9017196,
+    "det_time": 30.000360304390746,
+    "objective_scaled": 239914440,
+    "bound_scaled": 239891680.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 239914.44
+   },
+   "gap_pct": 7.652472171396398,
+   "wiesner_ni": {
+    "carbon_g": 197663.415,
+    "capacity_violations": 14
+   },
+   "wiesner_int": {
+    "carbon_g": 191662.68,
+    "capacity_violations": 14,
+    "interruptions": 333
+   }
+  },
+  {
+   "key": "500|high|loose|22",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 22,
+   "jobs_seed": 3610850870157355611,
+   "offset_slot": 998,
+   "start_utc": "2025-12-21T19:00Z",
+   "horizon": 154,
+   "capacity": 242,
+   "realised_contention": 1.2975206611570247,
+   "greedy": {
+    "wall_s": 0.014908399998603272,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 288685.505
+   },
+   "asap": {
+    "wall_s": 0.003198000000338652,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 339050.385
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 250.6000226999986,
+    "solve_wall_s": 248.68533340000002,
+    "det_time": 30.014085088096476,
+    "objective_scaled": 252431830,
+    "bound_scaled": 252403675.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 252431.83
+   },
+   "gap_pct": 12.558190270065694,
+   "wiesner_ni": {
+    "carbon_g": 235758.63999999998,
+    "capacity_violations": 22
+   },
+   "wiesner_int": {
+    "carbon_g": 227492.575,
+    "capacity_violations": 20,
+    "interruptions": 344
+   }
+  },
+  {
+   "key": "500|high|loose|23",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 23,
+   "jobs_seed": 4987128437383022580,
+   "offset_slot": 3584,
+   "start_utc": "2026-02-13T16:00Z",
+   "horizon": 155,
+   "capacity": 239,
+   "realised_contention": 1.297071129707113,
+   "greedy": {
+    "wall_s": 0.01937739999993937,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 359685.09
+   },
+   "asap": {
+    "wall_s": 0.003866199998810771,
+    "unscheduled": 0,
+    "late": 2,
+    "capacity_violations": 0,
+    "carbon_g": 541671.78
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 257.8764940000001,
+    "solve_wall_s": 256.2924835,
+    "det_time": 30.001339982782138,
+    "objective_scaled": 350531645,
+    "bound_scaled": 350490290.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 350531.645
+   },
+   "gap_pct": 2.5448497184022854,
+   "wiesner_ni": {
+    "carbon_g": 332305.57,
+    "capacity_violations": 22
+   },
+   "wiesner_int": {
+    "carbon_g": 326544.485,
+    "capacity_violations": 23,
+    "interruptions": 177
+   }
+  },
+  {
+   "key": "500|high|loose|24",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 24,
+   "jobs_seed": 7613644602304954589,
+   "offset_slot": 1648,
+   "start_utc": "2026-01-04T08:00Z",
+   "horizon": 157,
+   "capacity": 221,
+   "realised_contention": 1.2986425339366516,
+   "greedy": {
+    "wall_s": 0.008771599999818136,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 526584.945
+   },
+   "asap": {
+    "wall_s": 0.0026610000004438916,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 518576.485
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 219.98555850000048,
+    "solve_wall_s": 218.0857651,
+    "det_time": 30.00055106799527,
+    "objective_scaled": 509029860,
+    "bound_scaled": 509008320.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 509029.86
+   },
+   "gap_pct": 3.333761279483591,
+   "wiesner_ni": {
+    "carbon_g": 502546.62,
+    "capacity_violations": 17
+   },
+   "wiesner_int": {
+    "carbon_g": 495956.2,
+    "capacity_violations": 20,
+    "interruptions": 335
+   }
+  },
+  {
+   "key": "500|high|loose|25",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 25,
+   "jobs_seed": 8828110920212278499,
+   "offset_slot": 2517,
+   "start_utc": "2026-01-22T10:30Z",
+   "horizon": 159,
+   "capacity": 210,
+   "realised_contention": 1.2952380952380953,
+   "greedy": {
+    "wall_s": 0.02425980000043637,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 192820.785
+   },
+   "asap": {
+    "wall_s": 0.004768200000398792,
+    "unscheduled": 0,
+    "late": 4,
+    "capacity_violations": 0,
+    "carbon_g": 245986.43
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 282.8448301999997,
+    "solve_wall_s": 281.469268,
+    "det_time": 30.00094846883217,
+    "objective_scaled": 187357340,
+    "bound_scaled": 187332055.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 187357.34
+   },
+   "gap_pct": 2.833431572223921,
+   "wiesner_ni": {
+    "carbon_g": 174297.96,
+    "capacity_violations": 22
+   },
+   "wiesner_int": {
+    "carbon_g": 172099.355,
+    "capacity_violations": 19,
+    "interruptions": 451
+   }
+  },
+  {
+   "key": "500|high|loose|26",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 26,
+   "jobs_seed": 7785239861221672106,
+   "offset_slot": 1830,
+   "start_utc": "2026-01-08T03:00Z",
+   "horizon": 159,
+   "capacity": 205,
+   "realised_contention": 1.2975609756097561,
+   "greedy": {
+    "wall_s": 0.026102199999513687,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 404859.045
+   },
+   "asap": {
+    "wall_s": 0.00609479999911855,
+    "unscheduled": 0,
+    "late": 7,
+    "capacity_violations": 0,
+    "carbon_g": 521734.71
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 199.7715771000003,
+    "solve_wall_s": 198.2309638,
+    "det_time": 30.000743104461378,
+    "objective_scaled": 393784810,
+    "bound_scaled": 393769280.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 393784.81
+   },
+   "gap_pct": 2.7353310088453098,
+   "wiesner_ni": {
+    "carbon_g": 339417.93,
+    "capacity_violations": 14
+   },
+   "wiesner_int": {
+    "carbon_g": 337427.865,
+    "capacity_violations": 13,
+    "interruptions": 257
+   }
+  },
+  {
+   "key": "500|high|loose|27",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 27,
+   "jobs_seed": 5320703313144835450,
+   "offset_slot": 3473,
+   "start_utc": "2026-02-11T08:30Z",
+   "horizon": 156,
+   "capacity": 205,
+   "realised_contention": 1.2975609756097561,
+   "greedy": {
+    "wall_s": 0.014001000001371722,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 428989.61
+   },
+   "asap": {
+    "wall_s": 0.0038311000007524854,
+    "unscheduled": 0,
+    "late": 7,
+    "capacity_violations": 0,
+    "carbon_g": 435359.495
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 186.65386890000082,
+    "solve_wall_s": 185.36306850000003,
+    "det_time": 30.00052339051783,
+    "objective_scaled": 414929180,
+    "bound_scaled": 414926350.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 414929.18
+   },
+   "gap_pct": 3.2775688903048246,
+   "wiesner_ni": {
+    "carbon_g": 371378.795,
+    "capacity_violations": 15
+   },
+   "wiesner_int": {
+    "carbon_g": 368081.915,
+    "capacity_violations": 15,
+    "interruptions": 316
+   }
+  },
+  {
+   "key": "500|high|loose|28",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 28,
+   "jobs_seed": 2769885243781439709,
+   "offset_slot": 1076,
+   "start_utc": "2025-12-23T10:00Z",
+   "horizon": 159,
+   "capacity": 233,
+   "realised_contention": 1.296137339055794,
+   "greedy": {
+    "wall_s": 0.013514799999029492,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 213538.085
+   },
+   "asap": {
+    "wall_s": 0.0038724999994883547,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 287085.415
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 268.81957990000046,
+    "solve_wall_s": 267.4058059,
+    "det_time": 30.000734690893204,
+    "objective_scaled": 204712170,
+    "bound_scaled": 204619165.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 204712.17
+   },
+   "gap_pct": 4.133180739164153,
+   "wiesner_ni": {
+    "carbon_g": 180156.635,
+    "capacity_violations": 13
+   },
+   "wiesner_int": {
+    "carbon_g": 176019.975,
+    "capacity_violations": 15,
+    "interruptions": 402
+   }
+  },
+  {
+   "key": "500|high|loose|29",
+   "n_jobs": 500,
+   "contention": "high",
+   "slack": "loose",
+   "i": 29,
+   "jobs_seed": 2213339363236131873,
+   "offset_slot": 2333,
+   "start_utc": "2026-01-18T14:30Z",
+   "horizon": 159,
+   "capacity": 208,
+   "realised_contention": 1.2980769230769231,
+   "greedy": {
+    "wall_s": 0.021890500000154134,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 485267.58
+   },
+   "asap": {
+    "wall_s": 0.005019299998821225,
+    "unscheduled": 0,
+    "late": 15,
+    "capacity_violations": 0,
+    "carbon_g": 598215.09
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 244.62632750000193,
+    "solve_wall_s": 243.40146360000003,
+    "det_time": 30.000343355278964,
+    "objective_scaled": 462367290,
+    "bound_scaled": 462277800.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 462367.29
+   },
+   "gap_pct": 4.719105694223388,
+   "wiesner_ni": {
+    "carbon_g": 438739.3,
+    "capacity_violations": 27
+   },
+   "wiesner_int": {
+    "carbon_g": 429169.345,
+    "capacity_violations": 23,
+    "interruptions": 369
+   }
+  },
+  {
+   "key": "1000|high|loose|0",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 0,
+   "jobs_seed": 3877097313763820,
+   "offset_slot": 4140,
+   "start_utc": "2026-02-25T06:00Z",
+   "horizon": 159,
+   "capacity": 390,
+   "realised_contention": 1.3,
+   "greedy": {
+    "wall_s": 0.04503670000121929,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 382727.61
+   },
+   "asap": {
+    "wall_s": 0.009228500000972417,
+    "unscheduled": 0,
+    "late": 14,
+    "capacity_violations": 0,
+    "carbon_g": 529612.66
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 292.3173826000002,
+    "solve_wall_s": 290.0586879,
+    "det_time": 30.001971940374112,
+    "objective_scaled": 354250770,
+    "bound_scaled": 354150070.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 354250.77
+   },
+   "gap_pct": 7.4404979562357605,
+   "wiesner_ni": {
+    "carbon_g": 307560.595,
+    "capacity_violations": 15
+   },
+   "wiesner_int": {
+    "carbon_g": 301029.195,
+    "capacity_violations": 16,
+    "interruptions": 1110
+   }
+  },
+  {
+   "key": "1000|high|loose|1",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 1,
+   "jobs_seed": 2803536399086182027,
+   "offset_slot": 644,
+   "start_utc": "2025-12-14T10:00Z",
+   "horizon": 159,
+   "capacity": 397,
+   "realised_contention": 1.2997481108312343,
+   "greedy": {
+    "wall_s": 0.040849399998478475,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 619277.64
+   },
+   "asap": {
+    "wall_s": 0.011833999998998479,
+    "unscheduled": 0,
+    "late": 31,
+    "capacity_violations": 0,
+    "carbon_g": 542839.97
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 296.5860272000009,
+    "solve_wall_s": 294.1858398,
+    "det_time": 30.00144937145699,
+    "objective_scaled": 482938485,
+    "bound_scaled": 482851460.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 482938.485
+   },
+   "gap_pct": 22.015836870841973,
+   "wiesner_ni": {
+    "carbon_g": 410783.885,
+    "capacity_violations": 17
+   },
+   "wiesner_int": {
+    "carbon_g": 397665.405,
+    "capacity_violations": 20,
+    "interruptions": 476
+   }
+  },
+  {
+   "key": "1000|high|loose|2",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 2,
+   "jobs_seed": 4512847371469978377,
+   "offset_slot": 2141,
+   "start_utc": "2026-01-14T14:30Z",
+   "horizon": 159,
+   "capacity": 416,
+   "realised_contention": 1.2980769230769231,
+   "greedy": {
+    "wall_s": 0.03359199999977136,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 772634.61
+   },
+   "asap": {
+    "wall_s": 0.008378399999855901,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 813169.535
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 291.12355280000156,
+    "solve_wall_s": 288.8454757,
+    "det_time": 30.001700480222734,
+    "objective_scaled": 694225150,
+    "bound_scaled": 694084875.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 694225.15
+   },
+   "gap_pct": 10.14832353937652,
+   "wiesner_ni": {
+    "carbon_g": 587243.615,
+    "capacity_violations": 23
+   },
+   "wiesner_int": {
+    "carbon_g": 578045.31,
+    "capacity_violations": 23,
+    "interruptions": 539
+   }
+  },
+  {
+   "key": "1000|high|loose|3",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 3,
+   "jobs_seed": 6906402655185858192,
+   "offset_slot": 3642,
+   "start_utc": "2026-02-14T21:00Z",
+   "horizon": 159,
+   "capacity": 385,
+   "realised_contention": 1.2987012987012987,
+   "greedy": {
+    "wall_s": 0.023191899999801535,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 569721.63
+   },
+   "asap": {
+    "wall_s": 0.006274400000620517,
+    "unscheduled": 0,
+    "late": 34,
+    "capacity_violations": 0,
+    "carbon_g": 589668.595
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 323.57479179999973,
+    "solve_wall_s": 321.1369588,
+    "det_time": 30.001407585340303,
+    "objective_scaled": 513303145,
+    "bound_scaled": 513106920.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 513303.145
+   },
+   "gap_pct": 9.902816047198346,
+   "wiesner_ni": {
+    "carbon_g": 420680.775,
+    "capacity_violations": 24
+   },
+   "wiesner_int": {
+    "carbon_g": 410958.475,
+    "capacity_violations": 21,
+    "interruptions": 680
+   }
+  },
+  {
+   "key": "1000|high|loose|4",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 4,
+   "jobs_seed": 1198836492773569121,
+   "offset_slot": 3723,
+   "start_utc": "2026-02-16T13:30Z",
+   "horizon": 158,
+   "capacity": 449,
+   "realised_contention": 1.2984409799554566,
+   "greedy": {
+    "wall_s": 0.03629730000102427,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 697361.84
+   },
+   "asap": {
+    "wall_s": 0.009433000001081382,
+    "unscheduled": 0,
+    "late": 4,
+    "capacity_violations": 0,
+    "carbon_g": 835085.045
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 282.0238855000007,
+    "solve_wall_s": 279.18203500000004,
+    "det_time": 30.000270897172392,
+    "objective_scaled": 654747320,
+    "bound_scaled": 654746405.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 654747.32
+   },
+   "gap_pct": 6.11081902617442,
+   "wiesner_ni": {
+    "carbon_g": 603784.65,
+    "capacity_violations": 20
+   },
+   "wiesner_int": {
+    "carbon_g": 586182.32,
+    "capacity_violations": 21,
+    "interruptions": 796
+   }
+  },
+  {
+   "key": "1000|high|loose|5",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 5,
+   "jobs_seed": 8607852559310263007,
+   "offset_slot": 1671,
+   "start_utc": "2026-01-04T19:30Z",
+   "horizon": 159,
+   "capacity": 407,
+   "realised_contention": 1.2972972972972974,
+   "greedy": {
+    "wall_s": 0.03079299999990326,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 1101917.325
+   },
+   "asap": {
+    "wall_s": 0.010161199999856763,
+    "unscheduled": 0,
+    "late": 12,
+    "capacity_violations": 0,
+    "carbon_g": 1135539.285
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 271.7149118999987,
+    "solve_wall_s": 269.01419070000003,
+    "det_time": 30.059086462902037,
+    "objective_scaled": 1084974150,
+    "bound_scaled": 1084969700.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 1084974.15
+   },
+   "gap_pct": 1.5376085497158372,
+   "wiesner_ni": {
+    "carbon_g": 1071422.42,
+    "capacity_violations": 19
+   },
+   "wiesner_int": {
+    "carbon_g": 1059550.565,
+    "capacity_violations": 21,
+    "interruptions": 749
+   }
+  },
+  {
+   "key": "1000|high|loose|6",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 6,
+   "jobs_seed": 9141789420680549678,
+   "offset_slot": 133,
+   "start_utc": "2025-12-03T18:30Z",
+   "horizon": 157,
+   "capacity": 424,
+   "realised_contention": 1.2971698113207548,
+   "greedy": {
+    "wall_s": 0.029989900000146008,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 765874.495
+   },
+   "asap": {
+    "wall_s": 0.00560109999969427,
+    "unscheduled": 0,
+    "late": 10,
+    "capacity_violations": 0,
+    "carbon_g": 802069.085
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 376.80882849999944,
+    "solve_wall_s": 373.9753354,
+    "det_time": 30.002307728812646,
+    "objective_scaled": 710760970,
+    "bound_scaled": 710697500.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 710760.97
+   },
+   "gap_pct": 7.196156205724023,
+   "wiesner_ni": {
+    "carbon_g": 688639.685,
+    "capacity_violations": 16
+   },
+   "wiesner_int": {
+    "carbon_g": 678298.635,
+    "capacity_violations": 19,
+    "interruptions": 614
+   }
+  },
+  {
+   "key": "1000|high|loose|7",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 7,
+   "jobs_seed": 7310131068197490511,
+   "offset_slot": 2103,
+   "start_utc": "2026-01-13T19:30Z",
+   "horizon": 159,
+   "capacity": 388,
+   "realised_contention": 1.2989690721649485,
+   "greedy": {
+    "wall_s": 0.031107900000279187,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 808205.325
+   },
+   "asap": {
+    "wall_s": 0.010302699998646858,
+    "unscheduled": 0,
+    "late": 21,
+    "capacity_violations": 0,
+    "carbon_g": 914429.905
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 336.8039024999998,
+    "solve_wall_s": 334.1103557,
+    "det_time": 30.00058816059514,
+    "objective_scaled": 740192095,
+    "bound_scaled": 739955465.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 740192.095
+   },
+   "gap_pct": 8.415340495312869,
+   "wiesner_ni": {
+    "carbon_g": 553860.145,
+    "capacity_violations": 19
+   },
+   "wiesner_int": {
+    "carbon_g": 545997.44,
+    "capacity_violations": 21,
+    "interruptions": 413
+   }
+  },
+  {
+   "key": "1000|high|loose|8",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 8,
+   "jobs_seed": 3520034111655027602,
+   "offset_slot": 429,
+   "start_utc": "2025-12-09T22:30Z",
+   "horizon": 159,
+   "capacity": 413,
+   "realised_contention": 1.297820823244552,
+   "greedy": {
+    "wall_s": 0.020186800000374205,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 440923.045
+   },
+   "asap": {
+    "wall_s": 0.011455699999714852,
+    "unscheduled": 0,
+    "late": 11,
+    "capacity_violations": 0,
+    "carbon_g": 418111.12
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 348.8168409000009,
+    "solve_wall_s": 346.0310993,
+    "det_time": 30.000333826360063,
+    "objective_scaled": 404373825,
+    "bound_scaled": 404244390.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 404373.825
+   },
+   "gap_pct": 8.289251472442311,
+   "wiesner_ni": {
+    "carbon_g": 384274.925,
+    "capacity_violations": 21
+   },
+   "wiesner_int": {
+    "carbon_g": 374075.995,
+    "capacity_violations": 24,
+    "interruptions": 1416
+   }
+  },
+  {
+   "key": "1000|high|loose|9",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 9,
+   "jobs_seed": 1847562789686920970,
+   "offset_slot": 2703,
+   "start_utc": "2026-01-26T07:30Z",
+   "horizon": 159,
+   "capacity": 374,
+   "realised_contention": 1.2994652406417113,
+   "greedy": {
+    "wall_s": 0.05129789999955392,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 576049.41
+   },
+   "asap": {
+    "wall_s": 0.013654099999257596,
+    "unscheduled": 0,
+    "late": 45,
+    "capacity_violations": 0,
+    "carbon_g": 703266.49
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 321.20697929999915,
+    "solve_wall_s": 318.7278144,
+    "det_time": 30.000081155023786,
+    "objective_scaled": 539787230,
+    "bound_scaled": 539605035.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 539787.23
+   },
+   "gap_pct": 6.294977370083592,
+   "wiesner_ni": {
+    "carbon_g": 377579.345,
+    "capacity_violations": 17
+   },
+   "wiesner_int": {
+    "carbon_g": 373323.93,
+    "capacity_violations": 17,
+    "interruptions": 304
+   }
+  },
+  {
+   "key": "1000|high|loose|10",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 10,
+   "jobs_seed": 576562113889198957,
+   "offset_slot": 535,
+   "start_utc": "2025-12-12T03:30Z",
+   "horizon": 157,
+   "capacity": 415,
+   "realised_contention": 1.2987951807228915,
+   "greedy": {
+    "wall_s": 0.04715570000007574,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 641314.595
+   },
+   "asap": {
+    "wall_s": 0.013364000000365195,
+    "unscheduled": 0,
+    "late": 27,
+    "capacity_violations": 0,
+    "carbon_g": 893469.66
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 363.7587411000004,
+    "solve_wall_s": 360.8281059,
+    "det_time": 30.001051498924234,
+    "objective_scaled": 616362200,
+    "bound_scaled": 616349250.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 616362.2
+   },
+   "gap_pct": 3.890819762179281,
+   "wiesner_ni": {
+    "carbon_g": 603945.95,
+    "capacity_violations": 20
+   },
+   "wiesner_int": {
+    "carbon_g": 586874.895,
+    "capacity_violations": 14,
+    "interruptions": 872
+   }
+  },
+  {
+   "key": "1000|high|loose|11",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 11,
+   "jobs_seed": 5011625567952257297,
+   "offset_slot": 3880,
+   "start_utc": "2026-02-19T20:00Z",
+   "horizon": 159,
+   "capacity": 377,
+   "realised_contention": 1.297082228116711,
+   "greedy": {
+    "wall_s": 0.0566354999991745,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 467972.785
+   },
+   "asap": {
+    "wall_s": 0.01403050000044459,
+    "unscheduled": 0,
+    "late": 48,
+    "capacity_violations": 0,
+    "carbon_g": 658270.34
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 338.83187089999956,
+    "solve_wall_s": 336.26044360000003,
+    "det_time": 30.0009073850318,
+    "objective_scaled": 451293970,
+    "bound_scaled": 451203870.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 451293.97000000003
+   },
+   "gap_pct": 3.5640566149589117,
+   "wiesner_ni": {
+    "carbon_g": 385095.95,
+    "capacity_violations": 15
+   },
+   "wiesner_int": {
+    "carbon_g": 381656.575,
+    "capacity_violations": 17,
+    "interruptions": 683
+   }
+  },
+  {
+   "key": "1000|high|loose|12",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 12,
+   "jobs_seed": 8150585190736963274,
+   "offset_slot": 572,
+   "start_utc": "2025-12-12T22:00Z",
+   "horizon": 159,
+   "capacity": 441,
+   "realised_contention": 1.2993197278911566,
+   "greedy": {
+    "wall_s": 0.03981440000097791,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 405992.585
+   },
+   "asap": {
+    "wall_s": 0.010352600000260281,
+    "unscheduled": 0,
+    "late": 6,
+    "capacity_violations": 0,
+    "carbon_g": 555156.16
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 280.52316099999916,
+    "solve_wall_s": 277.49410190000003,
+    "det_time": 30.001199257610928,
+    "objective_scaled": 395933320,
+    "bound_scaled": 395931330.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 395933.32
+   },
+   "gap_pct": 2.4776967293626835,
+   "wiesner_ni": {
+    "carbon_g": 389902.01,
+    "capacity_violations": 22
+   },
+   "wiesner_int": {
+    "carbon_g": 377489.8,
+    "capacity_violations": 23,
+    "interruptions": 1115
+   }
+  },
+  {
+   "key": "1000|high|loose|13",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 13,
+   "jobs_seed": 7919341250347371617,
+   "offset_slot": 1244,
+   "start_utc": "2025-12-26T22:00Z",
+   "horizon": 159,
+   "capacity": 429,
+   "realised_contention": 1.2983682983682985,
+   "greedy": {
+    "wall_s": 0.027597000000241678,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 666083.2
+   },
+   "asap": {
+    "wall_s": 0.007491399999707937,
+    "unscheduled": 0,
+    "late": 32,
+    "capacity_violations": 0,
+    "carbon_g": 601239.28
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 309.5010218000007,
+    "solve_wall_s": 306.6803009,
+    "det_time": 30.00202965339506,
+    "objective_scaled": 592073850,
+    "bound_scaled": 592025825.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 592073.85
+   },
+   "gap_pct": 11.111126958313914,
+   "wiesner_ni": {
+    "carbon_g": 567594.19,
+    "capacity_violations": 26
+   },
+   "wiesner_int": {
+    "carbon_g": 560593.83,
+    "capacity_violations": 25,
+    "interruptions": 929
+   }
+  },
+  {
+   "key": "1000|high|loose|14",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 14,
+   "jobs_seed": 8576046911266994919,
+   "offset_slot": 3796,
+   "start_utc": "2026-02-18T02:00Z",
+   "horizon": 159,
+   "capacity": 420,
+   "realised_contention": 1.3,
+   "greedy": {
+    "wall_s": 0.03673329999946873,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 689078.84
+   },
+   "asap": {
+    "wall_s": 0.012367999999696622,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 611532.035
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 297.3162229999998,
+    "solve_wall_s": 294.4078675,
+    "det_time": 30.000707995361577,
+    "objective_scaled": 592066825,
+    "bound_scaled": 591811255.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 592066.825
+   },
+   "gap_pct": 14.078507330162687,
+   "wiesner_ni": {
+    "carbon_g": 480072.39,
+    "capacity_violations": 14
+   },
+   "wiesner_int": {
+    "carbon_g": 473975.405,
+    "capacity_violations": 15,
+    "interruptions": 612
+   }
+  },
+  {
+   "key": "1000|high|loose|15",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 15,
+   "jobs_seed": 3249102351302163575,
+   "offset_slot": 260,
+   "start_utc": "2025-12-06T10:00Z",
+   "horizon": 159,
+   "capacity": 387,
+   "realised_contention": 1.2997416020671835,
+   "greedy": {
+    "wall_s": 0.045047199999316945,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 430978.795
+   },
+   "asap": {
+    "wall_s": 0.011626600000454346,
+    "unscheduled": 0,
+    "late": 28,
+    "capacity_violations": 0,
+    "carbon_g": 585555.43
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 306.9187350000011,
+    "solve_wall_s": 303.93383800000004,
+    "det_time": 30.000783841753226,
+    "objective_scaled": 400400005,
+    "bound_scaled": 400396045.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 400400.005
+   },
+   "gap_pct": 7.0951959480976265,
+   "wiesner_ni": {
+    "carbon_g": 374210.445,
+    "capacity_violations": 26
+   },
+   "wiesner_int": {
+    "carbon_g": 363325.865,
+    "capacity_violations": 22,
+    "interruptions": 631
+   }
+  },
+  {
+   "key": "1000|high|loose|16",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 16,
+   "jobs_seed": 8556447965799849221,
+   "offset_slot": 1976,
+   "start_utc": "2026-01-11T04:00Z",
+   "horizon": 158,
+   "capacity": 417,
+   "realised_contention": 1.2973621103117505,
+   "greedy": {
+    "wall_s": 0.04307370000060473,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 633682.275
+   },
+   "asap": {
+    "wall_s": 0.008936399999583955,
+    "unscheduled": 0,
+    "late": 28,
+    "capacity_violations": 0,
+    "carbon_g": 653973.495
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 319.0561184999988,
+    "solve_wall_s": 316.06903850000003,
+    "det_time": 30.000831501896048,
+    "objective_scaled": 601096760,
+    "bound_scaled": 601068620.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 601096.76
+   },
+   "gap_pct": 5.142248140047789,
+   "wiesner_ni": {
+    "carbon_g": 527117.615,
+    "capacity_violations": 15
+   },
+   "wiesner_int": {
+    "carbon_g": 516490.47000000003,
+    "capacity_violations": 13,
+    "interruptions": 898
+   }
+  },
+  {
+   "key": "1000|high|loose|17",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 17,
+   "jobs_seed": 389336369545405510,
+   "offset_slot": 2407,
+   "start_utc": "2026-01-20T03:30Z",
+   "horizon": 158,
+   "capacity": 400,
+   "realised_contention": 1.2975,
+   "greedy": {
+    "wall_s": 0.04524640000090585,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 455426.975
+   },
+   "asap": {
+    "wall_s": 0.01082490000044345,
+    "unscheduled": 0,
+    "late": 5,
+    "capacity_violations": 0,
+    "carbon_g": 605181.32
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 368.5314663999998,
+    "solve_wall_s": 365.6241919,
+    "det_time": 30.000593470661922,
+    "objective_scaled": 441191345,
+    "bound_scaled": 441186935.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 441191.34500000003
+   },
+   "gap_pct": 3.125776640700729,
+   "wiesner_ni": {
+    "carbon_g": 377385.775,
+    "capacity_violations": 14
+   },
+   "wiesner_int": {
+    "carbon_g": 370680.32,
+    "capacity_violations": 14,
+    "interruptions": 567
+   }
+  },
+  {
+   "key": "1000|high|loose|18",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 18,
+   "jobs_seed": 7874566794857813775,
+   "offset_slot": 3640,
+   "start_utc": "2026-02-14T20:00Z",
+   "horizon": 159,
+   "capacity": 417,
+   "realised_contention": 1.2997601918465227,
+   "greedy": {
+    "wall_s": 0.039286200000788085,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 549103.175
+   },
+   "asap": {
+    "wall_s": 0.009778499999811174,
+    "unscheduled": 0,
+    "late": 3,
+    "capacity_violations": 0,
+    "carbon_g": 611198.28
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 366.4447471000003,
+    "solve_wall_s": 363.2802823,
+    "det_time": 30.002127034840814,
+    "objective_scaled": 497207250,
+    "bound_scaled": 497023415.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 497207.25
+   },
+   "gap_pct": 9.451033496573762,
+   "wiesner_ni": {
+    "carbon_g": 416662.8,
+    "capacity_violations": 21
+   },
+   "wiesner_int": {
+    "carbon_g": 407760.34,
+    "capacity_violations": 21,
+    "interruptions": 665
+   }
+  },
+  {
+   "key": "1000|high|loose|19",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 19,
+   "jobs_seed": 4911566628059194415,
+   "offset_slot": 424,
+   "start_utc": "2025-12-09T20:00Z",
+   "horizon": 159,
+   "capacity": 396,
+   "realised_contention": 1.297979797979798,
+   "greedy": {
+    "wall_s": 0.03780150000056892,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 421553.575
+   },
+   "asap": {
+    "wall_s": 0.014155499999105814,
+    "unscheduled": 0,
+    "late": 27,
+    "capacity_violations": 0,
+    "carbon_g": 394556.115
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 318.18875769999977,
+    "solve_wall_s": 314.97725810000003,
+    "det_time": 30.001661151184848,
+    "objective_scaled": 373011340,
+    "bound_scaled": 372919880.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 373011.34
+   },
+   "gap_pct": 11.515080853009012,
+   "wiesner_ni": {
+    "carbon_g": 358856.98,
+    "capacity_violations": 26
+   },
+   "wiesner_int": {
+    "carbon_g": 348906.285,
+    "capacity_violations": 25,
+    "interruptions": 1333
+   }
+  },
+  {
+   "key": "1000|high|loose|20",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 20,
+   "jobs_seed": 8866715627940887108,
+   "offset_slot": 2098,
+   "start_utc": "2026-01-13T17:00Z",
+   "horizon": 159,
+   "capacity": 414,
+   "realised_contention": 1.2971014492753623,
+   "greedy": {
+    "wall_s": 0.03840390000004845,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 769907.175
+   },
+   "asap": {
+    "wall_s": 0.010318000000552274,
+    "unscheduled": 0,
+    "late": 25,
+    "capacity_violations": 0,
+    "carbon_g": 954060.895
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 381.6159931000002,
+    "solve_wall_s": 377.4705859,
+    "det_time": 30.000606048293033,
+    "objective_scaled": 706739545,
+    "bound_scaled": 706621160.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 706739.545
+   },
+   "gap_pct": 8.204577389475556,
+   "wiesner_ni": {
+    "carbon_g": 582907.265,
+    "capacity_violations": 25
+   },
+   "wiesner_int": {
+    "carbon_g": 572260.865,
+    "capacity_violations": 24,
+    "interruptions": 456
+   }
+  },
+  {
+   "key": "1000|high|loose|21",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 21,
+   "jobs_seed": 3807074167530841038,
+   "offset_slot": 564,
+   "start_utc": "2025-12-12T18:00Z",
+   "horizon": 158,
+   "capacity": 393,
+   "realised_contention": 1.297709923664122,
+   "greedy": {
+    "wall_s": 0.045983199999682256,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 427471.325
+   },
+   "asap": {
+    "wall_s": 0.016649200000756537,
+    "unscheduled": 0,
+    "late": 45,
+    "capacity_violations": 0,
+    "carbon_g": 592164.005
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 333.7973156999997,
+    "solve_wall_s": 329.5715357,
+    "det_time": 30.001243280991872,
+    "objective_scaled": 415938425,
+    "bound_scaled": 415894200.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 415938.425
+   },
+   "gap_pct": 2.697935352739748,
+   "wiesner_ni": {
+    "carbon_g": 411382.605,
+    "capacity_violations": 26
+   },
+   "wiesner_int": {
+    "carbon_g": 398988.06,
+    "capacity_violations": 29,
+    "interruptions": 988
+   }
+  },
+  {
+   "key": "1000|high|loose|22",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 22,
+   "jobs_seed": 2222619901391207653,
+   "offset_slot": 1012,
+   "start_utc": "2025-12-22T02:00Z",
+   "horizon": 158,
+   "capacity": 420,
+   "realised_contention": 1.3,
+   "greedy": {
+    "wall_s": 0.038325999999869964,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 644923.145
+   },
+   "asap": {
+    "wall_s": 0.013641400000778958,
+    "unscheduled": 0,
+    "late": 33,
+    "capacity_violations": 0,
+    "carbon_g": 758666.65
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 270.7359591000004,
+    "solve_wall_s": 267.1938667,
+    "det_time": 30.000158591005437,
+    "objective_scaled": 619903250,
+    "bound_scaled": 619901340.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 619903.25
+   },
+   "gap_pct": 3.879515752221921,
+   "wiesner_ni": {
+    "carbon_g": 546611.465,
+    "capacity_violations": 15
+   },
+   "wiesner_int": {
+    "carbon_g": 528682.785,
+    "capacity_violations": 14,
+    "interruptions": 672
+   }
+  },
+  {
+   "key": "1000|high|loose|23",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 23,
+   "jobs_seed": 7815602163941033076,
+   "offset_slot": 930,
+   "start_utc": "2025-12-20T09:00Z",
+   "horizon": 159,
+   "capacity": 411,
+   "realised_contention": 1.2992700729927007,
+   "greedy": {
+    "wall_s": 0.04276480000044103,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 571959.115
+   },
+   "asap": {
+    "wall_s": 0.013564400000177557,
+    "unscheduled": 0,
+    "late": 18,
+    "capacity_violations": 0,
+    "carbon_g": 722699.685
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 270.8145196000005,
+    "solve_wall_s": 267.2602705,
+    "det_time": 30.000703949279185,
+    "objective_scaled": 544559055,
+    "bound_scaled": 544550175.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 544559.055
+   },
+   "gap_pct": 4.790562696076614,
+   "wiesner_ni": {
+    "carbon_g": 488068.51,
+    "capacity_violations": 22
+   },
+   "wiesner_int": {
+    "carbon_g": 481036.025,
+    "capacity_violations": 21,
+    "interruptions": 307
+   }
+  },
+  {
+   "key": "1000|high|loose|24",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 24,
+   "jobs_seed": 7168784244479067006,
+   "offset_slot": 2764,
+   "start_utc": "2026-01-27T14:00Z",
+   "horizon": 159,
+   "capacity": 407,
+   "realised_contention": 1.2972972972972974,
+   "greedy": {
+    "wall_s": 0.0351503000001685,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 958531.12
+   },
+   "asap": {
+    "wall_s": 0.01263709999875573,
+    "unscheduled": 0,
+    "late": 35,
+    "capacity_violations": 0,
+    "carbon_g": 1016164.87
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 367.11873410000044,
+    "solve_wall_s": 364.3116062,
+    "det_time": 30.00106864820173,
+    "objective_scaled": 874988145,
+    "bound_scaled": 874932290.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 874988.145
+   },
+   "gap_pct": 8.715729020879362,
+   "wiesner_ni": {
+    "carbon_g": 822611.475,
+    "capacity_violations": 26
+   },
+   "wiesner_int": {
+    "carbon_g": 805593.95,
+    "capacity_violations": 27,
+    "interruptions": 428
+   }
+  },
+  {
+   "key": "1000|high|loose|25",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 25,
+   "jobs_seed": 5352953760911095373,
+   "offset_slot": 556,
+   "start_utc": "2025-12-12T14:00Z",
+   "horizon": 159,
+   "capacity": 430,
+   "realised_contention": 1.2976744186046512,
+   "greedy": {
+    "wall_s": 0.03880400000161899,
+    "unscheduled": 8,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 476019.59500000003
+   },
+   "asap": {
+    "wall_s": 0.012214100001074257,
+    "unscheduled": 0,
+    "late": 21,
+    "capacity_violations": 0,
+    "carbon_g": 703358.69
+   },
+   "cpsat": {
+    "status": "OPTIMAL",
+    "wall_s": 258.3231233000006,
+    "solve_wall_s": 255.76064100000002,
+    "det_time": 22.20915579501834,
+    "objective_scaled": 472284530,
+    "bound_scaled": 472284530.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 472284.53
+   },
+   "gap_pct": null,
+   "wiesner_ni": {
+    "carbon_g": 470206.84,
+    "capacity_violations": 21
+   },
+   "wiesner_int": {
+    "carbon_g": 455057.02,
+    "capacity_violations": 27,
+    "interruptions": 903
+   }
+  },
+  {
+   "key": "1000|high|loose|26",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 26,
+   "jobs_seed": 2868516260000752645,
+   "offset_slot": 33,
+   "start_utc": "2025-12-01T16:30Z",
+   "horizon": 159,
+   "capacity": 377,
+   "realised_contention": 1.29973474801061,
+   "greedy": {
+    "wall_s": 0.02347139999983483,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 718298.72
+   },
+   "asap": {
+    "wall_s": 0.01061900000058813,
+    "unscheduled": 0,
+    "late": 38,
+    "capacity_violations": 0,
+    "carbon_g": 659851.145
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 333.10513960000026,
+    "solve_wall_s": 330.44405220000004,
+    "det_time": 30.000075259152236,
+    "objective_scaled": 609795760,
+    "bound_scaled": 609509250.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 609795.76
+   },
+   "gap_pct": 15.105548287765286,
+   "wiesner_ni": {
+    "carbon_g": 555099.2,
+    "capacity_violations": 31
+   },
+   "wiesner_int": {
+    "carbon_g": 544027.16,
+    "capacity_violations": 29,
+    "interruptions": 755
+   }
+  },
+  {
+   "key": "1000|high|loose|27",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 27,
+   "jobs_seed": 2669758646862171082,
+   "offset_slot": 589,
+   "start_utc": "2025-12-13T06:30Z",
+   "horizon": 159,
+   "capacity": 382,
+   "realised_contention": 1.2984293193717278,
+   "greedy": {
+    "wall_s": 0.05011720000038622,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 344377.955
+   },
+   "asap": {
+    "wall_s": 0.013537599999835948,
+    "unscheduled": 0,
+    "late": 35,
+    "capacity_violations": 0,
+    "carbon_g": 449551.655
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 334.93357090000063,
+    "solve_wall_s": 332.012764,
+    "det_time": 30.00132404815973,
+    "objective_scaled": 331998890,
+    "bound_scaled": 331976655.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 331998.89
+   },
+   "gap_pct": 3.594615979411343,
+   "wiesner_ni": {
+    "carbon_g": 320769.35,
+    "capacity_violations": 23
+   },
+   "wiesner_int": {
+    "carbon_g": 309885.02,
+    "capacity_violations": 21,
+    "interruptions": 1258
+   }
+  },
+  {
+   "key": "1000|high|loose|28",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 28,
+   "jobs_seed": 2625482612966283227,
+   "offset_slot": 2645,
+   "start_utc": "2026-01-25T02:30Z",
+   "horizon": 159,
+   "capacity": 410,
+   "realised_contention": 1.2975609756097561,
+   "greedy": {
+    "wall_s": 0.031650500000978354,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 693745.365
+   },
+   "asap": {
+    "wall_s": 0.012650599999687984,
+    "unscheduled": 0,
+    "late": 21,
+    "capacity_violations": 0,
+    "carbon_g": 790644.215
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 310.59723159999885,
+    "solve_wall_s": 307.58767700000004,
+    "det_time": 30.000645557869056,
+    "objective_scaled": 665223335,
+    "bound_scaled": 665183520.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 665223.335
+   },
+   "gap_pct": 4.111311071606226,
+   "wiesner_ni": {
+    "carbon_g": 644853.38,
+    "capacity_violations": 26
+   },
+   "wiesner_int": {
+    "carbon_g": 630568.115,
+    "capacity_violations": 25,
+    "interruptions": 531
+   }
+  },
+  {
+   "key": "1000|high|loose|29",
+   "n_jobs": 1000,
+   "contention": "high",
+   "slack": "loose",
+   "i": 29,
+   "jobs_seed": 7246595508965615560,
+   "offset_slot": 3636,
+   "start_utc": "2026-02-14T18:00Z",
+   "horizon": 157,
+   "capacity": 414,
+   "realised_contention": 1.2971014492753623,
+   "greedy": {
+    "wall_s": 0.040515000000596046,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 518629.76
+   },
+   "asap": {
+    "wall_s": 0.012226099999679718,
+    "unscheduled": 0,
+    "late": 14,
+    "capacity_violations": 0,
+    "carbon_g": 637889.595
+   },
+   "cpsat": {
+    "status": "FEASIBLE",
+    "wall_s": 308.31649560000005,
+    "solve_wall_s": 305.5950859,
+    "det_time": 30.000229993495182,
+    "objective_scaled": 479083725,
+    "bound_scaled": 478845640.0,
+    "unscheduled": 0,
+    "late": 0,
+    "capacity_violations": 0,
+    "carbon_g": 479083.725
+   },
+   "gap_pct": 7.625099454377633,
+   "wiesner_ni": {
+    "carbon_g": 401241.03,
+    "capacity_violations": 25
+   },
+   "wiesner_int": {
+    "carbon_g": 391784.95,
+    "capacity_violations": 22,
+    "interruptions": 577
+   }
+  }
+ ]
+}

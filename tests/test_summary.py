@@ -328,10 +328,18 @@ def test_heuristics_wording_matches_the_committed_results():
             assert v["best"]["gap_pct"]["mean"] < v["greedy"]["gap_pct"]["mean"] / 2  # "by much less"
 
 
-def test_best_heuristic_is_never_above_another_one():
+def test_best_heuristic_is_the_lowest_complete_schedule():
     for n in ("exp_b_crossover", "exp_b_crossover_summer", "exp_b_trace", "exp_b_trace_summer"):
-        for c in S.load(f"heuristics_{n}.json")["cells"]:
-            assert sum(c["best_is"].values()) <= c["n_instances"]
+        for x in S.load(f"heuristics_{n}.json")["instances"]:
+            names = ("greedy", "best_of_k", "local_search")  # carbon is recorded for incomplete ones too
+            done = {h: x[h]["carbon_g"] for h in names if x[h]["unscheduled"] == 0}
+            assert (x["best"] is None) == (not done)
+            if done:
+                assert done[x["best"]] == min(done.values())
+                cp = x["cpsat"]["carbon_g"]
+                if x["cpsat"]["unscheduled"] == 0:
+                    gap = (done[x["best"]] - cp) / done[x["best"]] * 100
+                    assert x["gap_pct"]["best"] == pytest.approx(gap, abs=1e-9)
 
 
 def test_committed_online_cells_follow_from_the_instances():
@@ -358,3 +366,16 @@ def test_committed_online_cells_follow_from_the_instances():
                         assert x[p]["carbon_g"] >= x["oracle"]["carbon_g"] * (1 - 1e-6)
     f = S.online_facts(runs)
     assert (f["word"], f["h1"], f["h2"], f["h3"]) == ("does not pay off", (24, 24), (0, 4), (0, True))
+
+
+def test_committed_scaling_results_and_verdicts():
+    runs = [S.load("exp_scaling.json"), S.load("exp_scaling_trace.json")]
+    for r in runs:
+        assert [c["n_jobs"] for c in r["cells"]] == [50, 100, 250, 500, 1000]
+        assert len(r["instances"]) == 150 and r["run"]["workers"] <= 4
+        for c in r["cells"]:
+            g = [x["gap_pct"] for x in r["instances"] if x["n_jobs"] == c["n_jobs"]]
+            g = [v for v in g if v is not None]
+            assert c["gap_pct"]["mean"] == pytest.approx(sum(g) / len(g), abs=1e-9)
+    text = "\n".join(S.scaling_section(runs))
+    assert text.count(": met") == 3 and "not met" not in text

@@ -328,6 +328,21 @@ Crossover cells of 45 with at least 10 paired instances (after Holm's correction
 
 N = 30 per cell. The oracle knows all jobs and the actual intensity in advance. Late jobs can occur although every job could have been on time: a policy that waits for a cleaner hour can lose the capacity to a later arrival. All cells, regret and re-plan times: `results/SUMMARY.md`.
 
+**Experiment G: scaling** (contention 1.3, slack 3, winter; 4 single-thread solves at a time, times depend on the machine; figure: `results/fig_scaling.pdf`).
+
+| jobs from | jobs | CP-SAT median s | p95 s | greedy median s | proven optimal | gap to greedy, % [95% CI] |
+|---|---|---|---|---|---|---|
+| synthetic | 50 | 13.77 | 77.67 | 0.0017 | 26 of 30 | 6.27 [4.81, 8.12] |
+| synthetic | 100 | 70.01 | 123.98 | 0.0036 | 16 of 30 | 5.72 [4.77, 6.73] |
+| synthetic | 250 | 173.84 | 237.58 | 0.0093 | 8 of 30 | 6.23 [4.66, 8.04] |
+| synthetic | 500 | 233.10 | 288.85 | 0.0199 | 3 of 30 | 6.28 [4.80, 8.00] |
+| synthetic | 1000 | 318.62 | 373.08 | 0.0386 | 1 of 30 | 7.50 [6.02, 9.14] |
+| trace | 50 | 1.98 | 48.39 | 0.0016 | 29 of 30 | 5.57 [3.00, 8.72] |
+| trace | 100 | 7.29 | 95.38 | 0.0031 | 27 of 30 | 2.74 [1.78, 3.76] |
+| trace | 250 | 166.42 | 298.10 | 0.0091 | 13 of 30 | 2.05 [1.18, 2.99] |
+| trace | 500 | 197.54 | 419.90 | 0.0178 | 6 of 30 | 3.23 [1.75, 4.91] |
+| trace | 1000 | 252.75 | 374.82 | 0.0380 | 8 of 30 | 3.51 [1.69, 5.76] |
+
 <!-- RESULTS:END -->
 
 ## 5. Reproduce
@@ -338,7 +353,7 @@ experiments then take most of the run time, almost all of it Experiment B
 (per-solve wall times and the worker count are recorded in
 `results/exp_b_crossover.json`).
 
-Test suite: <!-- TESTS:BEGIN (generated from results/test_counts.json) -->152 test functions, 1211 parametrized cases<!-- TESTS:END -->.
+Test suite: <!-- TESTS:BEGIN (generated from results/test_counts.json) -->153 test functions, 1212 parametrized cases<!-- TESTS:END -->.
 
 bash:
 

@@ -1958,9 +1958,28 @@ Hypothesis 1 (CP-SAT saves against run-immediately): met in 24 of 24 cells.
 Hypothesis 2 (ahead of the best heuristic, high contention, loose slack, at least 100 jobs): met in 0 of 4 cells. By the pre-registered rule exact re-planning **does not pay off** online.
 Hypothesis 3 (ahead in fewer than half of all cells): met, 0 of 24.
 
-## Experiment G, scaling
+## Experiment G: scaling
 
-PENDING (results file not found)
+Pre-registered in `docs/preregistration.md`, section 6. Contention 1.3, slack 3, winter, CP-SAT without a warm start. Wall times are machine-dependent (4 solves at a time).
+exp_scaling: code `f7a75e28bb6e6bb65abdc1e58044c9eff1d0d402744dcd0a8a3db323364940e8`, commit 492da0a1e0e43a31e60dae0db8c284f8ce13fdc5.
+exp_scaling_trace: code `f7a75e28bb6e6bb65abdc1e58044c9eff1d0d402744dcd0a8a3db323364940e8`, commit 492da0a1e0e43a31e60dae0db8c284f8ce13fdc5.
+
+| type | jobs | CP-SAT median s | p95 s | greedy median s | p95 s | optimal | stopped at limit | other | gap to bound, median % | max % | mean gap to greedy, % (n) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| synthetic | 50 | 13.77 | 77.67 | 0.0017 | 0.0024 | 26 | 4 | 0 | 0.00 | 0.12 | 6.27 [4.81, 8.12] (30) |
+| synthetic | 100 | 70.01 | 123.98 | 0.0036 | 0.0054 | 16 | 14 | 0 | 0.00 | 0.17 | 5.72 [4.77, 6.73] (30) |
+| synthetic | 250 | 173.84 | 237.58 | 0.0093 | 0.0142 | 8 | 22 | 0 | 0.01 | 0.19 | 6.23 [4.66, 8.04] (30) |
+| synthetic | 500 | 233.10 | 288.85 | 0.0199 | 0.0257 | 3 | 27 | 0 | 0.01 | 0.14 | 6.28 [4.80, 8.00] (30) |
+| synthetic | 1000 | 318.62 | 373.08 | 0.0386 | 0.0508 | 1 | 29 | 0 | 0.01 | 0.05 | 7.50 [6.02, 9.14] (29) |
+| trace | 50 | 1.98 | 48.39 | 0.0016 | 0.0023 | 29 | 1 | 0 | 0.00 | 0.06 | 5.57 [3.00, 8.72] (30) |
+| trace | 100 | 7.29 | 95.38 | 0.0031 | 0.0054 | 27 | 3 | 0 | 0.00 | 1.82 | 2.74 [1.78, 3.76] (30) |
+| trace | 250 | 166.42 | 298.10 | 0.0091 | 0.0164 | 13 | 17 | 0 | 0.05 | 6.80 | 2.05 [1.18, 2.99] (30) |
+| trace | 500 | 197.54 | 419.90 | 0.0178 | 0.0245 | 6 | 24 | 0 | 0.06 | 4.12 | 3.23 [1.75, 4.91] (30) |
+| trace | 1000 | 252.75 | 374.82 | 0.0380 | 0.0578 | 8 | 22 | 0 | 0.02 | 2.74 | 3.51 [1.69, 5.76] (30) |
+
+Hypothesis (i), synthetic jobs: met.
+Hypothesis (ii): met, 29 of 30 solves with 1000 jobs stopped at the limit without a proof.
+Hypothesis (i), trace jobs: met.
 
 ## Data check: the stored forecast against forecasts by issue time
 
@@ -1995,4 +2014,4 @@ So the stored value is the last version, published too late for scheduling. Savi
 
 ## Test suite
 
-152 test functions, 1211 parametrized cases (results/test_counts.json).
+153 test functions, 1212 parametrized cases (results/test_counts.json).
