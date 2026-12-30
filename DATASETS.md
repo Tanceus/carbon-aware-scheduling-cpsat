@@ -11,7 +11,8 @@ No other data is used.
 | Name | GB Carbon Intensity API, national half-hourly intensity |
 | Publisher | National Energy System Operator (NESO) |
 | URL | https://api.carbonintensity.org.uk/ (endpoint `/intensity/{from}/{to}`) |
-| Licence | CC BY 4.0 |
+| Licence | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ |
+| Modified | Yes: values are kept as returned, but days with a missing or zero actual intensity are left out, and a copy shifted by 24 hours serves as the persistence forecast. |
 | Attribution line | Contains carbon intensity data from the National Energy System Operator (NESO), Carbon Intensity API (carbonintensity.org.uk), licensed under CC BY 4.0. |
 | Licence confirmed by human | YES |
 
@@ -134,9 +135,10 @@ The NESO API overwrites its forecasts and keeps no history. This archive stored 
 | | |
 |---|---|
 | Name | carbon-intensity-forecast-tracking, national 48 hour forecast snapshots |
-| Publisher | N. Powell, https://github.com/nmpowell/carbon-intensity-forecast-tracking |
+| Creator | Nick Powell, https://github.com/nmpowell/carbon-intensity-forecast-tracking |
 | Version | commit `577c6c54a0c1ab8f35ad34d256b8d1ae34b52315` |
-| Licence | MIT for the repository; the values come from the NESO API (CC BY 4.0) [VERIFY] |
+| Licence | MIT for the repository (https://opensource.org/license/mit); the values come from the NESO API (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/) [VERIFY] |
+| Modified | Yes: for each planning moment only values captured before it are used: the newest forecast (`issued`) or the last measured day (`last_day`). Where they end, the last known day is repeated (`src/issued.py`). |
 | Licence confirmed by human | YES |
 
 Nine monthly SQLite files, 26,738,688 bytes; names, sizes and SHA-256 are pinned in
