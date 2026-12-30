@@ -483,7 +483,7 @@ Results of a DOI and publisher check: `docs/citations.md`.
 7. Google OR-Tools, Google LLC, v9.15. Software; CP-SAT solver, https://developers.google.com/optimization/cp/cp_solver.
 8. A. Bruce, L. Ruff, J. Kelloway, F. MacMillan, A. Rogers. "Carbon Intensity Forecast Methodology." National Grid ESO (now NESO), January 2021. Source of the forecast and actual series used here.
 
-Source of the cluster trace: Q. Weng et al. "MLaaS in the Wild: Workload Analysis and Scheduling in Large-Scale Heterogeneous GPU Clusters." USENIX NSDI 2022. The paper that describes the trace. [VERIFY]
+Source of the cluster trace: Q. Weng et al. "MLaaS in the Wild: Workload Analysis and Scheduling in Large-Scale Heterogeneous GPU Clusters." USENIX NSDI 2022. The paper that describes the trace.
 
 ## 8. Citation
 

@@ -106,10 +106,10 @@ Used by Experiments A and B on trace jobs (`exp_b_trace`, `exp_b_trace_summer`, 
 |---|---|
 | Name | Alibaba GPU cluster trace 2020 (`cluster-trace-gpu-v2020`) |
 | Publisher | Alibaba Group, https://github.com/alibaba/clusterdata |
-| Licence | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ (LICENSE file in the dataset's folder) [VERIFY] |
+| Licence | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ (LICENSE file in the dataset's folder) |
 | Attribution line | Contains data derived from the Alibaba GPU cluster trace 2020 (cluster-trace-gpu-v2020) by Alibaba Group, https://github.com/alibaba/clusterdata, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). |
 | Modified | Yes: filtered, aggregated from tasks and instances, rounded to 30-minute slots and sampled (docs/workloads.md). |
-| Citation asked for by the publisher | Weng et al., "MLaaS in the Wild: Workload Analysis and Scheduling in Large-Scale Heterogeneous GPU Clusters", NSDI 2022 [VERIFY] |
+| Citation asked for by the publisher | Weng et al., "MLaaS in the Wild: Workload Analysis and Scheduling in Large-Scale Heterogeneous GPU Clusters", NSDI 2022 |
 | Licence confirmed by human | YES |
 
 | File (gitignored, `data/raw/alibaba_gpu_2020/`) | Bytes | SHA-256 published by the maintainers |
@@ -137,7 +137,7 @@ The NESO API overwrites its forecasts and keeps no history. This archive stored 
 | Name | carbon-intensity-forecast-tracking, national 48 hour forecast snapshots |
 | Creator | Nick Powell, https://github.com/nmpowell/carbon-intensity-forecast-tracking |
 | Version | commit `577c6c54a0c1ab8f35ad34d256b8d1ae34b52315` |
-| Licence | MIT for the repository (https://github.com/nmpowell/carbon-intensity-forecast-tracking/blob/main/LICENSE); the values come from the NESO API (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/) [VERIFY] |
+| Licence | MIT for the repository (https://github.com/nmpowell/carbon-intensity-forecast-tracking/blob/main/LICENSE); the values come from the NESO API (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/) |
 | Modified | Yes: for each planning moment only values captured before it are used: the newest forecast (`issued`) or the last measured day (`last_day`). Where they end, the last known day is repeated (`src/issued.py`). |
 | Licence confirmed by human | YES |
 
