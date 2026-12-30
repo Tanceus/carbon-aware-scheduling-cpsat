@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import json
 import math
+import shutil
 import sys
+import tempfile
 from itertools import pairwise
 from pathlib import Path
 
@@ -852,7 +854,9 @@ def readme_a_trace(ea: dict) -> list[str]:
     parts = []
     for w in ea:
         cells = {c["mode"]: c for c in a["cells"] if c["window"] == w and c["method"] == "cpsat"}
-        parts.append(f"{w} " + ", ".join(f"{ci(c['savings_pct'])} ({m})" for m, c in cells.items()))
+        parts.append(
+            f"{w} " + ", ".join(f"{ci(c['savings_pct'])} ({mode_label(m)})" for m, c in cells.items())
+        )
     return [
         f"Experiment A at slack {a['cells'][0]['slack_ratio']:g} on trace jobs, CP-SAT savings vs ASAP, %: "
         + "; ".join(parts)
@@ -1108,7 +1112,7 @@ def exp_a_wiesner_lines(res: dict) -> list[str]:
                         ci(c["savings_pct"]),
                         f"{c['instances_with_capacity_violation']} of {c['n_instances']}",
                     ]
-                out.append(f"| {s:g} | {mode} | " + " | ".join(row) + " |")
+                out.append(f"| {s:g} | {mode_label(mode)} | " + " | ".join(row) + " |")
         out.append("")
     return out
 
@@ -1135,7 +1139,9 @@ def exp_a_section(
         out += [
             f"### {window}",
             "",
-            "| slack | " + " | ".join(f"{m}: {meth}" for m in ea["modes"] for meth in main) + " |",
+            "| slack | "
+            + " | ".join(f"{mode_label(m)}: {meth}" for m in ea["modes"] for meth in main)
+            + " |",
             "|---|" + "---|" * (len(ea["modes"]) * len(main)),
         ]
         for s in ea["slack"]:
@@ -1145,7 +1151,7 @@ def exp_a_section(
     neg = [c for c in cells if c["negative_savings_instances"] > 0 and c["method"] in main]
     out.append("Negative-savings instances (window, mode, slack, method: count of N):")
     out += [
-        f"- {c['window']}, {c['mode']}, {c['slack_ratio']:g}, {c['method']}: "
+        f"- {c['window']}, {mode_label(c['mode'])}, {c['slack_ratio']:g}, {c['method']}: "
         f"{c['negative_savings_instances']} of {c['n_instances']}"
         for c in neg
     ] or ["- none"]
@@ -1157,7 +1163,7 @@ def exp_a_section(
     ]
     out += ["", "Cells with unscheduled jobs, late jobs or capacity violations (method):"]
     out += [
-        f"- {c['window']}, {c['mode']}, {c['slack_ratio']:g}, {c['method']}: unscheduled in "
+        f"- {c['window']}, {mode_label(c['mode'])}, {c['slack_ratio']:g}, {c['method']}: unscheduled in "
         f"{c['instances_with_unscheduled']}, late {c['late_jobs_total']}, "
         f"capacity {c['capacity_violations_total']}"
         for c in bad
@@ -1190,8 +1196,16 @@ ISSUED_LABEL = {
 }
 
 
+LATE_MODES = ("forecast", "persistence")
+
+
+def mode_label(mode: str) -> str:
+    """Mark the modes that LATE_NOTE is about, beside every value."""
+    return f"{mode} ⚠" if mode in LATE_MODES else mode
+
+
 LATE_NOTE = (
-    "The `forecast` and `persistence` rows use information from after the decision, so they are not "
+    "⚠ The `forecast` and `persistence` rows use information from after the decision, so they are not "
     "achievable savings; the realistic case is the `issued` mode"
 )
 
@@ -1513,7 +1527,7 @@ def issued_section(results: tuple[dict, dict]) -> list[str]:
         "",
         f"CP-SAT at slack {f['cases'][0]['slack']:g}, savings vs ASAP, % [bootstrap 95% CI]:",
         "",
-        "| jobs | window | " + " | ".join(modes) + " |",
+        "| jobs | window | " + " | ".join(mode_label(m) for m in modes) + " |",
         "|---|---|" + "---|" * len(modes),
         *[
             f"| {c['jobs']} | {c['window']} | " + " | ".join(ci(c["savings"][m]) for m in modes) + " |"
@@ -1632,7 +1646,7 @@ def exp_c_section(
     for c in cells:
         rng = c["range_of_means"]
         out.append(
-            f"| {c['window']} | {c['mode']} | "
+            f"| {c['window']} | {mode_label(c['mode'])} | "
             + " | ".join(ci(c["savings_pct"][b]) for b in BASES)
             + f" | {fmt(rng[0]) if rng else 'n/a'} to {fmt(rng[1]) if rng else 'n/a'} |"
         )
@@ -1654,7 +1668,7 @@ def exp_c_section(
         if c["savings_pct"][b]["negative_instances"]
     ]
     out += ["", "Negative-savings instances (window, mode, baseline: count):"]
-    out += [f"- {w}, {m}, {b}: {k}" for w, m, b, k in neg] or ["- none"]
+    out += [f"- {w}, {mode_label(m)}, {b}: {k}" for w, m, b, k in neg] or ["- none"]
     out.append("")
     return out
 
@@ -1875,7 +1889,7 @@ def readme_extra_a(a: dict) -> list[str]:
     for w in ea["windows"]:
         for mode in ea["modes"]:
             row = [ci(a_cell(cells, w, mode, s, m)["savings_pct"]) for s in slacks for m in names]
-            out.append(f"| {w} | {mode} | " + " | ".join(row) + " |")
+            out.append(f"| {w} | {mode_label(mode)} | " + " | ".join(row) + " |")
     over = {m: sum(c["instances_with_capacity_violation"] for c in cells if c["method"] == m) for m in names}
     total = {m: sum(c["n_instances"] for c in cells if c["method"] == m) for m in names}
     out += [
@@ -2034,7 +2048,7 @@ def readme_block(
                     for s in (1, 3)
                     for meth in ("cpsat", "greedy")
                 ]
-                out.append(f"| {w} | {m} | " + " | ".join(row) + " |")
+                out.append(f"| {w} | {mode_label(m)} | " + " | ".join(row) + " |")
         out += ["", LATE_NOTE + ", further below."]
         neg = sum(x["negative_savings_instances"] for x in a["cells"] if x["method"] in MAIN_METHODS)
         out += [
@@ -2063,7 +2077,7 @@ def readme_block(
         ]
         for cell in c["cells"]:
             out.append(
-                f"| {cell['window']} | {cell['mode']} | "
+                f"| {cell['window']} | {mode_label(cell['mode'])} | "
                 + " | ".join(ci(cell["savings_pct"][x]) for x in BASES)
                 + " |"
             )
@@ -2212,11 +2226,17 @@ def main() -> int:
         import plots
 
         names = [f"heuristics_{n}.json" for n in RUN_LABEL]
-        plots.edge_figure(
-            [RESULTS / n for n in names if (RESULTS / n).exists()],
-            [RESULTS / f"exp_online_{w}.json" for w in ("winter_2023", "summer_2023")],
-            RESULTS,
-        )
+        for kind in ("pdf", "png"):
+            plots.edge_figure(
+                [RESULTS / n for n in names if (RESULTS / n).exists()],
+                [RESULTS / f"exp_online_{w}.json" for w in ("winter_2023", "summer_2023")],
+                RESULTS,
+                kind,
+            )
+        with tempfile.TemporaryDirectory() as tmp:  # the README shows two charts as PNG images
+            plots.exp_b_figures(RESULTS / "exp_b_crossover.json", Path(tmp), "png")
+            name = "fig_b_gap_heatmap.png"
+            shutil.copyfile(Path(tmp) / name, RESULTS / name)
     out = RESULTS / "SUMMARY.md"
     out.write_text("\n".join(lines), encoding="utf-8", newline="\n")
     print(f"wrote {out}")

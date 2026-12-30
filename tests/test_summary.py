@@ -469,3 +469,21 @@ def test_edge_figure_is_drawn_the_same_twice(tmp_path):
     online = [S.RESULTS / "exp_online_winter_2023.json"]
     first = plots.edge_figure(heur, online, tmp_path).read_bytes()
     assert plots.edge_figure(heur, online, tmp_path).read_bytes() == first
+
+
+def test_modes_that_use_later_information_are_marked():
+    a, c = S.load("exp_a_slack.json"), S.load("exp_c_baseline.json")
+    readme = S.README.read_text(encoding="utf-8").splitlines()
+    for lines in (S.exp_a_section(a), S.exp_c_section(c), readme):
+        rows = [x for x in lines if x.startswith(("| winter |", "| summer |", "- winter, ", "- summer, "))]
+        late = [x for x in rows if any(m in x for m in S.LATE_MODES)]
+        assert late and all("⚠" in x for x in late)
+        assert not any("⚠" in x for x in rows if x not in late)
+    heads = [x for x in S.exp_a_section(a) if x.startswith("| slack | oracle")]
+    assert len(heads) == 2
+    assert all(x.count("forecast ⚠:") == x.count("persistence ⚠:") == 2 for x in heads)
+    summary = (S.RESULTS / "SUMMARY.md").read_text(encoding="utf-8").splitlines()
+    for line in readme + summary:
+        if line.startswith("|"):  # table lines: no cell names such a mode without the mark
+            assert "| forecast |" not in line and "| persistence |" not in line
+    assert S.LATE_MODES == plots.LATE_MODES and S.mode_label("issued") == "issued"

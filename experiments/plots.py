@@ -249,6 +249,17 @@ MODE_LABEL = {
     "forecast": "NESO forecast (as returned by API)",
     "persistence": "persistence (actual, 24 h lag)",
 }
+# Modes that use information from after the decision (LATE_NOTE in scripts/make_summary.py).
+LATE_MODES = ("forecast", "persistence")
+WARN = "#a3261f"
+
+
+def _mode_title(ax, mode: str) -> None:
+    late = mode in LATE_MODES
+    label = MODE_LABEL.get(mode, mode) + ("\n⚠ uses later information" if late else "")
+    ax.set_title(label, fontsize=8.5, color=WARN if late else INK)
+
+
 METHOD_LABEL = {
     "cpsat": "CP-SAT",
     "greedy": "greedy",
@@ -387,7 +398,9 @@ def edge_figure(heuristics: list[Path], online: list[Path], out_dir: Path, fmt: 
     )
     fig.tight_layout()
     path = Path(out_dir) / f"fig_edge.{fmt}"
-    fig.savefig(path, metadata=PDF_META if fmt == "pdf" else None, facecolor=SURFACE, bbox_inches="tight")
+    fig.savefig(
+        path, metadata=PDF_META if fmt == "pdf" else None, facecolor=SURFACE, bbox_inches="tight", dpi=200
+    )
     plt.close(fig)
     return path
 
@@ -442,7 +455,7 @@ def exp_a_figures(json_path: Path, out_dir: Path, fmt: str = "pdf") -> list[Path
                 )
             ax.set_xticks(xs, [f"{s:g}" for s in slacks])
             if r == 0:
-                ax.set_title(MODE_LABEL.get(mode, mode), fontsize=8.5, color=INK)
+                _mode_title(ax, mode)
             if r == len(windows) - 1:
                 ax.set_xlabel("slack ratio", fontsize=8, color=INK_2)
             if c == 0:
@@ -506,7 +519,7 @@ def exp_c_figures(json_path: Path, out_dir: Path, fmt: str = "pdf") -> list[Path
                     label=window if yi == 0 else None,
                 )
         ax.set_yticks(range(len(bases)), [b.replace("_", " ") for b in bases], fontsize=8)
-        ax.set_title(MODE_LABEL.get(mode, mode), fontsize=8.5, color=INK)
+        _mode_title(ax, mode)
         ax.set_xlabel("CP-SAT savings vs baseline, %", fontsize=8, color=INK_2)
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(

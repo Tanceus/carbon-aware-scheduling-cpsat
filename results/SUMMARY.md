@@ -284,14 +284,14 @@ Cells with 500 jobs where more than 50 % of CP-SAT solves stopped FEASIBLE at th
 
 Savings % = (ASAP - method) / ASAP x 100, each method scheduled on the mode's CI and scored on actual CI; mean [bootstrap 95% CI]. Negative values are kept.
 25 jobs, contention 0.9, N = 30 instances per slack and window; bootstrap 10000 resamples.
-The `forecast` and `persistence` rows use information from after the decision, so they are not achievable savings; the realistic case is the `issued` mode (Experiments A and C with forecasts as issued).
+⚠ The `forecast` and `persistence` rows use information from after the decision, so they are not achievable savings; the realistic case is the `issued` mode (Experiments A and C with forecasts as issued).
 Data: `winter` 2025-12-01T00:00Z to 2026-03-01T00:00Z (end exclusive, 90 of 90 days used), SHA-256 `519883800db8ddee268737b4c0f8e59db59b0f87c2766b8644d34c119c7e0fae`; `summer` 2026-06-01T00:00Z to 2026-08-30T00:00Z (end exclusive, 89 of 90 days used), SHA-256 `556744bb1cb4616e7be09c720e253016f2d9929037c1affbeea5ca14c4b1604a`.
 CP-SAT: 1 worker, seed 0, deterministic time limit 30, cost scale 1000 (mg CO2), time-indexed capacity rows on.
 Code fingerprint: `0879769d503abb4abc1bff8bc6feba7467afbf0fc5b3ac9da3b1a4c6da22678d`; git commit: eef8105ed2766e809e07a9bbae055f4e4667e271.
 
 ### winter
 
-| slack | oracle: cpsat | oracle: greedy | forecast: cpsat | forecast: greedy | persistence: cpsat | persistence: greedy |
+| slack | oracle: cpsat | oracle: greedy | forecast ⚠: cpsat | forecast ⚠: greedy | persistence ⚠: cpsat | persistence ⚠: greedy |
 |---|---|---|---|---|---|---|
 | 0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
 | 0.25 | 2.43 [1.97, 2.96] | 2.39 [1.89, 2.92] | 2.17 [1.65, 2.70] | 2.17 [1.67, 2.72] | 1.53 [1.03, 2.01] | 1.54 [1.05, 2.01] |
@@ -303,7 +303,7 @@ Code fingerprint: `0879769d503abb4abc1bff8bc6feba7467afbf0fc5b3ac9da3b1a4c6da226
 
 ### summer
 
-| slack | oracle: cpsat | oracle: greedy | forecast: cpsat | forecast: greedy | persistence: cpsat | persistence: greedy |
+| slack | oracle: cpsat | oracle: greedy | forecast ⚠: cpsat | forecast ⚠: greedy | persistence ⚠: cpsat | persistence ⚠: greedy |
 |---|---|---|---|---|---|---|
 | 0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
 | 0.25 | 3.31 [2.62, 4.03] | 3.28 [2.61, 4.03] | 3.03 [2.35, 3.75] | 3.00 [2.32, 3.77] | 2.90 [2.22, 3.65] | 2.89 [2.19, 3.63] |
@@ -314,45 +314,45 @@ Code fingerprint: `0879769d503abb4abc1bff8bc6feba7467afbf0fc5b3ac9da3b1a4c6da226
 | 5 | 33.15 [28.83, 37.35] | 29.29 [24.32, 34.05] | 31.84 [27.59, 36.14] | 28.76 [23.75, 33.61] | 22.26 [16.48, 27.54] | 19.10 [13.36, 24.35] |
 
 Negative-savings instances (window, mode, slack, method: count of N):
-- winter, forecast, 0.25, cpsat: 1 of 30
-- winter, forecast, 0.25, greedy: 1 of 30
-- winter, forecast, 2, greedy: 1 of 30
-- winter, forecast, 3, greedy: 1 of 30
-- winter, forecast, 5, greedy: 1 of 30
-- winter, persistence, 0.25, cpsat: 4 of 30
-- winter, persistence, 0.25, greedy: 4 of 30
-- winter, persistence, 0.5, cpsat: 4 of 30
-- winter, persistence, 0.5, greedy: 4 of 30
-- winter, persistence, 1, cpsat: 5 of 30
-- winter, persistence, 1, greedy: 8 of 30
-- winter, persistence, 2, cpsat: 6 of 30
-- winter, persistence, 2, greedy: 8 of 30
-- winter, persistence, 3, cpsat: 5 of 30
-- winter, persistence, 3, greedy: 8 of 30
-- winter, persistence, 5, cpsat: 7 of 30
-- winter, persistence, 5, greedy: 11 of 30
-- summer, forecast, 2, greedy: 1 of 30
-- summer, forecast, 3, greedy: 2 of 30
-- summer, forecast, 5, greedy: 1 of 30
-- summer, persistence, 0.5, greedy: 1 of 30
-- summer, persistence, 1, cpsat: 1 of 30
-- summer, persistence, 1, greedy: 1 of 30
-- summer, persistence, 2, cpsat: 2 of 30
-- summer, persistence, 2, greedy: 2 of 30
-- summer, persistence, 3, cpsat: 3 of 30
-- summer, persistence, 3, greedy: 4 of 30
-- summer, persistence, 5, cpsat: 3 of 30
-- summer, persistence, 5, greedy: 3 of 30
+- winter, forecast ⚠, 0.25, cpsat: 1 of 30
+- winter, forecast ⚠, 0.25, greedy: 1 of 30
+- winter, forecast ⚠, 2, greedy: 1 of 30
+- winter, forecast ⚠, 3, greedy: 1 of 30
+- winter, forecast ⚠, 5, greedy: 1 of 30
+- winter, persistence ⚠, 0.25, cpsat: 4 of 30
+- winter, persistence ⚠, 0.25, greedy: 4 of 30
+- winter, persistence ⚠, 0.5, cpsat: 4 of 30
+- winter, persistence ⚠, 0.5, greedy: 4 of 30
+- winter, persistence ⚠, 1, cpsat: 5 of 30
+- winter, persistence ⚠, 1, greedy: 8 of 30
+- winter, persistence ⚠, 2, cpsat: 6 of 30
+- winter, persistence ⚠, 2, greedy: 8 of 30
+- winter, persistence ⚠, 3, cpsat: 5 of 30
+- winter, persistence ⚠, 3, greedy: 8 of 30
+- winter, persistence ⚠, 5, cpsat: 7 of 30
+- winter, persistence ⚠, 5, greedy: 11 of 30
+- summer, forecast ⚠, 2, greedy: 1 of 30
+- summer, forecast ⚠, 3, greedy: 2 of 30
+- summer, forecast ⚠, 5, greedy: 1 of 30
+- summer, persistence ⚠, 0.5, greedy: 1 of 30
+- summer, persistence ⚠, 1, cpsat: 1 of 30
+- summer, persistence ⚠, 1, greedy: 1 of 30
+- summer, persistence ⚠, 2, cpsat: 2 of 30
+- summer, persistence ⚠, 2, greedy: 2 of 30
+- summer, persistence ⚠, 3, cpsat: 3 of 30
+- summer, persistence ⚠, 3, greedy: 4 of 30
+- summer, persistence ⚠, 5, cpsat: 3 of 30
+- summer, persistence ⚠, 5, greedy: 3 of 30
 
 Cells with unscheduled jobs, late jobs or capacity violations (method):
 - winter, oracle, 0.25, greedy: unscheduled in 1, late 0, capacity 0
 - winter, oracle, 0.5, greedy: unscheduled in 2, late 0, capacity 0
-- winter, forecast, 0.5, greedy: unscheduled in 2, late 0, capacity 0
-- winter, persistence, 0.5, greedy: unscheduled in 1, late 0, capacity 0
-- winter, persistence, 1, greedy: unscheduled in 1, late 0, capacity 0
+- winter, forecast ⚠, 0.5, greedy: unscheduled in 2, late 0, capacity 0
+- winter, persistence ⚠, 0.5, greedy: unscheduled in 1, late 0, capacity 0
+- winter, persistence ⚠, 1, greedy: unscheduled in 1, late 0, capacity 0
 - summer, oracle, 0.5, greedy: unscheduled in 3, late 0, capacity 0
-- summer, forecast, 0.5, greedy: unscheduled in 3, late 0, capacity 0
-- summer, persistence, 0.5, greedy: unscheduled in 1, late 0, capacity 0
+- summer, forecast ⚠, 0.5, greedy: unscheduled in 3, late 0, capacity 0
+- summer, persistence ⚠, 0.5, greedy: unscheduled in 1, late 0, capacity 0
 
 ASAP deadline check: late jobs (instances with a late job) per window and slack:
 
@@ -374,57 +374,57 @@ Savings vs ASAP as above; capacity exceeded = instances whose schedule uses more
 | slack | CI used | wiesner_ni: savings % [95% CI] | wiesner_ni: capacity exceeded | wiesner_int: savings % [95% CI] | wiesner_int: capacity exceeded |
 |---|---|---|---|---|---|
 | 0 | oracle | 0.00 [0.00, 0.00] | 0 of 30 | 0.00 [-0.00, 0.00] | 0 of 30 |
-| 0 | forecast | 0.00 [0.00, 0.00] | 0 of 30 | 0.00 [-0.00, 0.00] | 0 of 30 |
-| 0 | persistence | 0.00 [0.00, 0.00] | 0 of 30 | 0.00 [-0.00, 0.00] | 0 of 30 |
+| 0 | forecast ⚠ | 0.00 [0.00, 0.00] | 0 of 30 | 0.00 [-0.00, 0.00] | 0 of 30 |
+| 0 | persistence ⚠ | 0.00 [0.00, 0.00] | 0 of 30 | 0.00 [-0.00, 0.00] | 0 of 30 |
 | 0.25 | oracle | 2.44 [1.96, 2.95] | 2 of 30 | 2.85 [2.34, 3.40] | 3 of 30 |
-| 0.25 | forecast | 2.18 [1.67, 2.73] | 1 of 30 | 2.17 [1.68, 2.68] | 4 of 30 |
-| 0.25 | persistence | 1.55 [1.06, 2.03] | 1 of 30 | 1.68 [1.19, 2.17] | 2 of 30 |
+| 0.25 | forecast ⚠ | 2.18 [1.67, 2.73] | 1 of 30 | 2.17 [1.68, 2.68] | 4 of 30 |
+| 0.25 | persistence ⚠ | 1.55 [1.06, 2.03] | 1 of 30 | 1.68 [1.19, 2.17] | 2 of 30 |
 | 0.5 | oracle | 5.13 [4.17, 6.22] | 5 of 30 | 5.96 [4.93, 7.07] | 11 of 30 |
-| 0.5 | forecast | 4.61 [3.61, 5.70] | 9 of 30 | 4.93 [3.93, 6.05] | 11 of 30 |
-| 0.5 | persistence | 3.04 [1.92, 4.17] | 5 of 30 | 3.44 [2.37, 4.47] | 8 of 30 |
+| 0.5 | forecast ⚠ | 4.61 [3.61, 5.70] | 9 of 30 | 4.93 [3.93, 6.05] | 11 of 30 |
+| 0.5 | persistence ⚠ | 3.04 [1.92, 4.17] | 5 of 30 | 3.44 [2.37, 4.47] | 8 of 30 |
 | 1 | oracle | 9.83 [8.15, 11.59] | 14 of 30 | 11.06 [9.27, 12.91] | 22 of 30 |
-| 1 | forecast | 9.00 [7.31, 10.84] | 15 of 30 | 9.69 [7.97, 11.53] | 20 of 30 |
-| 1 | persistence | 5.31 [3.20, 7.34] | 14 of 30 | 6.10 [3.96, 8.13] | 20 of 30 |
+| 1 | forecast ⚠ | 9.00 [7.31, 10.84] | 15 of 30 | 9.69 [7.97, 11.53] | 20 of 30 |
+| 1 | persistence ⚠ | 5.31 [3.20, 7.34] | 14 of 30 | 6.10 [3.96, 8.13] | 20 of 30 |
 | 2 | oracle | 17.69 [14.69, 20.74] | 21 of 30 | 18.80 [15.67, 22.05] | 23 of 30 |
-| 2 | forecast | 16.30 [13.35, 19.39] | 21 of 30 | 16.81 [13.76, 19.90] | 25 of 30 |
-| 2 | persistence | 8.49 [4.99, 12.19] | 24 of 30 | 10.15 [6.56, 13.98] | 25 of 30 |
+| 2 | forecast ⚠ | 16.30 [13.35, 19.39] | 21 of 30 | 16.81 [13.76, 19.90] | 25 of 30 |
+| 2 | persistence ⚠ | 8.49 [4.99, 12.19] | 24 of 30 | 10.15 [6.56, 13.98] | 25 of 30 |
 | 3 | oracle | 23.12 [18.84, 27.51] | 20 of 30 | 24.27 [20.01, 28.60] | 25 of 30 |
-| 3 | forecast | 21.36 [17.10, 25.75] | 19 of 30 | 22.02 [17.95, 26.34] | 24 of 30 |
-| 3 | persistence | 11.00 [6.08, 16.00] | 23 of 30 | 11.24 [6.74, 16.05] | 26 of 30 |
+| 3 | forecast ⚠ | 21.36 [17.10, 25.75] | 19 of 30 | 22.02 [17.95, 26.34] | 24 of 30 |
+| 3 | persistence ⚠ | 11.00 [6.08, 16.00] | 23 of 30 | 11.24 [6.74, 16.05] | 26 of 30 |
 | 5 | oracle | 29.91 [24.87, 35.25] | 25 of 30 | 31.12 [26.20, 36.20] | 28 of 30 |
-| 5 | forecast | 27.84 [22.65, 33.21] | 25 of 30 | 28.24 [23.23, 33.44] | 28 of 30 |
-| 5 | persistence | 7.13 [-0.69, 14.39] | 25 of 30 | 7.94 [0.87, 14.81] | 27 of 30 |
+| 5 | forecast ⚠ | 27.84 [22.65, 33.21] | 25 of 30 | 28.24 [23.23, 33.44] | 28 of 30 |
+| 5 | persistence ⚠ | 7.13 [-0.69, 14.39] | 25 of 30 | 7.94 [0.87, 14.81] | 27 of 30 |
 
 #### summer
 
 | slack | CI used | wiesner_ni: savings % [95% CI] | wiesner_ni: capacity exceeded | wiesner_int: savings % [95% CI] | wiesner_int: capacity exceeded |
 |---|---|---|---|---|---|
 | 0 | oracle | 0.00 [0.00, 0.00] | 0 of 30 | -0.00 [-0.00, 0.00] | 0 of 30 |
-| 0 | forecast | 0.00 [0.00, 0.00] | 0 of 30 | -0.00 [-0.00, 0.00] | 0 of 30 |
-| 0 | persistence | 0.00 [0.00, 0.00] | 0 of 30 | -0.00 [-0.00, 0.00] | 0 of 30 |
+| 0 | forecast ⚠ | 0.00 [0.00, 0.00] | 0 of 30 | -0.00 [-0.00, 0.00] | 0 of 30 |
+| 0 | persistence ⚠ | 0.00 [0.00, 0.00] | 0 of 30 | -0.00 [-0.00, 0.00] | 0 of 30 |
 | 0.25 | oracle | 3.36 [2.69, 4.10] | 3 of 30 | 4.17 [3.46, 4.96] | 6 of 30 |
-| 0.25 | forecast | 3.09 [2.42, 3.84] | 3 of 30 | 3.33 [2.67, 4.10] | 7 of 30 |
-| 0.25 | persistence | 2.95 [2.26, 3.68] | 3 of 30 | 3.32 [2.56, 4.11] | 6 of 30 |
+| 0.25 | forecast ⚠ | 3.09 [2.42, 3.84] | 3 of 30 | 3.33 [2.67, 4.10] | 7 of 30 |
+| 0.25 | persistence ⚠ | 2.95 [2.26, 3.68] | 3 of 30 | 3.32 [2.56, 4.11] | 6 of 30 |
 | 0.5 | oracle | 7.42 [5.96, 9.01] | 13 of 30 | 8.71 [7.29, 10.25] | 15 of 30 |
-| 0.5 | forecast | 6.80 [5.33, 8.37] | 10 of 30 | 7.38 [6.00, 8.95] | 13 of 30 |
-| 0.5 | persistence | 6.57 [5.11, 8.16] | 9 of 30 | 7.11 [5.60, 8.74] | 12 of 30 |
+| 0.5 | forecast ⚠ | 6.80 [5.33, 8.37] | 10 of 30 | 7.38 [6.00, 8.95] | 13 of 30 |
+| 0.5 | persistence ⚠ | 6.57 [5.11, 8.16] | 9 of 30 | 7.11 [5.60, 8.74] | 12 of 30 |
 | 1 | oracle | 14.92 [12.42, 17.52] | 15 of 30 | 16.13 [13.75, 18.71] | 19 of 30 |
-| 1 | forecast | 13.96 [11.47, 16.71] | 14 of 30 | 14.44 [12.07, 17.00] | 20 of 30 |
-| 1 | persistence | 13.15 [10.59, 15.90] | 14 of 30 | 13.67 [11.21, 16.37] | 17 of 30 |
+| 1 | forecast ⚠ | 13.96 [11.47, 16.71] | 14 of 30 | 14.44 [12.07, 17.00] | 20 of 30 |
+| 1 | persistence ⚠ | 13.15 [10.59, 15.90] | 14 of 30 | 13.67 [11.21, 16.37] | 17 of 30 |
 | 2 | oracle | 23.71 [20.44, 27.21] | 23 of 30 | 25.37 [22.08, 28.76] | 22 of 30 |
-| 2 | forecast | 22.53 [19.24, 26.04] | 23 of 30 | 23.54 [20.23, 26.85] | 24 of 30 |
-| 2 | persistence | 20.09 [15.88, 24.25] | 21 of 30 | 21.13 [16.96, 25.24] | 24 of 30 |
+| 2 | forecast ⚠ | 22.53 [19.24, 26.04] | 23 of 30 | 23.54 [20.23, 26.85] | 24 of 30 |
+| 2 | persistence ⚠ | 20.09 [15.88, 24.25] | 21 of 30 | 21.13 [16.96, 25.24] | 24 of 30 |
 | 3 | oracle | 29.26 [25.31, 33.31] | 21 of 30 | 30.38 [26.46, 34.34] | 27 of 30 |
-| 3 | forecast | 28.10 [24.21, 32.10] | 23 of 30 | 28.38 [24.56, 32.33] | 27 of 30 |
-| 3 | persistence | 23.88 [18.26, 29.19] | 26 of 30 | 24.69 [19.43, 29.66] | 28 of 30 |
+| 3 | forecast ⚠ | 28.10 [24.21, 32.10] | 23 of 30 | 28.38 [24.56, 32.33] | 27 of 30 |
+| 3 | persistence ⚠ | 23.88 [18.26, 29.19] | 26 of 30 | 24.69 [19.43, 29.66] | 28 of 30 |
 | 5 | oracle | 35.04 [30.73, 39.42] | 24 of 30 | 36.45 [32.35, 40.53] | 27 of 30 |
-| 5 | forecast | 33.74 [29.44, 38.06] | 26 of 30 | 34.29 [30.20, 38.35] | 28 of 30 |
-| 5 | persistence | 24.48 [19.20, 29.40] | 29 of 30 | 25.60 [20.19, 30.67] | 29 of 30 |
+| 5 | forecast ⚠ | 33.74 [29.44, 38.06] | 26 of 30 | 34.29 [30.20, 38.35] | 28 of 30 |
+| 5 | persistence ⚠ | 24.48 [19.20, 29.40] | 29 of 30 | 25.60 [20.19, 30.67] | 29 of 30 |
 
 ## Experiment C: savings depend on the counterfactual
 
 Same instances as Experiment A at slack 1. CP-SAT savings % = (baseline - CP-SAT) / baseline x 100 on actual CI; mean [bootstrap 95% CI]. random_start = mean carbon of 100 seeded capacity-aware random schedules.
-The `forecast` and `persistence` rows use information from after the decision, so they are not achievable savings; the realistic case is the `issued` mode (Experiments A and C with forecasts as issued).
+⚠ The `forecast` and `persistence` rows use information from after the decision, so they are not achievable savings; the realistic case is the `issued` mode (Experiments A and C with forecasts as issued).
 Consistency with Experiment A (CP-SAT carbon, same instances): 180 compared, 0 mismatched.
 CP-SAT: 1 worker, seed 0, deterministic time limit 30, cost scale 1000 (mg CO2), time-indexed capacity rows on.
 Code fingerprint: `0879769d503abb4abc1bff8bc6feba7467afbf0fc5b3ac9da3b1a4c6da22678d`; git commit: eef8105ed2766e809e07a9bbae055f4e4667e271.
@@ -432,11 +432,11 @@ Code fingerprint: `0879769d503abb4abc1bff8bc6feba7467afbf0fc5b3ac9da3b1a4c6da226
 | window | CI used | vs asap | vs random_start | vs latest_start | range of means |
 |---|---|---|---|---|---|
 | winter | oracle | 9.69 [8.05, 11.50] | 11.22 [9.73, 12.78] | 12.41 [9.86, 15.07] | 9.69 to 12.41 |
-| winter | forecast | 8.94 [7.26, 10.76] | 10.49 [9.01, 12.06] | 11.69 [9.16, 14.41] | 8.94 to 11.69 |
-| winter | persistence | 5.16 [3.03, 7.22] | 6.77 [4.93, 8.61] | 8.04 [5.26, 10.99] | 5.16 to 8.04 |
+| winter | forecast ⚠ | 8.94 [7.26, 10.76] | 10.49 [9.01, 12.06] | 11.69 [9.16, 14.41] | 8.94 to 11.69 |
+| winter | persistence ⚠ | 5.16 [3.03, 7.22] | 6.77 [4.93, 8.61] | 8.04 [5.26, 10.99] | 5.16 to 8.04 |
 | summer | oracle | 14.46 [12.06, 17.10] | 13.86 [12.60, 15.13] | 12.90 [11.27, 14.54] | 12.90 to 14.46 |
-| summer | forecast | 13.52 [11.11, 16.18] | 12.92 [11.62, 14.24] | 11.95 [10.28, 13.61] | 11.95 to 13.52 |
-| summer | persistence | 12.76 [10.29, 15.54] | 12.15 [10.94, 13.41] | 11.16 [9.52, 12.77] | 11.16 to 12.76 |
+| summer | forecast ⚠ | 13.52 [11.11, 16.18] | 12.92 [11.62, 14.24] | 11.95 [10.28, 13.61] | 11.95 to 13.52 |
+| summer | persistence ⚠ | 12.76 [10.29, 15.54] | 12.15 [10.94, 13.41] | 11.16 [9.52, 12.77] | 11.16 to 12.76 |
 
 Baseline caveats per window (from the oracle row; identical for every mode):
 - winter: ASAP late in 0 instances (0 late jobs); latest_start incomplete in 0; fewest complete random draws for one instance: 88 of 100.
@@ -445,10 +445,10 @@ Baseline caveats per window (from the oracle row; identical for every mode):
 ASAP met every deadline in all 60 Experiment C instances, so the savings are measured against a valid schedule and no deadline-respecting ASAP variant is needed.
 
 Negative-savings instances (window, mode, baseline: count):
-- winter, persistence, asap: 5
-- winter, persistence, random_start: 3
-- winter, persistence, latest_start: 6
-- summer, persistence, asap: 1
+- winter, persistence ⚠, asap: 5
+- winter, persistence ⚠, random_start: 3
+- winter, persistence ⚠, latest_start: 6
+- summer, persistence ⚠, asap: 1
 
 ## Experiment D: scale with a job mix and two resources (GPU count + power)
 
@@ -1159,28 +1159,28 @@ All cells:
 
 Savings % = (ASAP - method) / ASAP x 100, each method scheduled on the mode's CI and scored on actual CI; mean [bootstrap 95% CI]. Negative values are kept.
 25 jobs, contention 0.9, N = 30 instances per slack and window; bootstrap 10000 resamples.
-The `forecast` and `persistence` rows use information from after the decision, so they are not achievable savings; the realistic case is the `issued` mode (Experiments A and C with forecasts as issued).
+⚠ The `forecast` and `persistence` rows use information from after the decision, so they are not achievable savings; the realistic case is the `issued` mode (Experiments A and C with forecasts as issued).
 Data: `winter` 2025-12-01T00:00Z to 2026-03-01T00:00Z (end exclusive, 90 of 90 days used), SHA-256 `519883800db8ddee268737b4c0f8e59db59b0f87c2766b8644d34c119c7e0fae`; `summer` 2026-06-01T00:00Z to 2026-08-30T00:00Z (end exclusive, 89 of 90 days used), SHA-256 `556744bb1cb4616e7be09c720e253016f2d9929037c1affbeea5ca14c4b1604a`.
 CP-SAT: 1 worker, seed 0, deterministic time limit 30, cost scale 1000 (mg CO2), time-indexed capacity rows on.
 Code fingerprint: `94ed097e652cceb0ea5328e1c481c3c283903d7d5cab9e5eb224e824353556d7`; git commit: db38ad7cf1b2cc003a782cc3a2d13a8f6533a3d2.
 
 ### winter
 
-| slack | oracle: cpsat | oracle: greedy | forecast: cpsat | forecast: greedy | persistence: cpsat | persistence: greedy |
+| slack | oracle: cpsat | oracle: greedy | forecast ⚠: cpsat | forecast ⚠: greedy | persistence ⚠: cpsat | persistence ⚠: greedy |
 |---|---|---|---|---|---|---|
 | 5 | 24.91 [20.25, 30.02] | 24.26 [19.40, 29.32] | 23.65 [19.04, 28.56] | 23.03 [18.25, 28.19] | 9.63 [1.92, 16.46] | 8.23 [0.09, 15.83] |
 
 ### summer
 
-| slack | oracle: cpsat | oracle: greedy | forecast: cpsat | forecast: greedy | persistence: cpsat | persistence: greedy |
+| slack | oracle: cpsat | oracle: greedy | forecast ⚠: cpsat | forecast ⚠: greedy | persistence ⚠: cpsat | persistence ⚠: greedy |
 |---|---|---|---|---|---|---|
 | 5 | 29.13 [24.59, 33.35] | 27.54 [23.04, 31.96] | 28.09 [23.53, 32.43] | 26.73 [22.15, 31.22] | 17.21 [11.96, 22.43] | 16.49 [11.07, 22.11] |
 
 Negative-savings instances (window, mode, slack, method: count of N):
-- winter, persistence, 5, cpsat: 9 of 30
-- winter, persistence, 5, greedy: 10 of 30
-- summer, persistence, 5, cpsat: 2 of 30
-- summer, persistence, 5, greedy: 3 of 30
+- winter, persistence ⚠, 5, cpsat: 9 of 30
+- winter, persistence ⚠, 5, greedy: 10 of 30
+- summer, persistence ⚠, 5, cpsat: 2 of 30
+- summer, persistence ⚠, 5, greedy: 3 of 30
 
 Cells with unscheduled jobs, late jobs or capacity violations (method):
 - none
@@ -1205,16 +1205,16 @@ Savings vs ASAP as above; capacity exceeded = instances whose schedule uses more
 | slack | CI used | wiesner_ni: savings % [95% CI] | wiesner_ni: capacity exceeded | wiesner_int: savings % [95% CI] | wiesner_int: capacity exceeded |
 |---|---|---|---|---|---|
 | 5 | oracle | 25.11 [20.29, 30.11] | 11 of 30 | 30.41 [25.84, 34.94] | 18 of 30 |
-| 5 | forecast | 23.84 [19.20, 28.82] | 13 of 30 | 27.88 [23.35, 32.44] | 17 of 30 |
-| 5 | persistence | 9.85 [2.44, 16.80] | 12 of 30 | 12.37 [5.44, 19.05] | 18 of 30 |
+| 5 | forecast ⚠ | 23.84 [19.20, 28.82] | 13 of 30 | 27.88 [23.35, 32.44] | 17 of 30 |
+| 5 | persistence ⚠ | 9.85 [2.44, 16.80] | 12 of 30 | 12.37 [5.44, 19.05] | 18 of 30 |
 
 #### summer
 
 | slack | CI used | wiesner_ni: savings % [95% CI] | wiesner_ni: capacity exceeded | wiesner_int: savings % [95% CI] | wiesner_int: capacity exceeded |
 |---|---|---|---|---|---|
 | 5 | oracle | 29.34 [24.82, 33.68] | 13 of 30 | 32.43 [27.99, 36.69] | 17 of 30 |
-| 5 | forecast | 28.19 [23.63, 32.61] | 15 of 30 | 30.28 [25.70, 34.73] | 19 of 30 |
-| 5 | persistence | 17.28 [11.95, 22.52] | 12 of 30 | 20.27 [14.90, 25.59] | 17 of 30 |
+| 5 | forecast ⚠ | 28.19 [23.63, 32.61] | 15 of 30 | 30.28 [25.70, 34.73] | 19 of 30 |
+| 5 | persistence ⚠ | 17.28 [11.95, 22.52] | 12 of 30 | 20.27 [14.90, 25.59] | 17 of 30 |
 
 ## Experiments A and C with forecasts as they were issued
 
@@ -1228,7 +1228,7 @@ Pre-registered in `docs/preregistration.md`, section 4. Every job is planned onc
 
 CP-SAT at slack 5, savings vs ASAP, % [bootstrap 95% CI]:
 
-| jobs | window | oracle | forecast | issued | persistence | last_day |
+| jobs | window | oracle | forecast ⚠ | issued | persistence ⚠ | last_day |
 |---|---|---|---|---|---|---|
 | synthetic | summer_2023 | 19.88 [16.46, 23.43] | 18.83 [15.30, 22.44] | 12.27 [8.45, 16.26] | 4.24 [-3.67, 11.48] | 5.84 [-0.46, 11.61] |
 | synthetic | winter_2023 | 25.14 [19.64, 30.97] | 23.56 [18.12, 29.18] | 17.96 [12.37, 24.05] | 1.95 [-13.60, 14.72] | 0.14 [-14.44, 12.47] |
@@ -1285,14 +1285,14 @@ Paired differences in savings between two modes on the same instances, percentag
 
 Savings % = (ASAP - method) / ASAP x 100, each method scheduled on the mode's CI and scored on actual CI; mean [bootstrap 95% CI]. Negative values are kept.
 25 jobs, contention 0.9, N = 30 instances per slack and window; bootstrap 10000 resamples.
-The `forecast` and `persistence` rows use information from after the decision, so they are not achievable savings; the realistic case is the `issued` mode.
+⚠ The `forecast` and `persistence` rows use information from after the decision, so they are not achievable savings; the realistic case is the `issued` mode.
 Data: `summer_2023` 2023-06-01T00:00Z to 2023-09-01T00:00Z (end exclusive, 91 of 92 days used), SHA-256 `af534ba61512fe6fe72898de8885cd5dc8be9df33f75f21f8cd8d63cf643d871`; `winter_2023` 2023-11-01T00:00Z to 2024-02-01T00:00Z (end exclusive, 92 of 92 days used), SHA-256 `47bb7d2d71a999439f488f1ffdcb1daa73888ee340563c717cd884a66473cfbd`.
 CP-SAT: 1 worker, seed 0, deterministic time limit 30, cost scale 1000 (mg CO2), time-indexed capacity rows on.
 Code fingerprint: `8dba552eb26134d710149a648d5d335d83bd663d01784087d75d599eccd1c92e`; git commit: 1afb6b4c74feca408e5fb3d73edcbb63c145256b.
 
 ### summer_2023
 
-| slack | oracle: cpsat | oracle: greedy | forecast: cpsat | forecast: greedy | issued: cpsat | issued: greedy | persistence: cpsat | persistence: greedy | last_day: cpsat | last_day: greedy |
+| slack | oracle: cpsat | oracle: greedy | forecast ⚠: cpsat | forecast ⚠: greedy | issued: cpsat | issued: greedy | persistence ⚠: cpsat | persistence ⚠: greedy | last_day: cpsat | last_day: greedy |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
 | 0.25 | 1.95 [1.54, 2.36] | 1.94 [1.53, 2.37] | 1.74 [1.32, 2.17] | 1.75 [1.33, 2.20] | 1.40 [0.85, 1.89] | 1.36 [0.79, 1.89] | 1.10 [0.46, 1.68] | 1.13 [0.47, 1.71] | 1.13 [0.54, 1.69] | 1.15 [0.52, 1.73] |
@@ -1304,7 +1304,7 @@ Code fingerprint: `8dba552eb26134d710149a648d5d335d83bd663d01784087d75d599eccd1c
 
 ### winter_2023
 
-| slack | oracle: cpsat | oracle: greedy | forecast: cpsat | forecast: greedy | issued: cpsat | issued: greedy | persistence: cpsat | persistence: greedy | last_day: cpsat | last_day: greedy |
+| slack | oracle: cpsat | oracle: greedy | forecast ⚠: cpsat | forecast ⚠: greedy | issued: cpsat | issued: greedy | persistence ⚠: cpsat | persistence ⚠: greedy | last_day: cpsat | last_day: greedy |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
 | 0.25 | 2.26 [1.66, 2.96] | 2.23 [1.57, 2.98] | 2.01 [1.41, 2.71] | 1.99 [1.35, 2.74] | 1.69 [1.07, 2.41] | 1.65 [1.04, 2.39] | 1.15 [0.60, 1.74] | 1.07 [0.48, 1.71] | 1.06 [0.48, 1.64] | 0.97 [0.38, 1.57] |
@@ -1318,14 +1318,14 @@ Negative-savings instances (window, mode, slack, method: count of N):
 - summer_2023, oracle, 2, greedy: 1 of 30
 - summer_2023, oracle, 3, greedy: 1 of 30
 - summer_2023, oracle, 5, greedy: 1 of 30
-- summer_2023, forecast, 0.25, cpsat: 2 of 30
-- summer_2023, forecast, 0.25, greedy: 2 of 30
-- summer_2023, forecast, 0.5, cpsat: 1 of 30
-- summer_2023, forecast, 0.5, greedy: 1 of 30
-- summer_2023, forecast, 1, greedy: 2 of 30
-- summer_2023, forecast, 2, greedy: 3 of 30
-- summer_2023, forecast, 3, greedy: 4 of 30
-- summer_2023, forecast, 5, greedy: 1 of 30
+- summer_2023, forecast ⚠, 0.25, cpsat: 2 of 30
+- summer_2023, forecast ⚠, 0.25, greedy: 2 of 30
+- summer_2023, forecast ⚠, 0.5, cpsat: 1 of 30
+- summer_2023, forecast ⚠, 0.5, greedy: 1 of 30
+- summer_2023, forecast ⚠, 1, greedy: 2 of 30
+- summer_2023, forecast ⚠, 2, greedy: 3 of 30
+- summer_2023, forecast ⚠, 3, greedy: 4 of 30
+- summer_2023, forecast ⚠, 5, greedy: 1 of 30
 - summer_2023, issued, 0.25, cpsat: 3 of 30
 - summer_2023, issued, 0.25, greedy: 3 of 30
 - summer_2023, issued, 0.5, cpsat: 4 of 30
@@ -1337,18 +1337,18 @@ Negative-savings instances (window, mode, slack, method: count of N):
 - summer_2023, issued, 3, greedy: 3 of 30
 - summer_2023, issued, 5, cpsat: 2 of 30
 - summer_2023, issued, 5, greedy: 4 of 30
-- summer_2023, persistence, 0.25, cpsat: 5 of 30
-- summer_2023, persistence, 0.25, greedy: 5 of 30
-- summer_2023, persistence, 0.5, cpsat: 5 of 30
-- summer_2023, persistence, 0.5, greedy: 4 of 30
-- summer_2023, persistence, 1, cpsat: 6 of 30
-- summer_2023, persistence, 1, greedy: 8 of 30
-- summer_2023, persistence, 2, cpsat: 5 of 30
-- summer_2023, persistence, 2, greedy: 6 of 30
-- summer_2023, persistence, 3, cpsat: 7 of 30
-- summer_2023, persistence, 3, greedy: 10 of 30
-- summer_2023, persistence, 5, cpsat: 9 of 30
-- summer_2023, persistence, 5, greedy: 10 of 30
+- summer_2023, persistence ⚠, 0.25, cpsat: 5 of 30
+- summer_2023, persistence ⚠, 0.25, greedy: 5 of 30
+- summer_2023, persistence ⚠, 0.5, cpsat: 5 of 30
+- summer_2023, persistence ⚠, 0.5, greedy: 4 of 30
+- summer_2023, persistence ⚠, 1, cpsat: 6 of 30
+- summer_2023, persistence ⚠, 1, greedy: 8 of 30
+- summer_2023, persistence ⚠, 2, cpsat: 5 of 30
+- summer_2023, persistence ⚠, 2, greedy: 6 of 30
+- summer_2023, persistence ⚠, 3, cpsat: 7 of 30
+- summer_2023, persistence ⚠, 3, greedy: 10 of 30
+- summer_2023, persistence ⚠, 5, cpsat: 9 of 30
+- summer_2023, persistence ⚠, 5, greedy: 10 of 30
 - summer_2023, last_day, 0.25, cpsat: 6 of 30
 - summer_2023, last_day, 0.25, greedy: 6 of 30
 - summer_2023, last_day, 0.5, cpsat: 6 of 30
@@ -1375,18 +1375,18 @@ Negative-savings instances (window, mode, slack, method: count of N):
 - winter_2023, issued, 3, greedy: 6 of 30
 - winter_2023, issued, 5, cpsat: 5 of 30
 - winter_2023, issued, 5, greedy: 8 of 30
-- winter_2023, persistence, 0.25, cpsat: 6 of 30
-- winter_2023, persistence, 0.25, greedy: 6 of 30
-- winter_2023, persistence, 0.5, cpsat: 5 of 30
-- winter_2023, persistence, 0.5, greedy: 5 of 30
-- winter_2023, persistence, 1, cpsat: 4 of 30
-- winter_2023, persistence, 1, greedy: 4 of 30
-- winter_2023, persistence, 2, cpsat: 6 of 30
-- winter_2023, persistence, 2, greedy: 8 of 30
-- winter_2023, persistence, 3, cpsat: 9 of 30
-- winter_2023, persistence, 3, greedy: 10 of 30
-- winter_2023, persistence, 5, cpsat: 10 of 30
-- winter_2023, persistence, 5, greedy: 10 of 30
+- winter_2023, persistence ⚠, 0.25, cpsat: 6 of 30
+- winter_2023, persistence ⚠, 0.25, greedy: 6 of 30
+- winter_2023, persistence ⚠, 0.5, cpsat: 5 of 30
+- winter_2023, persistence ⚠, 0.5, greedy: 5 of 30
+- winter_2023, persistence ⚠, 1, cpsat: 4 of 30
+- winter_2023, persistence ⚠, 1, greedy: 4 of 30
+- winter_2023, persistence ⚠, 2, cpsat: 6 of 30
+- winter_2023, persistence ⚠, 2, greedy: 8 of 30
+- winter_2023, persistence ⚠, 3, cpsat: 9 of 30
+- winter_2023, persistence ⚠, 3, greedy: 10 of 30
+- winter_2023, persistence ⚠, 5, cpsat: 10 of 30
+- winter_2023, persistence ⚠, 5, greedy: 10 of 30
 - winter_2023, last_day, 0.25, cpsat: 7 of 30
 - winter_2023, last_day, 0.25, greedy: 8 of 30
 - winter_2023, last_day, 0.5, cpsat: 6 of 30
@@ -1404,28 +1404,28 @@ Cells with unscheduled jobs, late jobs or capacity violations (method):
 - summer_2023, oracle, 0.25, greedy: unscheduled in 1, late 0, capacity 0
 - summer_2023, oracle, 0.5, greedy: unscheduled in 4, late 0, capacity 0
 - summer_2023, oracle, 1, greedy: unscheduled in 3, late 0, capacity 0
-- summer_2023, forecast, 0.25, greedy: unscheduled in 1, late 0, capacity 0
-- summer_2023, forecast, 0.5, greedy: unscheduled in 4, late 0, capacity 0
-- summer_2023, forecast, 1, greedy: unscheduled in 1, late 0, capacity 0
+- summer_2023, forecast ⚠, 0.25, greedy: unscheduled in 1, late 0, capacity 0
+- summer_2023, forecast ⚠, 0.5, greedy: unscheduled in 4, late 0, capacity 0
+- summer_2023, forecast ⚠, 1, greedy: unscheduled in 1, late 0, capacity 0
 - summer_2023, issued, 0.25, greedy: unscheduled in 2, late 0, capacity 0
 - summer_2023, issued, 0.5, greedy: unscheduled in 4, late 0, capacity 0
 - summer_2023, issued, 1, greedy: unscheduled in 2, late 0, capacity 0
 - summer_2023, issued, 2, greedy: unscheduled in 1, late 0, capacity 0
-- summer_2023, persistence, 0.25, greedy: unscheduled in 1, late 0, capacity 0
-- summer_2023, persistence, 0.5, greedy: unscheduled in 2, late 0, capacity 0
-- summer_2023, persistence, 1, greedy: unscheduled in 1, late 0, capacity 0
+- summer_2023, persistence ⚠, 0.25, greedy: unscheduled in 1, late 0, capacity 0
+- summer_2023, persistence ⚠, 0.5, greedy: unscheduled in 2, late 0, capacity 0
+- summer_2023, persistence ⚠, 1, greedy: unscheduled in 1, late 0, capacity 0
 - summer_2023, last_day, 0.25, greedy: unscheduled in 1, late 0, capacity 0
 - summer_2023, last_day, 0.5, greedy: unscheduled in 2, late 0, capacity 0
 - summer_2023, last_day, 1, greedy: unscheduled in 2, late 0, capacity 0
 - winter_2023, oracle, 0.25, greedy: unscheduled in 2, late 0, capacity 0
 - winter_2023, oracle, 1, greedy: unscheduled in 1, late 0, capacity 0
-- winter_2023, forecast, 0.25, greedy: unscheduled in 2, late 0, capacity 0
-- winter_2023, forecast, 0.5, greedy: unscheduled in 1, late 0, capacity 0
-- winter_2023, forecast, 1, greedy: unscheduled in 2, late 0, capacity 0
+- winter_2023, forecast ⚠, 0.25, greedy: unscheduled in 2, late 0, capacity 0
+- winter_2023, forecast ⚠, 0.5, greedy: unscheduled in 1, late 0, capacity 0
+- winter_2023, forecast ⚠, 1, greedy: unscheduled in 2, late 0, capacity 0
 - winter_2023, issued, 1, greedy: unscheduled in 1, late 0, capacity 0
-- winter_2023, persistence, 0.25, greedy: unscheduled in 1, late 0, capacity 0
-- winter_2023, persistence, 0.5, greedy: unscheduled in 1, late 0, capacity 0
-- winter_2023, persistence, 1, greedy: unscheduled in 1, late 0, capacity 0
+- winter_2023, persistence ⚠, 0.25, greedy: unscheduled in 1, late 0, capacity 0
+- winter_2023, persistence ⚠, 0.5, greedy: unscheduled in 1, late 0, capacity 0
+- winter_2023, persistence ⚠, 1, greedy: unscheduled in 1, late 0, capacity 0
 - winter_2023, last_day, 0.25, greedy: unscheduled in 1, late 0, capacity 0
 - winter_2023, last_day, 0.5, greedy: unscheduled in 1, late 0, capacity 0
 - winter_2023, last_day, 1, greedy: unscheduled in 2, late 0, capacity 0
@@ -1450,39 +1450,39 @@ Savings vs ASAP as above; capacity exceeded = instances whose schedule uses more
 | slack | CI used | wiesner_ni: savings % [95% CI] | wiesner_ni: capacity exceeded | wiesner_int: savings % [95% CI] | wiesner_int: capacity exceeded |
 |---|---|---|---|---|---|
 | 0 | oracle | 0.00 [0.00, 0.00] | 0 of 30 | 0.00 [-0.00, 0.00] | 0 of 30 |
-| 0 | forecast | 0.00 [0.00, 0.00] | 0 of 30 | 0.00 [-0.00, 0.00] | 0 of 30 |
+| 0 | forecast ⚠ | 0.00 [0.00, 0.00] | 0 of 30 | 0.00 [-0.00, 0.00] | 0 of 30 |
 | 0 | issued | 0.00 [0.00, 0.00] | 0 of 30 | 0.00 [-0.00, 0.00] | 0 of 30 |
-| 0 | persistence | 0.00 [0.00, 0.00] | 0 of 30 | 0.00 [-0.00, 0.00] | 0 of 30 |
+| 0 | persistence ⚠ | 0.00 [0.00, 0.00] | 0 of 30 | 0.00 [-0.00, 0.00] | 0 of 30 |
 | 0 | last_day | 0.00 [0.00, 0.00] | 0 of 30 | 0.00 [-0.00, 0.00] | 0 of 30 |
 | 0.25 | oracle | 1.97 [1.57, 2.40] | 2 of 30 | 2.52 [2.11, 2.96] | 2 of 30 |
-| 0.25 | forecast | 1.76 [1.36, 2.20] | 2 of 30 | 1.83 [1.44, 2.24] | 2 of 30 |
+| 0.25 | forecast ⚠ | 1.76 [1.36, 2.20] | 2 of 30 | 1.83 [1.44, 2.24] | 2 of 30 |
 | 0.25 | issued | 1.43 [0.89, 1.93] | 3 of 30 | 1.62 [1.05, 2.13] | 3 of 30 |
-| 0.25 | persistence | 1.13 [0.50, 1.69] | 2 of 30 | 1.39 [0.87, 1.87] | 2 of 30 |
+| 0.25 | persistence ⚠ | 1.13 [0.50, 1.69] | 2 of 30 | 1.39 [0.87, 1.87] | 2 of 30 |
 | 0.25 | last_day | 1.16 [0.56, 1.70] | 1 of 30 | 1.40 [0.87, 1.91] | 2 of 30 |
 | 0.5 | oracle | 4.39 [3.60, 5.20] | 7 of 30 | 5.25 [4.48, 6.03] | 9 of 30 |
-| 0.5 | forecast | 4.02 [3.22, 4.84] | 7 of 30 | 4.26 [3.49, 5.04] | 10 of 30 |
+| 0.5 | forecast ⚠ | 4.02 [3.22, 4.84] | 7 of 30 | 4.26 [3.49, 5.04] | 10 of 30 |
 | 0.5 | issued | 3.26 [2.22, 4.22] | 9 of 30 | 3.63 [2.66, 4.57] | 9 of 30 |
-| 0.5 | persistence | 2.34 [0.99, 3.57] | 6 of 30 | 3.14 [2.08, 4.10] | 10 of 30 |
+| 0.5 | persistence ⚠ | 2.34 [0.99, 3.57] | 6 of 30 | 3.14 [2.08, 4.10] | 10 of 30 |
 | 0.5 | last_day | 2.60 [1.24, 3.85] | 7 of 30 | 3.13 [2.06, 4.15] | 12 of 30 |
 | 1 | oracle | 8.42 [6.93, 9.91] | 15 of 30 | 9.34 [7.93, 10.79] | 18 of 30 |
-| 1 | forecast | 7.82 [6.39, 9.33] | 16 of 30 | 8.05 [6.66, 9.47] | 19 of 30 |
+| 1 | forecast ⚠ | 7.82 [6.39, 9.33] | 16 of 30 | 8.05 [6.66, 9.47] | 19 of 30 |
 | 1 | issued | 6.56 [4.96, 8.19] | 16 of 30 | 6.76 [5.18, 8.33] | 18 of 30 |
-| 1 | persistence | 4.54 [2.03, 6.82] | 15 of 30 | 5.43 [3.29, 7.43] | 18 of 30 |
+| 1 | persistence ⚠ | 4.54 [2.03, 6.82] | 15 of 30 | 5.43 [3.29, 7.43] | 18 of 30 |
 | 1 | last_day | 5.17 [2.74, 7.49] | 18 of 30 | 5.78 [3.72, 7.69] | 20 of 30 |
 | 2 | oracle | 13.38 [11.16, 15.67] | 19 of 30 | 14.42 [12.26, 16.61] | 24 of 30 |
-| 2 | forecast | 12.48 [10.19, 14.81] | 20 of 30 | 12.76 [10.62, 14.94] | 24 of 30 |
+| 2 | forecast ⚠ | 12.48 [10.19, 14.81] | 20 of 30 | 12.76 [10.62, 14.94] | 24 of 30 |
 | 2 | issued | 10.44 [8.13, 12.96] | 21 of 30 | 10.56 [8.24, 12.90] | 24 of 30 |
-| 2 | persistence | 6.19 [1.72, 10.26] | 19 of 30 | 6.87 [2.80, 10.61] | 25 of 30 |
+| 2 | persistence ⚠ | 6.19 [1.72, 10.26] | 19 of 30 | 6.87 [2.80, 10.61] | 25 of 30 |
 | 2 | last_day | 7.18 [3.24, 10.80] | 24 of 30 | 8.09 [4.76, 11.27] | 28 of 30 |
 | 3 | oracle | 16.25 [13.71, 18.84] | 20 of 30 | 17.24 [14.77, 19.78] | 24 of 30 |
-| 3 | forecast | 15.28 [12.66, 17.88] | 20 of 30 | 15.36 [12.80, 17.92] | 25 of 30 |
+| 3 | forecast ⚠ | 15.28 [12.66, 17.88] | 20 of 30 | 15.36 [12.80, 17.92] | 25 of 30 |
 | 3 | issued | 12.32 [9.64, 15.12] | 25 of 30 | 12.38 [9.79, 15.08] | 28 of 30 |
-| 3 | persistence | 5.92 [0.23, 11.25] | 22 of 30 | 6.78 [1.08, 11.93] | 26 of 30 |
+| 3 | persistence ⚠ | 5.92 [0.23, 11.25] | 22 of 30 | 6.78 [1.08, 11.93] | 26 of 30 |
 | 3 | last_day | 8.71 [4.55, 12.55] | 27 of 30 | 8.65 [4.76, 12.36] | 28 of 30 |
 | 5 | oracle | 21.15 [17.63, 24.77] | 21 of 30 | 22.20 [18.79, 25.73] | 25 of 30 |
-| 5 | forecast | 20.12 [16.48, 23.79] | 23 of 30 | 20.10 [16.57, 23.65] | 25 of 30 |
+| 5 | forecast ⚠ | 20.12 [16.48, 23.79] | 23 of 30 | 20.10 [16.57, 23.65] | 25 of 30 |
 | 5 | issued | 15.66 [12.22, 19.14] | 26 of 30 | 15.03 [11.57, 18.65] | 27 of 30 |
-| 5 | persistence | 5.36 [-2.58, 12.62] | 26 of 30 | 5.62 [-2.48, 12.87] | 27 of 30 |
+| 5 | persistence ⚠ | 5.36 [-2.58, 12.62] | 26 of 30 | 5.62 [-2.48, 12.87] | 27 of 30 |
 | 5 | last_day | 9.86 [5.43, 14.11] | 28 of 30 | 8.84 [4.02, 13.41] | 30 of 30 |
 
 #### winter_2023
@@ -1490,75 +1490,75 @@ Savings vs ASAP as above; capacity exceeded = instances whose schedule uses more
 | slack | CI used | wiesner_ni: savings % [95% CI] | wiesner_ni: capacity exceeded | wiesner_int: savings % [95% CI] | wiesner_int: capacity exceeded |
 |---|---|---|---|---|---|
 | 0 | oracle | 0.00 [0.00, 0.00] | 0 of 30 | -0.00 [-0.00, 0.00] | 0 of 30 |
-| 0 | forecast | 0.00 [0.00, 0.00] | 0 of 30 | -0.00 [-0.00, 0.00] | 0 of 30 |
+| 0 | forecast ⚠ | 0.00 [0.00, 0.00] | 0 of 30 | -0.00 [-0.00, 0.00] | 0 of 30 |
 | 0 | issued | 0.00 [0.00, 0.00] | 0 of 30 | -0.00 [-0.00, 0.00] | 0 of 30 |
-| 0 | persistence | 0.00 [0.00, 0.00] | 0 of 30 | -0.00 [-0.00, 0.00] | 0 of 30 |
+| 0 | persistence ⚠ | 0.00 [0.00, 0.00] | 0 of 30 | -0.00 [-0.00, 0.00] | 0 of 30 |
 | 0 | last_day | 0.00 [0.00, 0.00] | 0 of 30 | -0.00 [-0.00, 0.00] | 0 of 30 |
 | 0.25 | oracle | 2.26 [1.65, 2.95] | 2 of 30 | 2.85 [2.23, 3.54] | 4 of 30 |
-| 0.25 | forecast | 2.02 [1.41, 2.74] | 2 of 30 | 2.18 [1.58, 2.88] | 4 of 30 |
+| 0.25 | forecast ⚠ | 2.02 [1.41, 2.74] | 2 of 30 | 2.18 [1.58, 2.88] | 4 of 30 |
 | 0.25 | issued | 1.67 [1.06, 2.40] | 2 of 30 | 1.92 [1.30, 2.63] | 5 of 30 |
-| 0.25 | persistence | 1.15 [0.58, 1.73] | 3 of 30 | 1.47 [0.99, 1.98] | 5 of 30 |
+| 0.25 | persistence ⚠ | 1.15 [0.58, 1.73] | 3 of 30 | 1.47 [0.99, 1.98] | 5 of 30 |
 | 0.25 | last_day | 1.05 [0.46, 1.65] | 3 of 30 | 1.42 [0.93, 1.91] | 5 of 30 |
 | 0.5 | oracle | 4.94 [3.62, 6.47] | 5 of 30 | 5.89 [4.54, 7.41] | 8 of 30 |
-| 0.5 | forecast | 4.48 [3.17, 6.01] | 3 of 30 | 4.81 [3.50, 6.32] | 9 of 30 |
+| 0.5 | forecast ⚠ | 4.48 [3.17, 6.01] | 3 of 30 | 4.81 [3.50, 6.32] | 9 of 30 |
 | 0.5 | issued | 3.67 [2.34, 5.27] | 5 of 30 | 4.12 [2.79, 5.68] | 8 of 30 |
-| 0.5 | persistence | 3.12 [1.79, 4.69] | 5 of 30 | 3.28 [2.17, 4.51] | 9 of 30 |
+| 0.5 | persistence ⚠ | 3.12 [1.79, 4.69] | 5 of 30 | 3.28 [2.17, 4.51] | 9 of 30 |
 | 0.5 | last_day | 2.89 [1.59, 4.39] | 5 of 30 | 3.10 [2.04, 4.25] | 9 of 30 |
 | 1 | oracle | 8.99 [6.64, 11.55] | 12 of 30 | 10.68 [8.36, 13.24] | 20 of 30 |
-| 1 | forecast | 8.16 [5.83, 10.72] | 14 of 30 | 9.00 [6.69, 11.64] | 21 of 30 |
+| 1 | forecast ⚠ | 8.16 [5.83, 10.72] | 14 of 30 | 9.00 [6.69, 11.64] | 21 of 30 |
 | 1 | issued | 6.89 [4.49, 9.63] | 11 of 30 | 7.72 [5.28, 10.48] | 18 of 30 |
-| 1 | persistence | 5.29 [2.90, 8.03] | 13 of 30 | 6.08 [3.93, 8.64] | 22 of 30 |
+| 1 | persistence ⚠ | 5.29 [2.90, 8.03] | 13 of 30 | 6.08 [3.93, 8.64] | 22 of 30 |
 | 1 | last_day | 5.12 [2.68, 7.81] | 12 of 30 | 5.76 [3.66, 8.16] | 22 of 30 |
 | 2 | oracle | 15.77 [12.39, 19.16] | 23 of 30 | 17.37 [13.99, 20.86] | 24 of 30 |
-| 2 | forecast | 14.57 [11.22, 18.04] | 21 of 30 | 15.09 [11.72, 18.66] | 24 of 30 |
+| 2 | forecast ⚠ | 14.57 [11.22, 18.04] | 21 of 30 | 15.09 [11.72, 18.66] | 24 of 30 |
 | 2 | issued | 12.16 [8.76, 15.56] | 17 of 30 | 12.35 [8.93, 16.00] | 22 of 30 |
-| 2 | persistence | 6.51 [1.37, 11.24] | 17 of 30 | 7.80 [3.42, 12.32] | 24 of 30 |
+| 2 | persistence ⚠ | 6.51 [1.37, 11.24] | 17 of 30 | 7.80 [3.42, 12.32] | 24 of 30 |
 | 2 | last_day | 7.96 [4.27, 11.68] | 19 of 30 | 8.84 [5.31, 12.58] | 26 of 30 |
 | 3 | oracle | 19.78 [15.70, 23.96] | 23 of 30 | 21.37 [17.17, 25.74] | 25 of 30 |
-| 3 | forecast | 18.45 [14.43, 22.64] | 23 of 30 | 18.79 [14.70, 23.13] | 24 of 30 |
+| 3 | forecast ⚠ | 18.45 [14.43, 22.64] | 23 of 30 | 18.79 [14.70, 23.13] | 24 of 30 |
 | 3 | issued | 15.16 [10.99, 19.66] | 20 of 30 | 14.93 [10.57, 19.65] | 23 of 30 |
-| 3 | persistence | 3.49 [-6.57, 12.02] | 24 of 30 | 4.84 [-3.63, 12.07] | 26 of 30 |
+| 3 | persistence ⚠ | 3.49 [-6.57, 12.02] | 24 of 30 | 4.84 [-3.63, 12.07] | 26 of 30 |
 | 3 | last_day | 5.53 [-1.64, 11.81] | 29 of 30 | 7.29 [1.94, 12.64] | 29 of 30 |
 | 5 | oracle | 25.92 [20.53, 31.51] | 26 of 30 | 27.57 [22.17, 33.22] | 29 of 30 |
-| 5 | forecast | 24.38 [18.91, 30.06] | 25 of 30 | 24.71 [19.29, 30.30] | 29 of 30 |
+| 5 | forecast ⚠ | 24.38 [18.91, 30.06] | 25 of 30 | 24.71 [19.29, 30.30] | 29 of 30 |
 | 5 | issued | 19.11 [13.21, 25.40] | 23 of 30 | 17.74 [11.40, 24.34] | 26 of 30 |
-| 5 | persistence | 2.77 [-12.69, 15.21] | 22 of 30 | 3.17 [-11.15, 14.77] | 28 of 30 |
+| 5 | persistence ⚠ | 2.77 [-12.69, 15.21] | 22 of 30 | 3.17 [-11.15, 14.77] | 28 of 30 |
 | 5 | last_day | 6.30 [-2.53, 14.35] | 29 of 30 | 5.34 [-3.97, 14.01] | 30 of 30 |
 
 ## Experiment A on trace jobs with issued forecasts, all cells
 
 Savings % = (ASAP - method) / ASAP x 100, each method scheduled on the mode's CI and scored on actual CI; mean [bootstrap 95% CI]. Negative values are kept.
 25 jobs, contention 0.9, N = 30 instances per slack and window; bootstrap 10000 resamples.
-The `forecast` and `persistence` rows use information from after the decision, so they are not achievable savings; the realistic case is the `issued` mode.
+⚠ The `forecast` and `persistence` rows use information from after the decision, so they are not achievable savings; the realistic case is the `issued` mode.
 Data: `summer_2023` 2023-06-01T00:00Z to 2023-09-01T00:00Z (end exclusive, 91 of 92 days used), SHA-256 `af534ba61512fe6fe72898de8885cd5dc8be9df33f75f21f8cd8d63cf643d871`; `winter_2023` 2023-11-01T00:00Z to 2024-02-01T00:00Z (end exclusive, 92 of 92 days used), SHA-256 `47bb7d2d71a999439f488f1ffdcb1daa73888ee340563c717cd884a66473cfbd`.
 CP-SAT: 1 worker, seed 0, deterministic time limit 30, cost scale 1000 (mg CO2), time-indexed capacity rows on.
 Code fingerprint: `8dba552eb26134d710149a648d5d335d83bd663d01784087d75d599eccd1c92e`; git commit: 1afb6b4c74feca408e5fb3d73edcbb63c145256b.
 
 ### summer_2023
 
-| slack | oracle: cpsat | oracle: greedy | forecast: cpsat | forecast: greedy | issued: cpsat | issued: greedy | persistence: cpsat | persistence: greedy | last_day: cpsat | last_day: greedy |
+| slack | oracle: cpsat | oracle: greedy | forecast ⚠: cpsat | forecast ⚠: greedy | issued: cpsat | issued: greedy | persistence ⚠: cpsat | persistence ⚠: greedy | last_day: cpsat | last_day: greedy |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 5 | 21.94 [17.14, 26.82] | 21.65 [16.75, 26.63] | 20.78 [15.82, 25.81] | 20.59 [15.51, 25.77] | 11.09 [5.14, 17.18] | 12.65 [7.19, 18.33] | 2.17 [-5.61, 9.26] | 2.14 [-5.93, 9.18] | 6.60 [-0.34, 12.93] | 9.57 [5.08, 14.11] |
 
 ### winter_2023
 
-| slack | oracle: cpsat | oracle: greedy | forecast: cpsat | forecast: greedy | issued: cpsat | issued: greedy | persistence: cpsat | persistence: greedy | last_day: cpsat | last_day: greedy |
+| slack | oracle: cpsat | oracle: greedy | forecast ⚠: cpsat | forecast ⚠: greedy | issued: cpsat | issued: greedy | persistence ⚠: cpsat | persistence ⚠: greedy | last_day: cpsat | last_day: greedy |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 5 | 28.22 [22.79, 33.77] | 26.89 [20.95, 32.95] | 26.63 [21.09, 32.17] | 25.79 [20.06, 31.62] | 16.83 [11.85, 21.74] | 16.71 [11.50, 22.10] | 9.70 [2.28, 16.94] | 8.94 [1.45, 16.22] | 10.35 [1.21, 18.45] | 9.98 [3.12, 16.90] |
 
 Negative-savings instances (window, mode, slack, method: count of N):
 - summer_2023, issued, 5, cpsat: 9 of 30
 - summer_2023, issued, 5, greedy: 9 of 30
-- summer_2023, persistence, 5, cpsat: 11 of 30
-- summer_2023, persistence, 5, greedy: 11 of 30
+- summer_2023, persistence ⚠, 5, cpsat: 11 of 30
+- summer_2023, persistence ⚠, 5, greedy: 11 of 30
 - summer_2023, last_day, 5, cpsat: 10 of 30
 - summer_2023, last_day, 5, greedy: 8 of 30
 - winter_2023, oracle, 5, greedy: 1 of 30
-- winter_2023, forecast, 5, greedy: 1 of 30
+- winter_2023, forecast ⚠, 5, greedy: 1 of 30
 - winter_2023, issued, 5, cpsat: 4 of 30
 - winter_2023, issued, 5, greedy: 3 of 30
-- winter_2023, persistence, 5, cpsat: 10 of 30
-- winter_2023, persistence, 5, greedy: 10 of 30
+- winter_2023, persistence ⚠, 5, cpsat: 10 of 30
+- winter_2023, persistence ⚠, 5, greedy: 10 of 30
 - winter_2023, last_day, 5, cpsat: 9 of 30
 - winter_2023, last_day, 5, greedy: 9 of 30
 
@@ -1585,9 +1585,9 @@ Savings vs ASAP as above; capacity exceeded = instances whose schedule uses more
 | slack | CI used | wiesner_ni: savings % [95% CI] | wiesner_ni: capacity exceeded | wiesner_int: savings % [95% CI] | wiesner_int: capacity exceeded |
 |---|---|---|---|---|---|
 | 5 | oracle | 22.04 [17.17, 26.84] | 11 of 30 | 25.50 [21.22, 29.90] | 18 of 30 |
-| 5 | forecast | 20.77 [15.89, 25.82] | 10 of 30 | 22.88 [18.45, 27.55] | 15 of 30 |
+| 5 | forecast ⚠ | 20.77 [15.89, 25.82] | 10 of 30 | 22.88 [18.45, 27.55] | 15 of 30 |
 | 5 | issued | 14.28 [8.98, 19.72] | 14 of 30 | 10.69 [4.77, 16.70] | 15 of 30 |
-| 5 | persistence | 2.10 [-6.07, 9.21] | 15 of 30 | 5.82 [-1.20, 12.08] | 20 of 30 |
+| 5 | persistence ⚠ | 2.10 [-6.07, 9.21] | 15 of 30 | 5.82 [-1.20, 12.08] | 20 of 30 |
 | 5 | last_day | 10.79 [6.39, 15.44] | 15 of 30 | 4.51 [-2.83, 11.32] | 19 of 30 |
 
 #### winter_2023
@@ -1595,15 +1595,15 @@ Savings vs ASAP as above; capacity exceeded = instances whose schedule uses more
 | slack | CI used | wiesner_ni: savings % [95% CI] | wiesner_ni: capacity exceeded | wiesner_int: savings % [95% CI] | wiesner_int: capacity exceeded |
 |---|---|---|---|---|---|
 | 5 | oracle | 28.43 [23.06, 33.96] | 12 of 30 | 32.75 [27.60, 37.99] | 17 of 30 |
-| 5 | forecast | 26.72 [21.19, 32.31] | 11 of 30 | 29.68 [24.50, 34.91] | 15 of 30 |
+| 5 | forecast ⚠ | 26.72 [21.19, 32.31] | 11 of 30 | 29.68 [24.50, 34.91] | 15 of 30 |
 | 5 | issued | 17.32 [12.39, 22.25] | 10 of 30 | 15.66 [10.33, 21.01] | 15 of 30 |
-| 5 | persistence | 9.57 [2.16, 16.86] | 11 of 30 | 12.45 [4.31, 20.15] | 18 of 30 |
+| 5 | persistence ⚠ | 9.57 [2.16, 16.86] | 11 of 30 | 12.45 [4.31, 20.15] | 18 of 30 |
 | 5 | last_day | 12.67 [6.52, 18.63] | 18 of 30 | 9.83 [1.26, 17.70] | 22 of 30 |
 
 ## Experiment C with issued forecasts
 
 Same instances as Experiment A at slack 1. CP-SAT savings % = (baseline - CP-SAT) / baseline x 100 on actual CI; mean [bootstrap 95% CI]. random_start = mean carbon of 100 seeded capacity-aware random schedules.
-The `forecast` and `persistence` rows use information from after the decision, so they are not achievable savings; the realistic case is the `issued` mode.
+⚠ The `forecast` and `persistence` rows use information from after the decision, so they are not achievable savings; the realistic case is the `issued` mode.
 Consistency with Experiment A (CP-SAT carbon, same instances): 300 compared, 0 mismatched.
 CP-SAT: 1 worker, seed 0, deterministic time limit 30, cost scale 1000 (mg CO2), time-indexed capacity rows on.
 Code fingerprint: `8dba552eb26134d710149a648d5d335d83bd663d01784087d75d599eccd1c92e`; git commit: 1afb6b4c74feca408e5fb3d73edcbb63c145256b.
@@ -1611,14 +1611,14 @@ Code fingerprint: `8dba552eb26134d710149a648d5d335d83bd663d01784087d75d599eccd1c
 | window | CI used | vs asap | vs random_start | vs latest_start | range of means |
 |---|---|---|---|---|---|
 | summer_2023 | oracle | 8.17 [6.74, 9.63] | 8.14 [7.19, 9.07] | 7.86 [6.09, 9.85] | 7.86 to 8.17 |
-| summer_2023 | forecast | 7.54 [6.07, 9.05] | 7.50 [6.54, 8.49] | 7.23 [5.42, 9.25] | 7.23 to 7.54 |
+| summer_2023 | forecast ⚠ | 7.54 [6.07, 9.05] | 7.50 [6.54, 8.49] | 7.23 [5.42, 9.25] | 7.23 to 7.54 |
 | summer_2023 | issued | 6.37 [4.79, 7.97] | 6.33 [5.19, 7.49] | 6.05 [4.07, 8.19] | 6.05 to 6.37 |
-| summer_2023 | persistence | 4.39 [1.93, 6.64] | 4.44 [3.07, 5.77] | 4.22 [2.49, 6.03] | 4.22 to 4.44 |
+| summer_2023 | persistence ⚠ | 4.39 [1.93, 6.64] | 4.44 [3.07, 5.77] | 4.22 [2.49, 6.03] | 4.22 to 4.44 |
 | summer_2023 | last_day | 4.99 [2.50, 7.27] | 5.04 [3.70, 6.38] | 4.84 [3.18, 6.59] | 4.84 to 5.04 |
 | winter_2023 | oracle | 8.87 [6.58, 11.41] | 9.09 [7.38, 10.89] | 9.11 [7.02, 11.22] | 8.87 to 9.11 |
-| winter_2023 | forecast | 8.05 [5.79, 10.62] | 8.27 [6.55, 10.13] | 8.30 [6.34, 10.38] | 8.05 to 8.30 |
+| winter_2023 | forecast ⚠ | 8.05 [5.79, 10.62] | 8.27 [6.55, 10.13] | 8.30 [6.34, 10.38] | 8.05 to 8.30 |
 | winter_2023 | issued | 6.72 [4.31, 9.37] | 6.96 [5.22, 8.84] | 7.01 [5.03, 9.08] | 6.72 to 7.01 |
-| winter_2023 | persistence | 5.03 [2.68, 7.70] | 5.21 [3.03, 7.40] | 5.20 [2.34, 7.74] | 5.03 to 5.21 |
+| winter_2023 | persistence ⚠ | 5.03 [2.68, 7.70] | 5.21 [3.03, 7.40] | 5.20 [2.34, 7.74] | 5.03 to 5.21 |
 | winter_2023 | last_day | 5.09 [2.72, 7.69] | 5.28 [3.10, 7.44] | 5.25 [2.17, 7.86] | 5.09 to 5.28 |
 
 Baseline caveats per window (from the oracle row; identical for every mode):
@@ -1630,19 +1630,19 @@ ASAP met every deadline in all 60 Experiment C instances, so the savings are mea
 Negative-savings instances (window, mode, baseline: count):
 - summer_2023, issued, asap: 2
 - summer_2023, issued, latest_start: 3
-- summer_2023, persistence, asap: 6
-- summer_2023, persistence, random_start: 3
-- summer_2023, persistence, latest_start: 7
+- summer_2023, persistence ⚠, asap: 6
+- summer_2023, persistence ⚠, random_start: 3
+- summer_2023, persistence ⚠, latest_start: 7
 - summer_2023, last_day, asap: 6
 - summer_2023, last_day, random_start: 3
 - summer_2023, last_day, latest_start: 3
-- winter_2023, forecast, latest_start: 1
+- winter_2023, forecast ⚠, latest_start: 1
 - winter_2023, issued, asap: 5
 - winter_2023, issued, random_start: 1
 - winter_2023, issued, latest_start: 2
-- winter_2023, persistence, asap: 4
-- winter_2023, persistence, random_start: 6
-- winter_2023, persistence, latest_start: 5
+- winter_2023, persistence ⚠, asap: 4
+- winter_2023, persistence ⚠, random_start: 6
+- winter_2023, persistence ⚠, latest_start: 5
 - winter_2023, last_day, asap: 7
 - winter_2023, last_day, random_start: 4
 - winter_2023, last_day, latest_start: 5
@@ -2029,4 +2029,4 @@ So the stored value is the last version, published too late for scheduling. Savi
 
 ## Test suite
 
-159 test functions, 1218 parametrized cases (results/test_counts.json).
+160 test functions, 1219 parametrized cases (results/test_counts.json).
