@@ -137,7 +137,7 @@ The NESO API overwrites its forecasts and keeps no history. This archive stored 
 | Name | carbon-intensity-forecast-tracking, national 48 hour forecast snapshots |
 | Creator | Nick Powell, https://github.com/nmpowell/carbon-intensity-forecast-tracking |
 | Version | commit `577c6c54a0c1ab8f35ad34d256b8d1ae34b52315` |
-| Licence | MIT for the repository (https://opensource.org/license/mit); the values come from the NESO API (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/) [VERIFY] |
+| Licence | MIT for the repository (https://github.com/nmpowell/carbon-intensity-forecast-tracking/blob/main/LICENSE); the values come from the NESO API (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/) [VERIFY] |
 | Modified | Yes: for each planning moment only values captured before it are used: the newest forecast (`issued`) or the last measured day (`last_day`). Where they end, the last known day is repeated (`src/issued.py`). |
 | Licence confirmed by human | YES |
 

@@ -36,8 +36,9 @@ trace data is redistributed in this repository.
 results/forecast_vintage.json, results/exp_a_issued.json, results/exp_a_trace_issued.json,
 results/exp_c_issued.json, results/exp_online_*.json, results/fig_edge.pdf and results/fig_edge.png are also derived from snapshots of the same NESO API stored by
 https://github.com/nmpowell/carbon-intensity-forecast-tracking (created by Nick Powell, Copyright (c) 2023
-Nick Powell, MIT licence, https://opensource.org/license/mit). The values in it come from the NESO API
-named above (CC BY 4.0).
+Nick Powell, MIT licence,
+https://github.com/nmpowell/carbon-intensity-forecast-tracking/blob/main/LICENSE). The values in
+it come from the NESO API named above (CC BY 4.0).
 
 Modified: for each planning moment only values that had been captured before it are used: the newest
 forecast (mode issued) or the last measured day (mode last_day). Where they end, the last known day is
