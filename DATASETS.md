@@ -107,7 +107,7 @@ Used by Experiments A and B on trace jobs (`exp_b_trace`, `exp_b_trace_summer`, 
 | Publisher | Alibaba Group, https://github.com/alibaba/clusterdata |
 | Licence | CC BY 4.0 (LICENSE file in the dataset's folder) [VERIFY] |
 | Citation asked for by the publisher | Weng et al., "MLaaS in the Wild: Workload Analysis and Scheduling in Large-Scale Heterogeneous GPU Clusters", NSDI 2022 [VERIFY] |
-| Licence confirmed by human | NO |
+| Licence confirmed by human | YES |
 
 | File (gitignored, `data/raw/alibaba_gpu_2020/`) | Bytes | SHA-256 published by the maintainers |
 |---|---|---|
@@ -135,7 +135,7 @@ The NESO API overwrites its forecasts and keeps no history. This archive stored 
 | Publisher | N. Powell, https://github.com/nmpowell/carbon-intensity-forecast-tracking |
 | Version | commit `577c6c54a0c1ab8f35ad34d256b8d1ae34b52315` |
 | Licence | MIT for the repository; the values come from the NESO API (CC BY 4.0) [VERIFY] |
-| Licence confirmed by human | NO |
+| Licence confirmed by human | YES |
 
 Nine monthly SQLite files, 26,738,688 bytes; names, sizes and SHA-256 are pinned in
 `scripts/fetch_forecasts.py`. Fields used: `window_utc`, `capture_utc`, `forecast` and `actual` (the
