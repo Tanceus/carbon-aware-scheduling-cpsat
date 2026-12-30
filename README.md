@@ -329,16 +329,16 @@ used here: compare its SHA-256 with `DATASETS.md`.
 
 ## 7. Related work
 
-All entries below still need to be checked against the publisher's page. [VERIFY] Results of a DOI and publisher check: `docs/citations.md`.
+Results of a DOI and publisher check: `docs/citations.md`.
 
-1. P. Wiesner, I. Behnke, D. Scheinert, K. Gontarska, L. Thamsen. "Let's Wait Awhile: How Temporal Workload Shifting Can Reduce Carbon Emissions in the Cloud." ACM/IFIP Middleware 2021. Temporal shifting of delay-tolerant jobs using grid-intensity forecasts. [VERIFY]
-2. T. Sukprasert, A. Souza, N. Bashir, D. Irwin, P. Shenoy. "On the Limitations of Carbon-Aware Temporal and Spatial Workload Shifting in the Cloud." EuroSys 2024. Bounds on what shifting can achieve. [VERIFY]
-3. T. Sukprasert, N. Bashir, A. Souza, D. Irwin, P. Shenoy. "On the Implications of Choosing Average versus Marginal Carbon Intensity Signals on Carbon-aware Optimizations." ACM e-Energy 2024. Why the average-vs-marginal limitation above matters. [VERIFY]
-4. W. A. Hanafy, Q. Liang, N. Bashir, D. Irwin, P. Shenoy. "CarbonScaler: Leveraging Cloud Workload Elasticity for Optimizing Carbon-Efficiency." Proc. ACM on Measurement and Analysis of Computing Systems (SIGMETRICS), 2023. Elastic scaling instead of fixed-size jobs. [VERIFY]
-5. A. Radovanovic et al. "Carbon-Aware Computing for Datacenters." IEEE Transactions on Power Systems, 2023. Production-scale temporal shifting with capacity curves. [VERIFY]
-6. R. Bostandoost, W. A. Hanafy, A. Lechowicz, N. Bashir, P. Shenoy, M. Hajiesmaili. "Data-driven Algorithm Selection for Carbon-Aware Scheduling." ACM SIGEnergy Energy Informatics Review, 2024. Closest in spirit to this study's question. [VERIFY]
-7. Google OR-Tools, Google LLC, v9.15. Software; CP-SAT solver, https://developers.google.com/optimization/cp/cp_solver. [VERIFY]
-8. A. Bruce, L. Ruff, J. Kelloway, F. MacMillan, A. Rogers. "Carbon Intensity Forecast Methodology." National Grid ESO (now NESO), January 2021. Source of the forecast and actual series used here. [VERIFY]
+1. P. Wiesner, I. Behnke, D. Scheinert, K. Gontarska, L. Thamsen. "Let's Wait Awhile: How Temporal Workload Shifting Can Reduce Carbon Emissions in the Cloud." ACM/IFIP Middleware 2021. Temporal shifting of delay-tolerant jobs using grid-intensity forecasts.
+2. T. Sukprasert, A. Souza, N. Bashir, D. Irwin, P. Shenoy. "On the Limitations of Carbon-Aware Temporal and Spatial Workload Shifting in the Cloud." EuroSys 2024. Bounds on what shifting can achieve.
+3. T. Sukprasert, N. Bashir, A. Souza, D. Irwin, P. Shenoy. "On the Implications of Choosing Average versus Marginal Carbon Intensity Signals on Carbon-aware Optimizations." ACM e-Energy 2024. Why the average-vs-marginal limitation above matters.
+4. W. A. Hanafy, Q. Liang, N. Bashir, D. Irwin, P. Shenoy. "CarbonScaler: Leveraging Cloud Workload Elasticity for Optimizing Carbon-Efficiency." Proc. ACM on Measurement and Analysis of Computing Systems (SIGMETRICS), 2023. Elastic scaling instead of fixed-size jobs.
+5. A. Radovanovic et al. "Carbon-Aware Computing for Datacenters." IEEE Transactions on Power Systems, 2023. Production-scale temporal shifting with capacity curves.
+6. R. Bostandoost, W. A. Hanafy, A. Lechowicz, N. Bashir, P. Shenoy, M. Hajiesmaili. "Data-driven Algorithm Selection for Carbon-Aware Scheduling." ACM SIGEnergy Energy Informatics Review, 2024. Closest in spirit to this study's question.
+7. Google OR-Tools, Google LLC, v9.15. Software; CP-SAT solver, https://developers.google.com/optimization/cp/cp_solver.
+8. A. Bruce, L. Ruff, J. Kelloway, F. MacMillan, A. Rogers. "Carbon Intensity Forecast Methodology." National Grid ESO (now NESO), January 2021. Source of the forecast and actual series used here.
 
 ## 8. Citation
 

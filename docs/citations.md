@@ -1,8 +1,8 @@
 # Citation check for README section 7
 
 Checked 2026-11-25. Each entry records the metadata as found at the URL
-checked, then how it compares with the README entry. The `[VERIFY]` tags in
-the README are left in place: the author removes them after reading this file.
+checked, then how it compares with the README entry. The author checked the
+README entries against this file.
 
 How each source was checked:
 
