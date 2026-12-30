@@ -28,6 +28,9 @@ feasible set and the optimum are unchanged; they give CP-SAT's LP relaxation
 the classic time-indexed bound. On 100-job test instances this turned
 time-limited FEASIBLE results into proven optima in seconds.
 
+Capacity already taken by jobs outside the instance (``Instance.occupied``, online
+scheduling only) enters as fixed intervals and lowers the right-hand side of the rows.
+
 Objective: minimise ``sum_j sum_s x[j,s] * cost[j,s]`` where
 ``cost[j,s] = round(COST_SCALE * power_kw_j * slot_hours * sum(ci[s : s + d_j]))``,
 i.e. integer milligrams of CO2 at ``COST_SCALE = 1000`` (see ``params.py``).
@@ -52,6 +55,7 @@ import math
 import time
 from collections.abc import Mapping
 from dataclasses import dataclass
+from itertools import groupby
 
 from ortools.sat.python import cp_model
 
@@ -147,9 +151,23 @@ def _add_capacity_rows(model, instance: Instance, name: str, cap: int, start_lit
             s = job.release + offset
             for t in range(s, s + job.duration):
                 rows[t].append((lit, qty))
-    for row in rows:
-        if row and sum(q for _, q in row) > cap:
-            model.add(cp_model.LinearExpr.weighted_sum([v for v, _ in row], [q for _, q in row]) <= cap)
+    taken = instance.occupied.get(name, [0] * instance.horizon)
+    for row, used in zip(rows, taken, strict=True):
+        if row and sum(q for _, q in row) > cap - used:
+            model.add(
+                cp_model.LinearExpr.weighted_sum([v for v, _ in row], [q for _, q in row]) <= cap - used
+            )
+
+
+def _occupied_blocks(row) -> list[tuple[int, int, int]]:
+    """(start, length, level) of the stretches of a row with a constant level above zero."""
+    out, t = [], 0
+    for level, group in groupby(row):
+        n = len(list(group))
+        if level:
+            out.append((t, n, level))
+        t += n
+    return out
 
 
 def solve(
@@ -195,6 +213,9 @@ def solve(
                 ivs.append(intervals[job.id])
                 demands.append(qty)
         if ivs:
+            for k, (t, length, level) in enumerate(_occupied_blocks(instance.occupied.get(name, ()))):
+                ivs.append(model.new_fixed_size_interval_var(t, length, f"busy_{name}_{k}"))
+                demands.append(level)
             model.add_cumulative(ivs, demands, cap)
         if params.time_indexed_capacity_rows:
             _add_capacity_rows(model, instance, name, cap, start_lits)

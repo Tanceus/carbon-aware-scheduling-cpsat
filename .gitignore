@@ -13,6 +13,7 @@ __pycache__/
 .env*
 *.env
 REPORT.md
+reports/
 
 # local working rules (not published)
 CLAUDE.md

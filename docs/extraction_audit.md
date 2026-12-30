@@ -48,7 +48,8 @@ commercial CI data adapter, container files, and all report-integrity code.
 | reporting module | a crypto helper module | none |
 
 Result for this repository: **zero** imports of any of the above. `src/` imports
-only the standard library and `ortools` (see the grep in REPORT section 1.3).
+only the standard library and `ortools`, except that `src/trace.py`, added in version 0.4.0,
+also uses `numpy` and `pandas` (check with `grep -rhE "^(import|from)" src`).
 The account-scoping id field had no role in any scheduling decision and was not
 carried over (if ever needed, the agreed name is `stream_id`).
 
@@ -149,7 +150,7 @@ extracted.
 | Objective scale | `int()` truncation, scale 1 | rounding at `COST_SCALE = 1000` (milligrams), documented in `src/scheduler/cpsat.py` |
 | Objective vs reported metric | `power_kw` vs `kwh` | one quantity: `power_kw x slot hours x CI` |
 | Solver params | wall-clock 30 s, all cores, no seed | `src/scheduler/params.py`: 1 worker, fixed seed, deterministic time limit |
-| Status | FEASIBLE reported as if optimal; silent fallback | status string returned with every solve; no fallback |
+| Status | FEASIBLE reported as if optimal; silent fallback | status string returned with every solve; no fallback (only the online simulator, added in 0.4.0, uses greedy's plan where a re-plan returns none, and counts it) |
 | Counterfactual | slot-0 intensity, clamped at 0 | `src/baselines.py`: ASAP, random start, latest start; savings may be negative |
 | Priorities, precedence | yes | not extracted (out of scope for this study) |
 

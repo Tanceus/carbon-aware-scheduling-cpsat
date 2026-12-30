@@ -3,8 +3,10 @@
 Read 2026-11-26 from the papers themselves (versions listed per entry; DOIs
 and published metadata are in `docs/citations.md`). Summaries are paraphrased.
 
-**Our thesis:** CP-SAT beats greedy only under capacity contention plus slack;
-~0 otherwise; never worse.
+**Our thesis at the time of reading** (version 0.1): CP-SAT beats greedy only under
+capacity contention plus slack; ~0 otherwise; never worse. Later results narrowed it:
+a time-limited CP-SAT run can be worse than greedy, and most of the advantage
+disappears against stronger heuristics and when jobs arrive online (see README).
 
 The question each note answers: does this paper already show that thesis?
 None does. All five schedule each job (or each application) on its own, or

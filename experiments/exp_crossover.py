@@ -1,7 +1,7 @@
 """Experiments B and D: where does CP-SAT beat greedy? (the crossover map)
 
 One command per run:
-    python experiments/exp_crossover.py [--section exp_b|exp_d] [--window W] [--workers K]
+    python experiments/exp_crossover.py [--section exp_b|exp_d|exp_b_trace] [--window W] [--workers K]
 
 Sections (experiments/config.yaml):
 * ``exp_b``: single resource (GPU count), default synthetic workload; run on
@@ -9,6 +9,11 @@ Sections (experiments/config.yaml):
   robustness rerun with the same jobs).
 * ``exp_d``: scale and two resources: training / batch / ETL job mix with
   GPU-count and power (watts) capacity, both enforced by ``AddCumulative``.
+* ``exp_b_trace``: the ``exp_b`` grid with jobs sampled from the Alibaba GPU
+  cluster trace (src/trace.py) instead of synthetic ones. Slot 0 is midnight,
+  on the weekday of the sampled trace day.
+* ``exp_scaling``, ``exp_scaling_trace``: one contention and slack level, more job
+  counts, for solve time and gap against size; one figure for both.
 
 Writes ``results/<output>[_<window>].json`` and the section's figures
 (``<figure_prefix>[_<window>]_gap_heatmap.pdf`` and ``..._runtime.pdf``); the
@@ -61,10 +66,12 @@ import common  # noqa: E402
 from src import jobs as J  # noqa: E402
 from src import metrics as M  # noqa: E402
 from src import seeds  # noqa: E402
+from src import trace as T  # noqa: E402
 from src.scheduler import asap, cpsat, greedy, wiesner  # noqa: E402
 from src.scheduler.params import SolverParams  # noqa: E402
 
 WIESNER = ("wiesner_ni", "wiesner_int")
+SCALING = ("exp_scaling", "exp_scaling_trace")
 _STATE: dict = {}
 
 
@@ -101,12 +108,26 @@ def task_key(t: tuple) -> str:
 
 
 def make_jobs(sec: dict, n: int, slack: float, seed: int):
+    if sec.get("workload", "default") == "trace":
+        return T.sample_jobs(common.trace_pool(), T.TraceSpec(n_jobs=n, slack_ratio=slack), seed)[0]
     if sec.get("workload", "default") == "mix":
         return J.generate_mix(J.MixSpec(n_jobs=n, slack_ratio=slack), seed)
     return J.generate_jobs(J.WorkloadSpec(n_jobs=n, slack_ratio=slack), seed)
 
 
+def start_candidates(sec: dict, series, h_max: int, n: int, jobs_seed: int) -> list[int]:
+    """Start slots an instance may use: any valid one, or for trace jobs only midnights
+    of the sampled trace day's weekday."""
+    ok = series.valid_starts(h_max, (sec["ci_mode"], "oracle"))
+    if sec.get("workload", "default") != "trace":
+        return ok
+    _, day = T.sample_jobs(common.trace_pool(), T.TraceSpec(n_jobs=n, slack_ratio=0), jobs_seed)
+    return T.aligned_starts(ok, series.slot_time, day)
+
+
 def workload_defaults(sec: dict) -> dict:
+    if sec.get("workload", "default") == "trace":
+        return T.TraceSpec(n_jobs=0, slack_ratio=0).as_dict()
     if sec.get("workload", "default") == "mix":
         return J.MixSpec(n_jobs=0, slack_ratio=0).as_dict()
     return J.WorkloadSpec(n_jobs=0, slack_ratio=0).as_dict()
@@ -122,7 +143,7 @@ def build_instance(cfg: dict, section: str, series, n: int, c_val: float, s_val:
     h_max = max(
         J.required_horizon(make_jobs(sec, n, s, jobs_seed), sec["tail_slots"]) for s in sec["slack"].values()
     )
-    starts_ok = series.valid_starts(h_max, (sec["ci_mode"], "oracle"))
+    starts_ok = start_candidates(sec, series, h_max, n, jobs_seed)
     offset = starts_ok[seeds.rand_int(seeds.rng(offset_seed), 0, len(starts_ok) - 1)]
 
     job_set = make_jobs(sec, n, s_val, jobs_seed)
@@ -446,6 +467,40 @@ def long_limit_summary(cfg: dict, section: str, recs: list[dict], long_recs: lis
     return {"config": ll, "cells": out}
 
 
+def read_checkpoint(path: Path, fingerprint: str) -> dict[str, dict]:
+    """Finished records written by the same code; a line cut off by a crash is ignored."""
+    done: dict[str, dict] = {}
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if row.pop("_code", None) == fingerprint:
+                done[row["key"]] = row
+    return done
+
+
+def run_checkpointed(
+    pool, fn, tasks: list[tuple], path: Path, fingerprint: str, fresh: bool, key=task_key
+) -> dict:
+    """Run ``fn`` on every task that is not in the checkpoint; save each record at once."""
+    done = {} if fresh else read_checkpoint(path, fingerprint)
+    todo = [t for t in tasks if key(t) not in done]
+    print(f"  {path.stem}: {len(tasks)} tasks, {len(tasks) - len(todo)} already done", flush=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    t0 = time.perf_counter()
+    with open(path, "w" if fresh else "a", encoding="utf-8") as fh:
+        fh.write("\n" if not fresh and path.stat().st_size else "")  # never append to a cut-off line
+        for k, rec in enumerate(pool.imap_unordered(fn, todo), 1):
+            fh.write(json.dumps({**rec, "_code": fingerprint}) + "\n")
+            fh.flush()
+            done[rec["key"]] = rec
+            if k % 25 == 0 or k == len(todo):
+                print(f"  {k}/{len(todo)} done, {time.perf_counter() - t0:.0f}s elapsed", flush=True)
+    return done
+
+
 def build_tasks(sec: dict, limit: int | None) -> list[tuple]:
     n_inst = limit or sec["n_instances"]
     tasks = [
@@ -461,7 +516,7 @@ def build_tasks(sec: dict, limit: int | None) -> list[tuple]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Experiments B and D (crossover)")
-    ap.add_argument("--section", default="exp_b", choices=("exp_b", "exp_d"))
+    ap.add_argument("--section", default="exp_b", choices=("exp_b", "exp_d", "exp_b_trace", *SCALING))
     ap.add_argument("--window", help="data window (default: the section's first window)")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     ap.add_argument("--limit", type=int, help="instances per cell (smoke runs only)")
@@ -494,43 +549,25 @@ def main() -> int:
         tasks = build_tasks(sec, args.limit)
         prov = common.provenance(cfg, window)  # recorded before any solve
         fingerprint = prov["git"]["code_sha256"]
-        partial = common.RESULTS / "tmp" / f"{stem}{'_smoke' if smoke else ''}_partial.jsonl"
-        done: dict[str, dict] = {}
-        if partial.exists() and not args.fresh:
-            for line in partial.read_text(encoding="utf-8").splitlines():
-                row = json.loads(line)
-                if row.get("_code") == fingerprint:
-                    done[row["key"]] = row
-        todo = [t for t in tasks if task_key(t) not in done]
+        tmp = common.RESULTS / "tmp"
+        name = f"{stem}{'_smoke' if smoke else ''}"
         print(
             f"{section} [{window}]{' warm start' if warm else ''}: {len(tasks)} instances, "
-            f"{len(done)} already done, {len(todo)} to run, {args.workers} workers",
+            f"{args.workers} workers",
             flush=True,
         )
-        partial.parent.mkdir(parents=True, exist_ok=True)
-        t0 = time.perf_counter()
         with Pool(args.workers, initializer=_init_worker, initargs=(cfg, section, window, warm)) as pool:
-            with open(partial, "w" if args.fresh else "a", encoding="utf-8") as fh:
-                for k, rec in enumerate(pool.imap_unordered(run_instance, todo), 1):
-                    rec["_code"] = fingerprint
-                    fh.write(json.dumps(rec) + "\n")
-                    fh.flush()
-                    done[rec["key"]] = rec
-                    if k % 25 == 0 or k == len(todo):
-                        print(f"  {k}/{len(todo)} done, {time.perf_counter() - t0:.0f}s elapsed", flush=True)
-
+            partial = tmp / f"{name}_partial.jsonl"
+            done = run_checkpointed(pool, run_instance, tasks, partial, fingerprint, args.fresh)
             recs = [done[task_key(t)] for t in sorted(tasks, key=lambda t: (t[0], t[1], t[3], t[5]))]
-            for r in recs:
-                r.pop("_code", None)
             cells = summarise(cfg, recs, section)
 
             long_tasks = long_limit_tasks(sec, cells, n_inst)
             long_recs = []
             if long_tasks:
-                print(f"  long limit: {len(long_tasks)} solves", flush=True)
-                t1 = time.perf_counter()
-                long_recs = list(pool.imap_unordered(run_long, long_tasks))
-                print(f"  long limit done in {time.perf_counter() - t1:.0f}s", flush=True)
+                partial = tmp / f"{name}_long_partial.jsonl"
+                done_long = run_checkpointed(pool, run_long, long_tasks, partial, fingerprint, args.fresh)
+                long_recs = [done_long[task_key(t)] for t in long_tasks]
 
         result = {
             "experiment": sec["experiment"],
@@ -543,6 +580,7 @@ def main() -> int:
                 "crossover = bootstrap 95% CI lower bound > 0"
             ),
             **prov,
+            **({"trace": common.trace_info()} if sec.get("workload") == "trace" else {}),
             "finished_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "config": {section: sec, "solver": cfg["solver"], "seeds": cfg["seeds"]},
             "solver_params": SolverParams.from_config(cfg["solver"]).as_dict(),
@@ -564,6 +602,11 @@ def main() -> int:
 
     import plots
 
+    if section in SCALING:
+        files = [out.parent / f"{cfg[s]['output']}.json" for s in SCALING]
+        if all(f.exists() for f in files):
+            print(f"wrote {plots.scaling_figure(files, out.parent)}")
+        return 0
     for f in plots.exp_b_figures(out, out.parent):
         print(f"wrote {f}")
     return 0

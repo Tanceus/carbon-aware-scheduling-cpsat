@@ -1,0 +1,264 @@
+{
+ "check": "stored API forecast against forecasts by issue time",
+ "unit": "gCO2/kWh, mean absolute error against the actual intensity",
+ "created_utc": "2026-12-29T04:44:02Z",
+ "datasets": [
+  {
+   "name": "NESO GB Carbon Intensity API, national half-hourly",
+   "window": "summer",
+   "start": "2026-06-01T00:00Z",
+   "end_exclusive": "2026-08-30T00:00Z",
+   "file": "gb_20260601_20260830.csv",
+   "sha256": "556744bb1cb4616e7be09c720e253016f2d9929037c1affbeea5ca14c4b1604a",
+   "fetched_at_utc": "2026-11-25T03:48:43Z",
+   "days_used": 89,
+   "days_total": 90
+  },
+  {
+   "name": "NESO GB Carbon Intensity API, national half-hourly",
+   "window": "summer_2023",
+   "start": "2023-06-01T00:00Z",
+   "end_exclusive": "2023-09-01T00:00Z",
+   "file": "gb_20230601_20230901.csv",
+   "sha256": "af534ba61512fe6fe72898de8885cd5dc8be9df33f75f21f8cd8d63cf643d871",
+   "fetched_at_utc": "2026-12-27T08:09:36Z",
+   "days_used": 91,
+   "days_total": 92
+  },
+  {
+   "name": "NESO GB Carbon Intensity API, national half-hourly",
+   "window": "winter_2023",
+   "start": "2023-11-01T00:00Z",
+   "end_exclusive": "2024-02-01T00:00Z",
+   "file": "gb_20231101_20240201.csv",
+   "sha256": "47bb7d2d71a999439f488f1ffdcb1daa73888ee340563c717cd884a66473cfbd",
+   "fetched_at_utc": "2026-12-27T08:10:03Z",
+   "days_used": 92,
+   "days_total": 92
+  }
+ ],
+ "python": "3.13.0",
+ "libraries": {
+  "ortools": "9.15.6755",
+  "numpy": "2.4.6",
+  "pandas": "3.1.1",
+  "matplotlib": "3.11.2",
+  "pyyaml": "6.0.4",
+  "requests": "2.34.2"
+ },
+ "git": {
+  "commit": "50873c3ee0fb0efb65ad074ff3ca324364a6ccd3",
+  "dirty": false,
+  "dirty_scope": "tracked and untracked files outside results/",
+  "note": null,
+  "code_sha256": "f7a75e28bb6e6bb65abdc1e58044c9eff1d0d402744dcd0a8a3db323364940e8"
+ },
+ "archive": {
+  "national_2023-06.sqlite": "be24b1d4be6c6c1713e51b8434ce7198cc731a229f3209dd89ae81562c8203cc",
+  "national_2023-07.sqlite": "a98ac1f64236c167b23a237475365d7d29480aca2ae0ce7f0351cba640d88ff0",
+  "national_2023-08.sqlite": "13aaf3d58194b02756f1fcdb01e5d2b7fdacc16c8b7d27d4e2256abd555f04c7",
+  "national_2023-11.sqlite": "ad60726edfc19d496fc2ff9d7e49dfe51be66e4cbbc06be024338f5ebd26450b",
+  "national_2023-12.sqlite": "6585e773f070917e8b11bfbfe84193649479f77204926dbf21d723da7914c55d",
+  "national_2024-01.sqlite": "b73de1117355716c95bbcd50e5db0bf05e71829072d13c4147194d3e2c616102",
+  "national_2024-02.sqlite": "e6192c9d11bc300ebe76277de4a54154088545296958223aaf636abc59ac36e7",
+  "national_2026-07.sqlite": "7c313b71a35ec8c2e45499d9e4b6d4595932210b21416708c4507edc69b5d31f",
+  "national_2026-08.sqlite": "172d208ae4bc5eb873025791b78c09dacaff000245b5c977ad290c89dfeebff0"
+ },
+ "config": {
+  "forecast_vintage": {
+   "windows": [
+    "summer",
+    "summer_2023",
+    "winter_2023"
+   ],
+   "leads_h": [
+    1,
+    6,
+    12,
+    24,
+    36,
+    47
+   ],
+   "max_age_slots": 6
+  }
+ },
+ "windows": {
+  "summer": {
+   "valid_slots": 4272,
+   "slots_with_capture": 737,
+   "slots_in_window": 4320,
+   "by_lead": [
+    {
+     "lead_h": 1,
+     "slots": 1923,
+     "mae_archived": 18.391575663026522,
+     "mae_stored": 10.90535621424857,
+     "stored_identical": 119
+    },
+    {
+     "lead_h": 6,
+     "slots": 1903,
+     "mae_archived": 27.15501839201261,
+     "mae_stored": 10.937467157120336,
+     "stored_identical": 53
+    },
+    {
+     "lead_h": 12,
+     "slots": 1894,
+     "mae_archived": 27.640971488912356,
+     "mae_stored": 10.748152059134108,
+     "stored_identical": 37
+    },
+    {
+     "lead_h": 24,
+     "slots": 1883,
+     "mae_archived": 26.937865108868827,
+     "mae_stored": 10.884758364312267,
+     "stored_identical": 27
+    },
+    {
+     "lead_h": 36,
+     "slots": 1853,
+     "mae_archived": 26.898003237992445,
+     "mae_stored": 10.983810037776578,
+     "stored_identical": 26
+    },
+    {
+     "lead_h": 47,
+     "slots": 699,
+     "mae_archived": 28.05722460658083,
+     "mae_stored": 11.101573676680973,
+     "stored_identical": 10
+    }
+   ],
+   "newest_value_seen_after_the_slot": {
+    "slots": 2073,
+    "mae_archived": 10.932947419199229,
+    "mae_stored": 10.932947419199229,
+    "stored_identical": 2073
+   },
+   "still_changing_after_the_slot": {
+    "slots": 2071,
+    "changed": 0
+   }
+  },
+  "summer_2023": {
+   "valid_slots": 4368,
+   "slots_with_capture": 4058,
+   "slots_in_window": 4416,
+   "by_lead": [
+    {
+     "lead_h": 1,
+     "slots": 4367,
+     "mae_archived": 15.337760476299518,
+     "mae_stored": 9.179528280283948,
+     "stored_identical": 225
+    },
+    {
+     "lead_h": 6,
+     "slots": 4367,
+     "mae_archived": 22.494160751087705,
+     "mae_stored": 9.1790702999771,
+     "stored_identical": 96
+    },
+    {
+     "lead_h": 12,
+     "slots": 4367,
+     "mae_archived": 26.300435081291504,
+     "mae_stored": 9.177925349209984,
+     "stored_identical": 55
+    },
+    {
+     "lead_h": 24,
+     "slots": 4367,
+     "mae_archived": 27.90634302724983,
+     "mae_stored": 9.179528280283948,
+     "stored_identical": 54
+    },
+    {
+     "lead_h": 36,
+     "slots": 4351,
+     "mae_archived": 26.635256262928063,
+     "mae_stored": 9.16019305906688,
+     "stored_identical": 62
+    },
+    {
+     "lead_h": 47,
+     "slots": 3966,
+     "mae_archived": 26.550176500252142,
+     "mae_stored": 9.214573877962684,
+     "stored_identical": 45
+    }
+   ],
+   "newest_value_seen_after_the_slot": {
+    "slots": 4368,
+    "mae_archived": 9.177884615384615,
+    "mae_stored": 9.177884615384615,
+    "stored_identical": 4368
+   },
+   "still_changing_after_the_slot": {
+    "slots": 4368,
+    "changed": 0
+   }
+  },
+  "winter_2023": {
+   "valid_slots": 4416,
+   "slots_with_capture": 3982,
+   "slots_in_window": 4416,
+   "by_lead": [
+    {
+     "lead_h": 1,
+     "slots": 4416,
+     "mae_archived": 14.815896739130435,
+     "mae_stored": 8.680253623188406,
+     "stored_identical": 178
+    },
+    {
+     "lead_h": 6,
+     "slots": 4416,
+     "mae_archived": 21.20991847826087,
+     "mae_stored": 8.680253623188406,
+     "stored_identical": 73
+    },
+    {
+     "lead_h": 12,
+     "slots": 4416,
+     "mae_archived": 23.578351449275363,
+     "mae_stored": 8.680253623188406,
+     "stored_identical": 53
+    },
+    {
+     "lead_h": 24,
+     "slots": 4416,
+     "mae_archived": 24.81453804347826,
+     "mae_stored": 8.680253623188406,
+     "stored_identical": 61
+    },
+    {
+     "lead_h": 36,
+     "slots": 4416,
+     "mae_archived": 27.567481884057973,
+     "mae_stored": 8.680253623188406,
+     "stored_identical": 47
+    },
+    {
+     "lead_h": 47,
+     "slots": 3971,
+     "mae_archived": 29.043565852430117,
+     "mae_stored": 8.726265424326366,
+     "stored_identical": 34
+    }
+   ],
+   "newest_value_seen_after_the_slot": {
+    "slots": 4416,
+    "mae_archived": 8.680253623188406,
+    "mae_stored": 8.680253623188406,
+    "stored_identical": 4416
+   },
+   "still_changing_after_the_slot": {
+    "slots": 4416,
+    "changed": 0
+   }
+  }
+ }
+}

@@ -8,6 +8,7 @@ import math
 import subprocess
 import sys
 from datetime import UTC, datetime
+from functools import lru_cache
 from importlib import metadata
 from pathlib import Path
 
@@ -18,10 +19,13 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src import data  # noqa: E402
+from src import data, issued, trace  # noqa: E402
 
 RESULTS = ROOT / "results"
 RAW = ROOT / "data" / "raw"
+TRACE_DIR = RAW / "alibaba_gpu_2020"
+TRACE_POOL = TRACE_DIR / "jobs.csv"  # written by scripts/extract_trace.py
+ISSUED_DIR = RAW / "gb_issued_forecasts"
 PACKAGES = ("ortools", "numpy", "pandas", "matplotlib", "pyyaml", "requests")
 
 
@@ -41,6 +45,42 @@ def load_window(cfg: dict, name: str) -> data.Series:
     if not path.exists():
         raise SystemExit(f"missing {path}; run: python scripts/fetch_gb.py --window {name}")
     return data.load(path, w["start"], w["end"], cfg["data"]["slot_minutes"])
+
+
+def issued_files() -> list[Path]:
+    files = sorted(ISSUED_DIR.glob("national_*.sqlite"))
+    if not files:
+        raise SystemExit(f"no files in {ISSUED_DIR}; run: python scripts/fetch_forecasts.py")
+    return files
+
+
+def load_information(cfg: dict, window: str, max_age: int) -> dict:
+    """What a scheduler could know at each slot of a window (src/issued.py)."""
+    series = load_window(cfg, window)
+    first = issued.slot_of(series.start)
+    archive = issued.load(issued_files(), first - 8 * issued.DAY, first + series.n_slots)
+    return issued.information(archive, first, series.n_slots, max_age)
+
+
+@lru_cache(maxsize=1)
+def trace_pool() -> trace.Pool:
+    if not TRACE_POOL.exists():
+        raise SystemExit(
+            f"missing {TRACE_POOL}; run: python scripts/fetch_trace.py, then python scripts/extract_trace.py"
+        )
+    return trace.load_pool(TRACE_POOL)
+
+
+def trace_info() -> dict:
+    """Which job pool a trace experiment used."""
+    pool = trace_pool()
+    return {
+        "name": "Alibaba GPU cluster trace 2020 (cluster-trace-gpu-v2020)",
+        "file": TRACE_POOL.name,
+        "sha256": sha256_file(TRACE_POOL),
+        "jobs": len(pool.rows),
+        "days": len(pool.by_day),
+    }
 
 
 def sha256_file(path: Path) -> str:
@@ -150,6 +190,53 @@ def bootstrap_mean_ci(values, seed: int, resamples: int = 10_000, level: float =
     alpha = (1 - level) / 2
     out["lo"] = float(np.quantile(means, alpha))
     out["hi"] = float(np.quantile(means, 1 - alpha))
+    return out
+
+
+def bootstrap_diff_ci(a, b, seed: int, resamples: int = 10_000, level: float = 0.95) -> dict:
+    """Percentile bootstrap CI of ``mean(a) - mean(b)`` for two independent samples."""
+    x, y = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+    out = {"n_a": int(x.size), "n_b": int(y.size), "mean": None, "lo": None, "hi": None}
+    if x.size and y.size:
+        out["mean"] = mean(x) - mean(y)
+    if x.size < 2 or y.size < 2:
+        return out
+    rng = np.random.Generator(np.random.PCG64(seed))
+    means = [v[rng.integers(0, v.size, size=(resamples, v.size))].mean(axis=1) for v in (x, y)]
+    diff = means[0] - means[1]
+    alpha = (1 - level) / 2
+    out["lo"], out["hi"] = float(np.quantile(diff, alpha)), float(np.quantile(diff, 1 - alpha))
+    return out
+
+
+def sign_flip_p(values, seed: int, exact_max: int = 16, draws: int = 100_000) -> float | None:
+    """One-sided sign-flip randomization test. H0: symmetric about zero; statistic: the mean.
+    Zeros are unchanged by a flip and drop out. Exact up to ``exact_max`` non-zero values,
+    seeded Monte Carlo above, p = (1 + hits) / (1 + draws). ``None`` without data."""
+    x = np.asarray(values, dtype=float)
+    if x.size == 0:
+        return None
+    x = x[x != 0]
+    k = x.size
+    if k == 0:
+        return 1.0
+    observed = math.fsum(x)
+    tol = 1e-9 * math.fsum(abs(x))  # sums that tie with the observed one count as at least as large
+    if k <= exact_max:
+        bits = (np.arange(2**k)[:, None] >> np.arange(k)) & 1
+        return int(((1 - 2 * bits) @ x >= observed - tol).sum()) / 2**k
+    rng = np.random.Generator(np.random.PCG64(seed))
+    signs = 1 - 2 * rng.integers(0, 2, size=(draws, k), dtype=np.int8)
+    return (1 + int((signs @ x >= observed - tol).sum())) / (1 + draws)
+
+
+def holm(pvalues: list[float]) -> list[float]:
+    """Holm step-down adjusted p-values, in the input order."""
+    m = len(pvalues)
+    out, running = [0.0] * m, 0.0
+    for rank, i in enumerate(sorted(range(m), key=lambda i: pvalues[i])):
+        running = max(running, min(1.0, (m - rank) * pvalues[i]))
+        out[i] = running
     return out
 
 
