@@ -487,3 +487,44 @@ def test_modes_that_use_later_information_are_marked():
         if line.startswith("|"):  # table lines: no cell names such a mode without the mark
             assert "| forecast |" not in line and "| persistence |" not in line
     assert S.LATE_MODES == plots.LATE_MODES and S.mode_label("issued") == "issued"
+    for title in S.ISSUED_LABEL:  # the README table that names the modes in words
+        heads = [x for x in readme if x.startswith("| jobs | window |") and S.ISSUED_LABEL[title] in x]
+        assert len(heads) == 1 and f"| {S.mode_label(title)}: {S.ISSUED_LABEL[title]} |" in heads[0]
+
+
+def _share_closed(name: str) -> dict:
+    """Share of greedy's mean gap that the best heuristic closes, same instances, capacity short."""
+    pairs: dict = {}
+    for o in S.load(name)["instances"]:
+        g = o["gap_pct"]
+        if o["contention"] != "low" and None not in (g["greedy"], g["best"]):
+            pairs.setdefault((o["slack"], o["contention"], o["n_jobs"]), []).append((g["greedy"], g["best"]))
+    out = {}
+    for key, v in pairs.items():
+        greedy, best = (sum(x) for x in zip(*v, strict=True))
+        if greedy > 0:
+            out[key] = 1 - best / greedy
+    return out
+
+
+def test_plain_summary_at_the_top_of_the_readme_holds():
+    top = S.README.read_text(encoding="utf-8").split("Status: research code")[0]
+    assert "With loose slack, the best of three closes most of that gap" in top
+    assert "with medium slack it closes less than half of it in some cells" in top
+    names = ("exp_b_crossover", "exp_b_crossover_summer", "exp_b_trace", "exp_b_trace_summer")
+    shares = [_share_closed(f"heuristics_{n}.json") for n in names]
+    loose = [v for s in shares for k, v in s.items() if k[0] == "loose"]
+    medium = [v for s in shares for k, v in s.items() if k[0] == "med" and k[2] >= 100]
+    assert len(loose) == 40 and min(loose) > 0.5
+    assert min(medium) < 0.5
+
+    assert "greedy never placed every job there" in top
+    cells: dict = {}
+    for o in S.load("exp_b_crossover.json")["instances"]:
+        cells.setdefault((o["slack"], o["contention"], o["n_jobs"]), []).append(o)
+    hatched = {k: v for k, v in cells.items() if all(o["gap_pct"] is None for o in v)}
+    assert hatched and all(o["greedy"]["unscheduled"] > 0 for v in hatched.values() for o in v)
+    tight = [v for k, v in hatched.items() if k[0] == "tight"]
+    assert tight
+    for v in tight:  # "nearly all cases have no valid schedule at all"
+        assert sum(o["cpsat"]["status"] == "INFEASIBLE" for o in v) >= 0.9 * len(v)

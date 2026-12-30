@@ -1205,8 +1205,9 @@ def mode_label(mode: str) -> str:
 
 
 LATE_NOTE = (
-    "⚠ The `forecast` and `persistence` rows use information from after the decision, so they are not "
-    "achievable savings; the realistic case is the `issued` mode"
+    "⚠ `forecast` and `persistence` use information from after the decision (`persistence` only for slots "
+    "more than 24 hours ahead), so they are not achievable savings; the realistic versions are the modes "
+    "`issued` and `last_day`"
 )
 
 
@@ -1523,7 +1524,7 @@ def issued_section(results: tuple[dict, dict]) -> list[str]:
         "Pre-registered in `docs/preregistration.md`, section 4. Every job is planned once, at the "
         "instance's first slot; scored on actual intensity. Modes:",
         "",
-        *[f"- {m}: {ISSUED_LABEL[m]}" for m in modes],
+        *[f"- {mode_label(m)}: {ISSUED_LABEL[m]}" for m in modes],
         "",
         f"CP-SAT at slack {f['cases'][0]['slack']:g}, savings vs ASAP, % [bootstrap 95% CI]:",
         "",
@@ -1597,7 +1598,7 @@ def readme_issued(synthetic: dict, trace: dict) -> list[str]:
         "archive kept the forecasts by issue time. CP-SAT savings vs ASAP at slack "
         f"{f['cases'][0]['slack']:g}, % [bootstrap 95% CI]:",
         "",
-        "| jobs | window | " + " | ".join(ISSUED_LABEL[m] for m in modes) + " |",
+        "| jobs | window | " + " | ".join(f"{mode_label(m)}: {ISSUED_LABEL[m]}" for m in modes) + " |",
         "|---|---|" + "---|" * len(modes),
         *[
             f"| {c['jobs']} | {c['window']} | " + " | ".join(ci(c["savings"][m]) for m in modes) + " |"

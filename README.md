@@ -1,18 +1,20 @@
 # carbon-aware-scheduling-cpsat
 
 1. **Question:** when is an exact solver (CP-SAT) worth using instead of a simple rule to move computing jobs to hours with cleaner electricity?
-2. **Setup:** computer-generated jobs and jobs from a real GPU cluster trace, with deadlines, a limited number of GPUs and real half-hourly carbon intensity data for Great Britain.
-3. **Everything known in advance:** CP-SAT causes less carbon than greedy when jobs can wait and capacity is short, but the best of three simple heuristics closes most of that gap.
-4. **Jobs arriving over time, only forecasts known:** CP-SAT saves carbon compared with starting jobs immediately, but shows no significant gain over the best simple heuristic.
-5. **Limits:** one country, simulation only, no job was run on a real cluster.
+2. **Setup:** computer-generated jobs and jobs from a real GPU cluster trace, with assumed deadlines, a limited number of GPUs and real half-hourly carbon intensity data for Great Britain.
+3. **Everything known in advance:** CP-SAT causes less carbon than greedy when jobs can wait and capacity is short, but simple heuristics come close. With loose slack, the best of three closes most of that gap; with medium slack it closes less than half of it in some cells.
+4. **Jobs arriving over time, only forecasts known:** CP-SAT saves carbon compared with starting jobs immediately, but shows no significant gain over the best simple heuristic after correction for multiple tests (trace jobs only).
+5. **Limits:** one power grid (Great Britain), simulation only, no job was run on a real cluster.
 
-> **⚠ Rows and chart panels marked with ⚠ (`forecast` and `persistence`) are not achievable savings.** They use values that did not exist yet when the jobs were planned: the last version of each forecast, and measurements from after the decision. They are kept for comparison. Experiments A and C were repeated with only the information that existed at the decision; use the `issued` results in section 4 instead.
+> **⚠ Rows, columns and chart panels marked with ⚠ (`forecast` and `persistence`) are not achievable savings.** They use values that did not all exist when the jobs were planned: `forecast` is the last version of each forecast, and `persistence` uses, for slots more than 24 hours ahead, measurements from after the decision. They are kept for comparison.
+>
+> The realistic versions are `issued` (instead of `forecast`) and `last_day` (instead of `persistence`). They use only information that existed at the decision, on other dates (summer 2023 and winter 2023-24), so they correct the size of the effect, not the single rows. Experiment A is in section 4, Experiment C in `results/SUMMARY.md`. The `oracle` rows know the future as well: they are an upper bound, not achievable savings.
 
-**Where CP-SAT beats greedy (Experiment B, computer-generated jobs, everything known in advance).** Darker means that CP-SAT saves more carbon compared with greedy. Hatched fields have no result, because greedy could not place every job there.
+**Where CP-SAT beats greedy (Experiment B, winter, computer-generated jobs, everything known in advance).** Darker means that CP-SAT saves more carbon compared with greedy; n is the number of cases behind a value. Hatched fields have no result, because greedy never placed every job there. In the hatched fields with tight slack, nearly all cases have no valid schedule at all ("proven infeasible"), so no method could place every job.
 
 ![Heatmap of the mean carbon gap of greedy over CP-SAT, by number of jobs, contention and slack](results/fig_b_gap_heatmap.png)
 
-**What is left of the advantage:** CP-SAT's gap to greedy, to the best simple heuristic, and when jobs arrive over time.
+**What is left of the advantage (high contention, loose slack, at least 100 jobs).** Left: CP-SAT's carbon gap to greedy. Middle: its gap to the best simple heuristic. In both, everything is known in advance. Right: its gap to the best simple heuristic when jobs arrive over time and only issued forecasts are known. The right panel uses trace jobs only and carbon data from other dates, so the step to it is not a controlled comparison.
 
 ![CP-SAT's carbon gap to greedy, to the best heuristic, and in the online experiment](results/fig_edge.png)
 
@@ -187,7 +189,7 @@ summer: Crossover cells (CI lower bound > 0) by minimum paired instances: n >= 2
 | summer | forecast ⚠ | 13.52 [11.04, 16.24] | 12.26 [9.71, 15.12] | 26.39 [22.48, 30.39] | 22.70 [17.88, 27.50] |
 | summer | persistence ⚠ | 12.76 [10.27, 15.41] | 11.28 [8.43, 14.12] | 21.95 [16.56, 27.12] | 19.08 [13.39, 24.46] |
 
-⚠ The `forecast` and `persistence` rows use information from after the decision, so they are not achievable savings; the realistic case is the `issued` mode, further below.
+⚠ `forecast` and `persistence` use information from after the decision (`persistence` only for slots more than 24 hours ahead), so they are not achievable savings; the realistic versions are the modes `issued` and `last_day`, further below.
 
 Data: `winter` 2025-12-01T00:00Z to 2026-03-01T00:00Z (end exclusive, 90 of 90 days used), SHA-256 `519883800db8ddee268737b4c0f8e59db59b0f87c2766b8644d34c119c7e0fae`; `summer` 2026-06-01T00:00Z to 2026-08-30T00:00Z (end exclusive, 89 of 90 days used), SHA-256 `556744bb1cb4616e7be09c720e253016f2d9929037c1affbeea5ca14c4b1604a`. Negative-savings instances across the CP-SAT and greedy cells of Experiment A: 103 (listed in results/SUMMARY.md). ASAP met every deadline in all 420 Experiment A instances, so the savings are measured against a valid schedule and no deadline-respecting ASAP variant is needed.
 
@@ -206,7 +208,7 @@ Schedules over capacity in some slot, all Experiment A cells: wiesner_ni 569 of 
 
 **Experiment A with forecasts that existed at the decision.** The forecast rows above use the API's last version of each forecast. Here the same experiment runs on two periods for which an archive kept the forecasts by issue time. CP-SAT savings vs ASAP at slack 5, % [bootstrap 95% CI]:
 
-| jobs | window | actual intensity (upper bound) | stored forecast (published too late) | forecast issued before the decision | value 24 h before each slot (partly after the decision) | last day measured before the decision |
+| jobs | window | oracle: actual intensity (upper bound) | forecast ⚠: stored forecast (published too late) | issued: forecast issued before the decision | persistence ⚠: value 24 h before each slot (partly after the decision) | last_day: last day measured before the decision |
 |---|---|---|---|---|---|---|
 | synthetic | summer_2023 | 19.88 [16.46, 23.43] | 18.83 [15.30, 22.44] | 12.27 [8.45, 16.26] | 4.24 [-3.67, 11.48] | 5.84 [-0.46, 11.61] |
 | synthetic | winter_2023 | 25.14 [19.64, 30.97] | 23.56 [18.12, 29.18] | 17.96 [12.37, 24.05] | 1.95 [-13.60, 14.72] | 0.14 [-14.44, 12.47] |
@@ -228,7 +230,7 @@ Greedy with the issued forecast at slack 5 saves, %: synthetic summer_2023 10.74
 | summer | forecast ⚠ | 13.52 [11.11, 16.18] | 12.92 [11.62, 14.24] | 11.95 [10.28, 13.61] |
 | summer | persistence ⚠ | 12.76 [10.29, 15.54] | 12.15 [10.94, 13.41] | 11.16 [9.52, 12.77] |
 
-⚠ The `forecast` and `persistence` rows use information from after the decision, so they are not achievable savings; the realistic case is the `issued` mode (above; for Experiment C in `results/SUMMARY.md`).
+⚠ `forecast` and `persistence` use information from after the decision (`persistence` only for slots more than 24 hours ahead), so they are not achievable savings; the realistic versions are the modes `issued` and `last_day` (above; for Experiment C in `results/SUMMARY.md`).
 
 ASAP met every deadline in all 60 Experiment C instances, so the savings are measured against a valid schedule and no deadline-respecting ASAP variant is needed.
 
@@ -418,7 +420,7 @@ Experiment B on both job types and Experiment D (per-solve wall times and the wo
 recorded in the results files). An interrupted run continues from its saved solves if
 the experiment is started again without `--fresh`.
 
-Test suite: <!-- TESTS:BEGIN (generated from results/test_counts.json) -->160 test functions, 1219 parametrized cases<!-- TESTS:END -->.
+Test suite: <!-- TESTS:BEGIN (generated from results/test_counts.json) -->161 test functions, 1220 parametrized cases<!-- TESTS:END -->.
 
 bash:
 
@@ -466,7 +468,7 @@ used here: compare its SHA-256 with `DATASETS.md`.
 - **Selection in some cells.** Where greedy fails to place every job, those instances have no gap value; the gap in those cells uses the remaining instances only and is shown with its smaller n.
 - **Wiesner-style baseline.** A re-implementation from the paper text, not the authors' code. It ignores capacity as the paper does, so its lower carbon under contention comes from exceeding capacity (and, when interrupting, from splitting jobs with no checkpoint cost); it is a reference point, not a feasible schedule.
 - **Greener-grid sensitivity is stylized, not a forecast.** Experiment E rescales one observed trace around its mean. A real greener grid would also change the mean and the daily shape. Because the rescaling is affine, it can change which schedule is cheapest only through cost rounding and ties; most CP-SAT and greedy schedules are identical across factors (counts in `results/SUMMARY.md`), and the change is mainly in how much is saved.
-- **Runtime** is single-thread CP-SAT only; wall times were measured with several solves running at once (the worker count is recorded in each results file) and depend on the machine, its load and its power mode. A second full run on the same laptop gave the same schedules but very different wall times, so read them as orders of magnitude.
+- **Runtime** is single-thread CP-SAT only; wall times were measured with several solves running at once (the worker count is recorded in each results file) and depend on the machine and its load. A second full run on the same laptop gave the same solver status, objective and carbon in every instance, but very different wall times: CP-SAT took less time in most experiments and more in one, partly with other worker counts. Read the times as rough indications only.
 
 ## 7. Related work
 

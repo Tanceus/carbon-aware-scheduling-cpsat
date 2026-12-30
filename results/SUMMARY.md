@@ -284,7 +284,7 @@ Cells with 500 jobs where more than 50 % of CP-SAT solves stopped FEASIBLE at th
 
 Savings % = (ASAP - method) / ASAP x 100, each method scheduled on the mode's CI and scored on actual CI; mean [bootstrap 95% CI]. Negative values are kept.
 25 jobs, contention 0.9, N = 30 instances per slack and window; bootstrap 10000 resamples.
-⚠ The `forecast` and `persistence` rows use information from after the decision, so they are not achievable savings; the realistic case is the `issued` mode (Experiments A and C with forecasts as issued).
+⚠ `forecast` and `persistence` use information from after the decision (`persistence` only for slots more than 24 hours ahead), so they are not achievable savings; the realistic versions are the modes `issued` and `last_day` (Experiments A and C with forecasts as issued).
 Data: `winter` 2025-12-01T00:00Z to 2026-03-01T00:00Z (end exclusive, 90 of 90 days used), SHA-256 `519883800db8ddee268737b4c0f8e59db59b0f87c2766b8644d34c119c7e0fae`; `summer` 2026-06-01T00:00Z to 2026-08-30T00:00Z (end exclusive, 89 of 90 days used), SHA-256 `556744bb1cb4616e7be09c720e253016f2d9929037c1affbeea5ca14c4b1604a`.
 CP-SAT: 1 worker, seed 0, deterministic time limit 30, cost scale 1000 (mg CO2), time-indexed capacity rows on.
 Code fingerprint: `0879769d503abb4abc1bff8bc6feba7467afbf0fc5b3ac9da3b1a4c6da22678d`; git commit: eef8105ed2766e809e07a9bbae055f4e4667e271.
@@ -424,7 +424,7 @@ Savings vs ASAP as above; capacity exceeded = instances whose schedule uses more
 ## Experiment C: savings depend on the counterfactual
 
 Same instances as Experiment A at slack 1. CP-SAT savings % = (baseline - CP-SAT) / baseline x 100 on actual CI; mean [bootstrap 95% CI]. random_start = mean carbon of 100 seeded capacity-aware random schedules.
-⚠ The `forecast` and `persistence` rows use information from after the decision, so they are not achievable savings; the realistic case is the `issued` mode (Experiments A and C with forecasts as issued).
+⚠ `forecast` and `persistence` use information from after the decision (`persistence` only for slots more than 24 hours ahead), so they are not achievable savings; the realistic versions are the modes `issued` and `last_day` (Experiments A and C with forecasts as issued).
 Consistency with Experiment A (CP-SAT carbon, same instances): 180 compared, 0 mismatched.
 CP-SAT: 1 worker, seed 0, deterministic time limit 30, cost scale 1000 (mg CO2), time-indexed capacity rows on.
 Code fingerprint: `0879769d503abb4abc1bff8bc6feba7467afbf0fc5b3ac9da3b1a4c6da22678d`; git commit: eef8105ed2766e809e07a9bbae055f4e4667e271.
@@ -1159,7 +1159,7 @@ All cells:
 
 Savings % = (ASAP - method) / ASAP x 100, each method scheduled on the mode's CI and scored on actual CI; mean [bootstrap 95% CI]. Negative values are kept.
 25 jobs, contention 0.9, N = 30 instances per slack and window; bootstrap 10000 resamples.
-⚠ The `forecast` and `persistence` rows use information from after the decision, so they are not achievable savings; the realistic case is the `issued` mode (Experiments A and C with forecasts as issued).
+⚠ `forecast` and `persistence` use information from after the decision (`persistence` only for slots more than 24 hours ahead), so they are not achievable savings; the realistic versions are the modes `issued` and `last_day` (Experiments A and C with forecasts as issued).
 Data: `winter` 2025-12-01T00:00Z to 2026-03-01T00:00Z (end exclusive, 90 of 90 days used), SHA-256 `519883800db8ddee268737b4c0f8e59db59b0f87c2766b8644d34c119c7e0fae`; `summer` 2026-06-01T00:00Z to 2026-08-30T00:00Z (end exclusive, 89 of 90 days used), SHA-256 `556744bb1cb4616e7be09c720e253016f2d9929037c1affbeea5ca14c4b1604a`.
 CP-SAT: 1 worker, seed 0, deterministic time limit 30, cost scale 1000 (mg CO2), time-indexed capacity rows on.
 Code fingerprint: `94ed097e652cceb0ea5328e1c481c3c283903d7d5cab9e5eb224e824353556d7`; git commit: db38ad7cf1b2cc003a782cc3a2d13a8f6533a3d2.
@@ -1221,9 +1221,9 @@ Savings vs ASAP as above; capacity exceeded = instances whose schedule uses more
 Pre-registered in `docs/preregistration.md`, section 4. Every job is planned once, at the instance's first slot; scored on actual intensity. Modes:
 
 - oracle: actual intensity (upper bound)
-- forecast: stored forecast (published too late)
+- forecast ⚠: stored forecast (published too late)
 - issued: forecast issued before the decision
-- persistence: value 24 h before each slot (partly after the decision)
+- persistence ⚠: value 24 h before each slot (partly after the decision)
 - last_day: last day measured before the decision
 
 CP-SAT at slack 5, savings vs ASAP, % [bootstrap 95% CI]:
@@ -1285,7 +1285,7 @@ Paired differences in savings between two modes on the same instances, percentag
 
 Savings % = (ASAP - method) / ASAP x 100, each method scheduled on the mode's CI and scored on actual CI; mean [bootstrap 95% CI]. Negative values are kept.
 25 jobs, contention 0.9, N = 30 instances per slack and window; bootstrap 10000 resamples.
-⚠ The `forecast` and `persistence` rows use information from after the decision, so they are not achievable savings; the realistic case is the `issued` mode.
+⚠ `forecast` and `persistence` use information from after the decision (`persistence` only for slots more than 24 hours ahead), so they are not achievable savings; the realistic versions are the modes `issued` and `last_day`.
 Data: `summer_2023` 2023-06-01T00:00Z to 2023-09-01T00:00Z (end exclusive, 91 of 92 days used), SHA-256 `af534ba61512fe6fe72898de8885cd5dc8be9df33f75f21f8cd8d63cf643d871`; `winter_2023` 2023-11-01T00:00Z to 2024-02-01T00:00Z (end exclusive, 92 of 92 days used), SHA-256 `47bb7d2d71a999439f488f1ffdcb1daa73888ee340563c717cd884a66473cfbd`.
 CP-SAT: 1 worker, seed 0, deterministic time limit 30, cost scale 1000 (mg CO2), time-indexed capacity rows on.
 Code fingerprint: `8dba552eb26134d710149a648d5d335d83bd663d01784087d75d599eccd1c92e`; git commit: 1afb6b4c74feca408e5fb3d73edcbb63c145256b.
@@ -1529,7 +1529,7 @@ Savings vs ASAP as above; capacity exceeded = instances whose schedule uses more
 
 Savings % = (ASAP - method) / ASAP x 100, each method scheduled on the mode's CI and scored on actual CI; mean [bootstrap 95% CI]. Negative values are kept.
 25 jobs, contention 0.9, N = 30 instances per slack and window; bootstrap 10000 resamples.
-⚠ The `forecast` and `persistence` rows use information from after the decision, so they are not achievable savings; the realistic case is the `issued` mode.
+⚠ `forecast` and `persistence` use information from after the decision (`persistence` only for slots more than 24 hours ahead), so they are not achievable savings; the realistic versions are the modes `issued` and `last_day`.
 Data: `summer_2023` 2023-06-01T00:00Z to 2023-09-01T00:00Z (end exclusive, 91 of 92 days used), SHA-256 `af534ba61512fe6fe72898de8885cd5dc8be9df33f75f21f8cd8d63cf643d871`; `winter_2023` 2023-11-01T00:00Z to 2024-02-01T00:00Z (end exclusive, 92 of 92 days used), SHA-256 `47bb7d2d71a999439f488f1ffdcb1daa73888ee340563c717cd884a66473cfbd`.
 CP-SAT: 1 worker, seed 0, deterministic time limit 30, cost scale 1000 (mg CO2), time-indexed capacity rows on.
 Code fingerprint: `8dba552eb26134d710149a648d5d335d83bd663d01784087d75d599eccd1c92e`; git commit: 1afb6b4c74feca408e5fb3d73edcbb63c145256b.
@@ -1603,7 +1603,7 @@ Savings vs ASAP as above; capacity exceeded = instances whose schedule uses more
 ## Experiment C with issued forecasts
 
 Same instances as Experiment A at slack 1. CP-SAT savings % = (baseline - CP-SAT) / baseline x 100 on actual CI; mean [bootstrap 95% CI]. random_start = mean carbon of 100 seeded capacity-aware random schedules.
-⚠ The `forecast` and `persistence` rows use information from after the decision, so they are not achievable savings; the realistic case is the `issued` mode.
+⚠ `forecast` and `persistence` use information from after the decision (`persistence` only for slots more than 24 hours ahead), so they are not achievable savings; the realistic versions are the modes `issued` and `last_day`.
 Consistency with Experiment A (CP-SAT carbon, same instances): 300 compared, 0 mismatched.
 CP-SAT: 1 worker, seed 0, deterministic time limit 30, cost scale 1000 (mg CO2), time-indexed capacity rows on.
 Code fingerprint: `8dba552eb26134d710149a648d5d335d83bd663d01784087d75d599eccd1c92e`; git commit: 1afb6b4c74feca408e5fb3d73edcbb63c145256b.
@@ -2029,4 +2029,4 @@ So the stored value is the last version, published too late for scheduling. Savi
 
 ## Test suite
 
-160 test functions, 1219 parametrized cases (results/test_counts.json).
+161 test functions, 1220 parametrized cases (results/test_counts.json).

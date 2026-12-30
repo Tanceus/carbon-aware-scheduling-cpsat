@@ -105,7 +105,9 @@ Used by Experiments A and B on trace jobs (`exp_b_trace`, `exp_b_trace_summer`, 
 |---|---|
 | Name | Alibaba GPU cluster trace 2020 (`cluster-trace-gpu-v2020`) |
 | Publisher | Alibaba Group, https://github.com/alibaba/clusterdata |
-| Licence | CC BY 4.0 (LICENSE file in the dataset's folder) [VERIFY] |
+| Licence | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ (LICENSE file in the dataset's folder) [VERIFY] |
+| Attribution line | Contains data derived from the Alibaba GPU cluster trace 2020 (cluster-trace-gpu-v2020) by Alibaba Group, https://github.com/alibaba/clusterdata, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). |
+| Modified | Yes: filtered, aggregated from tasks and instances, rounded to 30-minute slots and sampled (docs/workloads.md). |
 | Citation asked for by the publisher | Weng et al., "MLaaS in the Wild: Workload Analysis and Scheduling in Large-Scale Heterogeneous GPU Clusters", NSDI 2022 [VERIFY] |
 | Licence confirmed by human | YES |
 
